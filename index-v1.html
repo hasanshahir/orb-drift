@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Orb Drift</title>
+  <style>
+    /* =====================================================================
+       VISUAL STYLE — NEON SYNTHWAVE AT SUNSET
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0a2b;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #eaf6ff;
+      touch-action: none;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* ----- TOP HUD BAR (Score, Time, Combo) ----- */
+    #hud {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(16, 14, 48, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(110, 231, 255, 0.28);
+      box-shadow: 0 8px 28px rgba(7, 5, 28, 0.45), 0 0 18px rgba(110, 231, 255, 0.14);
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    #hud.visible {
+      opacity: 1;
+    }
+
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 72px;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(234, 246, 255, 0.65);
+      text-shadow: 0 0 8px rgba(110, 231, 255, 0.35);
+    }
+
+    .hud-value {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #eaf6ff;
+      text-shadow: 0 0 12px rgba(110, 231, 255, 0.6);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.16s cubic-bezier(0.22, 1.4, 0.36, 1), color 0.2s ease;
+    }
+
+    #hud-time.low-time {
+      color: #ff7b8a;
+      text-shadow: 0 0 14px rgba(255, 123, 138, 0.85);
+      animation: timePulse 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes timePulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.1); }
+    }
+
+    #hud-combo {
+      color: #ffd166;
+      text-shadow: 0 0 14px rgba(255, 209, 102, 0.75);
+    }
+
+    #hud-combo.pop {
+      transform: scale(1.42);
+    }
+
+    /* ----- MENU OVERLAYS (Start & Time's Up) ----- */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(13, 10, 43, 0.42);
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 430px;
+      padding: 36px 32px 32px;
+      border-radius: 24px;
+      text-align: center;
+      background: rgba(20, 17, 58, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(110, 231, 255, 0.3);
+      box-shadow:
+        0 20px 60px rgba(6, 4, 24, 0.65),
+        0 0 36px rgba(178, 141, 255, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.35s ease;
+    }
+
+    .overlay.visible .card {
+      transform: translateY(0) scale(1);
+    }
+
+    .card-title {
+      font-size: clamp(36px, 7vw, 48px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(95deg, #6ee7ff 0%, #b28dff 52%, #ff6bcb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(110, 231, 255, 0.32));
+      margin-bottom: 10px;
+    }
+
+    .card-subtitle {
+      font-size: 15px;
+      line-height: 1.55;
+      color: rgba(234, 246, 255, 0.84);
+      margin-bottom: 22px;
+    }
+
+    .controls-hint {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 26px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(13, 10, 43, 0.5);
+      border: 1px solid rgba(120, 143, 255, 0.22);
+      font-size: 13px;
+      color: rgba(234, 246, 255, 0.8);
+    }
+
+    .controls-hint strong {
+      display: block;
+      color: #6ee7ff;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .score-summary {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin: 22px 0 28px;
+    }
+
+    .score-box {
+      flex: 1;
+      padding: 14px 12px;
+      border-radius: 16px;
+      background: rgba(13, 10, 43, 0.55);
+      border: 1px solid rgba(110, 231, 255, 0.22);
+    }
+
+    .score-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(234, 246, 255, 0.62);
+      margin-bottom: 4px;
+    }
+
+    .score-box-value {
+      font-size: 32px;
+      font-weight: 900;
+      color: #eaf6ff;
+      text-shadow: 0 0 12px rgba(110, 231, 255, 0.55);
+    }
+
+    .score-box.best .score-box-value {
+      color: #ffd166;
+      text-shadow: 0 0 12px rgba(255, 209, 102, 0.65);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 190px;
+      padding: 14px 34px;
+      border: none;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #0d0a2b;
+      background: linear-gradient(95deg, #6ee7ff 0%, #b28dff 55%, #ff6bcb 100%);
+      box-shadow: 0 8px 26px rgba(110, 231, 255, 0.35), 0 0 20px rgba(255, 107, 203, 0.28);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 32px rgba(110, 231, 255, 0.5), 0 0 26px rgba(255, 107, 203, 0.42);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .key-tip {
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(234, 246, 255, 0.52);
+    }
+
+    /* ----- ROUND NEON MUTE BUTTON ----- */
+    #mute-btn {
+      position: fixed;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(110, 231, 255, 0.4);
+      background: rgba(20, 17, 58, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #6ee7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 30;
+      box-shadow: 0 4px 18px rgba(7, 5, 28, 0.5), 0 0 14px rgba(110, 231, 255, 0.22);
+      transition: transform 0.15s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #mute-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 22px rgba(7, 5, 28, 0.6), 0 0 20px rgba(110, 231, 255, 0.45);
+    }
+
+    #mute-btn:active {
+      transform: scale(0.95);
+    }
+
+    #mute-btn.muted {
+      color: #ff6bcb;
+      border-color: rgba(255, 107, 203, 0.45);
+      box-shadow: 0 4px 18px rgba(7, 5, 28, 0.5), 0 0 14px rgba(255, 107, 203, 0.25);
+    }
+
+    #mute-btn svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    /* ----- MOBILE TOUCH CONTROLS (Jump button + subtle drag ring) ----- */
+    #jump-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 2px solid rgba(110, 231, 255, 0.65);
+      background: radial-gradient(circle at 35% 30%, rgba(110, 231, 255, 0.35), rgba(27, 31, 69, 0.78));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #eaf6ff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 10px rgba(110, 231, 255, 0.8);
+      box-shadow: 0 8px 24px rgba(7, 5, 28, 0.55), 0 0 18px rgba(110, 231, 255, 0.28);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      touch-action: manipulation;
+    }
+
+    #jump-btn:active {
+      transform: scale(0.92);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 107, 203, 0.45), rgba(27, 31, 69, 0.85));
+    }
+
+    #touch-ring {
+      position: fixed;
+      width: 96px;
+      height: 96px;
+      margin-left: -48px;
+      margin-top: -48px;
+      border-radius: 50%;
+      border: 2px solid rgba(110, 231, 255, 0.45);
+      background: rgba(110, 231, 255, 0.08);
+      pointer-events: none;
+      display: none;
+      z-index: 14;
+    }
+
+    #touch-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      border-radius: 50%;
+      background: rgba(110, 231, 255, 0.65);
+      box-shadow: 0 0 14px rgba(110, 231, 255, 0.85);
+    }
+
+    @media (max-width: 600px) {
+      #hud {
+        top: 12px;
+        gap: 16px;
+        padding: 8px 18px;
+      }
+      .hud-item { min-width: 56px; }
+      .hud-value { font-size: 22px; }
+      .card { padding: 28px 22px; }
+      .controls-hint { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Game Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Top HUD Bar -->
+  <div id="hud" aria-live="polite">
+    <div class="hud-item">
+      <span class="hud-label">Score</span>
+      <span class="hud-value" id="hud-score">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Time</span>
+      <span class="hud-value" id="hud-time">30.0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Combo</span>
+      <span class="hud-value" id="hud-combo">x1</span>
+    </div>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-screen" class="overlay visible">
+    <div class="card">
+      <h1 class="card-title">ORB DRIFT</h1>
+      <p class="card-subtitle">
+        Pilot your spaceship across the neon floating island at sunset and collect glowing orbs before time runs out.
+      </p>
+      <div class="controls-hint">
+        <div>
+          <strong>Desktop</strong>
+          WASD / Arrows · Space Jump
+        </div>
+        <div>
+          <strong>Phone</strong>
+          Drag to steer · Tap JUMP
+        </div>
+      </div>
+      <button id="play-btn" class="btn-primary" type="button">Play</button>
+      <div class="key-tip">Press Space or Enter to fly · M to mute music</div>
+    </div>
+  </div>
+
+  <!-- Time's Up Screen -->
+  <div id="gameover-screen" class="overlay">
+    <div class="card">
+      <h2 class="card-title">Time's up!</h2>
+      <p class="card-subtitle">The sunset fades over the floating island. Ready for another drift?</p>
+      <div class="score-summary">
+        <div class="score-box">
+          <div class="score-box-label">Final Score</div>
+          <div class="score-box-value" id="final-score">0</div>
+        </div>
+        <div class="score-box best">
+          <div class="score-box-label">Best Score</div>
+          <div class="score-box-value" id="best-score">0</div>
+        </div>
+      </div>
+      <button id="replay-btn" class="btn-primary" type="button">Play again</button>
+      <div class="key-tip">Press Space or Enter to play again</div>
+    </div>
+  </div>
+
+  <!-- Round Neon Mute Button -->
+  <button id="mute-btn" type="button" aria-label="Toggle music mute" title="Toggle music (M)">
+    <!-- Speaker ON icon -->
+    <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <!-- Speaker MUTED icon -->
+    <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <!-- Mobile Touch Controls -->
+  <button id="jump-btn" type="button" aria-label="Jump">JUMP</button>
+  <div id="touch-ring"><div id="touch-knob"></div></div>
+
+  <!-- Load Three.js from CDN (classic build so double-clicking index.html works with no server) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+
+  <!-- Load our 8-direction spaceship sprite sheet (stored as base64 in global SHIP_IMAGE) -->
+  <script src="ship-data.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. SETTINGS & COLOURS BLOCK
+            Every tweakable number and colour lives right here!
+            Change any colour code or number, save, and reload your browser.
+         ===================================================================== */
+      const SETTINGS = {
+        // --- Neon Synthwave Sunset Palette ---
+        colors: {
+          skyTop:          '#0d0a2b', // Deep midnight indigo at top of sky
+          skyUpperMid:     '#3a2a6b', // Twilight purple
+          skyLowerMid:     '#c2557f', // Warm sunset magenta-rose
+          skyHorizon:      '#ffb27a', // Glowing peach horizon
+          fog:             '#3a2a6b', // Distance haze colour
+          sunGlow:         '#ffa36b', // Big soft orange sunset glow
+
+          islandTop:       '#1b1f45', // Dark navy floating island surface
+          islandGrid:      '#788fff', // Thin glowing blue grid lines
+          islandRim:       '#6ee7ff', // Glowing cyan outer rim
+          rockTop:         '#4a3586', // Upper craggy rock purple
+          rockBottom:      '#2b1f55', // Lower craggy rock deep purple
+
+          crystals:        ['#6ee7ff', '#b28dff', '#ff6bcb', '#7cf5a0'],
+          treeTrunk:       '#4a3566', // Dark purple pine trunks
+          treeFoliage:     ['#3b3578', '#4f4696', '#6557b8'], // Purple-blue pines
+
+          fallbackBall:    '#8defff', // Glowing cyan ball if ship image is missing
+          fallbackRing:    '#ffffff', // Orbiting white ring for fallback ball
+          playerAura:      '#6ee7ff', // Cyan glow beneath the player
+
+          orbColors:       ['#ffd166', '#ff6bcb', '#7cf5a0', '#b28dff'], // Gold, pink, green, violet
+          dustColor:       '#d6efff', // Tiny white-blue floating dust specks
+          trailColors:     ['#6ee7ff', '#b28dff'], // Cyan & violet engine trail
+          landingDust:     '#eaf6ff', // Small white landing dust puffs
+
+          hudText:         '#eaf6ff',
+          hudCombo:        '#ffd166',
+          hudLowTime:      '#ff7b8a',
+        },
+
+        // --- Gameplay Rules ---
+        gameplay: {
+          startTime:       30,   // Starting seconds on the clock
+          orbTimeBonus:    2,    // Extra seconds per collected orb
+          maxTime:         60,   // Maximum seconds allowed on the clock
+          lowTimeWarning:  5,    // Timer turns red at or below this many seconds
+          pointsPerOrb:    10,   // Base points for collecting one orb
+          comboWindow:     3.0,  // Seconds allowed between orbs to keep combo alive
+          maxCombo:        5,    // Highest combo multiplier (x5)
+          activeOrbs:      7,    // Number of orbs on the island at the same time
+          collectRadius:   1.55, // How close the player must get to collect an orb
+        },
+
+        // --- Island & Scenery Counts ---
+        world: {
+          islandRadius:    22,   // Radius of the round floating island
+          islandHeight:    1.2,  // Thickness of the top island cap
+          rockDepth:       18,   // How deep the craggy purple rock cone hangs
+          crystalCount:    70,   // ~70 tall flat-shaded glowing crystals
+          treeCount:       30,   // ~30 small low-poly purple-blue pines
+          dustCount:       400,  // ~400 tiny floating white-blue dust specks
+        },
+
+        // --- Player Movement & Physics ---
+        player: {
+          moveSpeed:       12.5, // Top flying speed across the island
+          accel:           11.0, // How smoothly the ship speeds up / slows down
+          jumpForce:       11.5, // Upward impulse when pressing Space / JUMP
+          gravity:         28.0, // Gravity pulling the ship back to hover height
+          hoverBaseY:      1.35, // Resting height above the island surface
+          boundaryMargin:  1.4,  // Keep player safely inside the glowing cyan rim
+        },
+
+        // --- Spaceship Sprite Sheet Settings ---
+        // A sprite sheet packs 8 pictures of the spaceship into one image grid
+        // (4 columns across x 2 rows down). By shifting texture.offset and
+        // setting texture.repeat = (1/4, 1/2), Three.js crops out one frame at a time!
+        ship: {
+          columns:         4,     // 4 frames across each row
+          rows:            2,     // 2 rows down
+          // Frame order reading left-to-right, top row then bottom row:
+          frameOrder:      [
+            'up', 'up-right', 'right', 'down-right',
+            'down', 'down-left', 'left', 'up-left'
+          ],
+          spriteSize:      2.55,  // World-space width & height of the ship sprite
+          deadZoneSpeed:   0.65,  // Minimum speed before switching direction frame
+          bobHeight:       0.25,  // Gentle floating bob amplitude (in 3D units)
+          bobSpeed:        2.4,   // Speed of the floating sine wave
+          tiltAmount:      0.06,  // Very slight floating tilt angle (in radians)
+        },
+
+        // --- Orb & Particle Settings ---
+        orbs: {
+          bobHeight:       0.25, // Orbs bob up and down ~0.25 units
+          burstCount:      28,   // Particles burst on every orb collect
+          burstLifetime:   1.0,  // Burst particles fade over ~1 second
+          trailLifetime:   0.6,  // Movement trail particles fade over ~0.6 seconds
+          landingPuffs:    8,    // White dust particles kicked up when landing
+        },
+
+        // --- Camera Follow ---
+        camera: {
+          offsetY:         12.5, // Height above the player
+          offsetZ:         15.5, // Distance behind the player
+          smoothness:      5.5,  // Higher = tighter follow; lower = dreamier lag
+        },
+
+        // --- Background Music Settings ---
+        // Browsers block audio until the user clicks a button or presses a key,
+        // so we only start playing after the player triggers Play!
+        music: {
+          fileName:           'ambient-indie-rock-take-4.mp3',
+          volume:             0.4,          // Soft starting volume (0.0 to 1.0)
+          muteButtonPosition: 'bottom-left' // 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+        }
+      };
+
+      /* =====================================================================
+         2. HELPER UTILITIES (Canvas Glow Textures & Colours)
+         ===================================================================== */
+      // Creates a soft radial glow texture in memory so particles, halos,
+      // and the sunset glow look silky smooth with zero external image files.
+      function createGlowTexture(innerColor, midColor, outerColor, size) {
+        const s = size || 128;
+        const canvas = document.createElement('canvas');
+        canvas.width = s;
+        canvas.height = s;
+        const ctx = canvas.getContext('2d');
+        const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+        g.addColorStop(0.0, innerColor);
+        g.addColorStop(0.35, midColor);
+        g.addColorStop(1.0, outerColor);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, s, s);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // Creates the dark navy island top texture with a thin glowing blue grid.
+      function createIslandGridTexture() {
+        const size = 1024;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Fill base with exact dark navy island colour
+        ctx.fillStyle = SETTINGS.colors.islandTop;
+        ctx.fillRect(0, 0, size, size);
+
+        // Subtle radial sheen toward the rim
+        const rad = ctx.createRadialGradient(size / 2, size / 2, size * 0.1, size / 2, size / 2, size * 0.5);
+        rad.addColorStop(0, 'rgba(120, 143, 255, 0.06)');
+        rad.addColorStop(0.85, 'rgba(110, 231, 255, 0.08)');
+        rad.addColorStop(1, 'rgba(110, 231, 255, 0.24)');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Thin glowing blue grid lines (#788fff)
+        const cells = 18;
+        const step = size / cells;
+        ctx.strokeStyle = SETTINGS.colors.islandGrid;
+        ctx.lineWidth = 2;
+        ctx.shadowColor = SETTINGS.colors.islandGrid;
+        ctx.shadowBlur = 8;
+        ctx.globalAlpha = 0.52;
+
+        ctx.beginPath();
+        for (let i = 0; i <= cells; i++) {
+          const p = i * step;
+          ctx.moveTo(p, 0);
+          ctx.lineTo(p, size);
+          ctx.moveTo(0, p);
+          ctx.lineTo(size, p);
+        }
+        ctx.stroke();
+
+        // Concentric accent ring near the edge
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = SETTINGS.colors.islandRim;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size * 0.485, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      // Creates the vertical synthwave sunset gradient sky texture.
+      function createSkyTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 0, 512);
+        // Top of sphere (y=0) -> horizon (y=50%) -> deep space below island (y=100%)
+        g.addColorStop(0.00, SETTINGS.colors.skyTop);      // #0d0a2b
+        g.addColorStop(0.26, SETTINGS.colors.skyUpperMid); // #3a2a6b
+        g.addColorStop(0.42, SETTINGS.colors.skyLowerMid); // #c2557f
+        g.addColorStop(0.51, SETTINGS.colors.skyHorizon);  // #ffb27a
+        g.addColorStop(0.58, SETTINGS.colors.skyLowerMid); // Soft sunset reflection below
+        g.addColorStop(0.76, SETTINGS.colors.skyUpperMid);
+        g.addColorStop(1.00, SETTINGS.colors.skyTop);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 64, 512);
+        const tex = new THREE.CanvasTexture(canvas);
+        return tex;
+      }
+
+      function randomRange(min, max) {
+        return min + Math.random() * (max - min);
+      }
+
+      /* =====================================================================
+         3. SCENE, CAMERA, RENDERER & LIGHTING SETUP
+         ===================================================================== */
+      const canvas = document.getElementById('game-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(SETTINGS.colors.fog, 0.0115);
+
+      const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 320);
+      camera.position.set(0, SETTINGS.camera.offsetY, SETTINGS.camera.offsetZ);
+      camera.lookAt(0, 0.8, 0);
+
+      // Ambient & sunset directional lighting so flat-shaded crystals and rocks pop!
+      const hemiLight = new THREE.HemisphereLight('#b28dff', '#1b1f45', 0.95);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight('#ffb27a', 1.15);
+      sunLight.position.set(0, 18, -45);
+      scene.add(sunLight);
+
+      const rimFillLight = new THREE.DirectionalLight('#6ee7ff', 0.55);
+      rimFillLight.position.set(22, 14, 24);
+      scene.add(rimFillLight);
+
+      const softGlowTex = createGlowTexture(
+        'rgba(255,255,255,1)',
+        'rgba(255,255,255,0.45)',
+        'rgba(255,255,255,0)',
+        128
+      );
+
+      /* =====================================================================
+         4. BUILD SKY, SUN GLOW, FLOATING ISLAND, CRYSTALS, TREES & DUST
+         ===================================================================== */
+      // --- 4A. Sky Dome ---
+      const skyGeo = new THREE.SphereGeometry(180, 32, 24);
+      const skyMat = new THREE.MeshBasicMaterial({
+        map: createSkyTexture(),
+        side: THREE.BackSide,
+        fog: false,
+        depthWrite: false
+      });
+      scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+      // --- 4B. Big Soft Orange Sunset Glow low in the sky ---
+      const sunGlowTex = createGlowTexture(
+        'rgba(255, 224, 178, 0.95)',
+        'rgba(255, 163, 107, 0.55)',
+        'rgba(255, 163, 107, 0.0)',
+        256
+      );
+      const sunOuterSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: sunGlowTex,
+        color: SETTINGS.colors.sunGlow,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+        depthWrite: false
+      }));
+      sunOuterSprite.position.set(0, 14, -125);
+      sunOuterSprite.scale.set(96, 96, 1);
+      scene.add(sunOuterSprite);
+
+      // Soft warm sun core disc
+      const sunCoreTex = createGlowTexture(
+        'rgba(255, 236, 200, 1.0)',
+        'rgba(255, 163, 107, 0.85)',
+        'rgba(255, 163, 107, 0.0)',
+        256
+      );
+      const sunCoreSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: sunCoreTex,
+        color: '#ffbe8a',
+        transparent: true,
+        fog: false,
+        depthWrite: false
+      }));
+      sunCoreSprite.position.set(0, 13, -124);
+      sunCoreSprite.scale.set(42, 42, 1);
+      scene.add(sunCoreSprite);
+
+      // --- 4C. Floating Island Top, Glowing Cyan Rim & Craggy Purple Rock Cone ---
+      const islandGroup = new THREE.Group();
+      scene.add(islandGroup);
+
+      const R = SETTINGS.world.islandRadius;
+      const topTex = createIslandGridTexture();
+
+      // Flat circular top deck with dark navy + glowing blue grid
+      const topDeckGeo = new THREE.CylinderGeometry(R, R * 0.985, SETTINGS.world.islandHeight, 56);
+      const topDeckMaterials = [
+        new THREE.MeshStandardMaterial({ color: '#27295c', roughness: 0.65, metalness: 0.2, flatShading: true }),
+        new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.72, metalness: 0.15 }),
+        new THREE.MeshStandardMaterial({ color: SETTINGS.colors.rockTop, roughness: 0.9, flatShading: true })
+      ];
+      const topDeck = new THREE.Mesh(topDeckGeo, topDeckMaterials);
+      topDeck.position.y = -SETTINGS.world.islandHeight / 2;
+      islandGroup.add(topDeck);
+
+      // Glowing cyan rim ring around the island edge (#6ee7ff)
+      const rimGeo = new THREE.TorusGeometry(R, 0.24, 12, 72);
+      const rimMat = new THREE.MeshBasicMaterial({ color: SETTINGS.colors.islandRim });
+      const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+      rimMesh.rotation.x = Math.PI / 2;
+      rimMesh.position.y = 0.04;
+      islandGroup.add(rimMesh);
+
+      // Outer subtle glow halo around the cyan rim
+      const rimHaloGeo = new THREE.RingGeometry(R - 0.15, R + 0.95, 72);
+      const rimHaloMat = new THREE.MeshBasicMaterial({
+        color: SETTINGS.colors.islandRim,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const rimHalo = new THREE.Mesh(rimHaloGeo, rimHaloMat);
+      rimHalo.rotation.x = -Math.PI / 2;
+      rimHalo.position.y = 0.05;
+      islandGroup.add(rimHalo);
+
+      // Craggy, flat-shaded purple rock cone hanging underneath (#2b1f55 to #4a3586)
+      const rockGeo = new THREE.ConeGeometry(R * 0.97, SETTINGS.world.rockDepth, 24, 6, true);
+      // Flip cone upside down so the point hangs downward
+      rockGeo.rotateX(Math.PI);
+      const posAttr = rockGeo.attributes.position;
+      const rockColors = [];
+      const colTop = new THREE.Color(SETTINGS.colors.rockTop);
+      const colBot = new THREE.Color(SETTINGS.colors.rockBottom);
+      const tmpCol = new THREE.Color();
+
+      for (let i = 0; i < posAttr.count; i++) {
+        let x = posAttr.getX(i);
+        let y = posAttr.getY(i); // ranges from +rockDepth/2 (top) to -rockDepth/2 (tip)
+        let z = posAttr.getZ(i);
+        const t = (y + SETTINGS.world.rockDepth / 2) / SETTINGS.world.rockDepth; // 0 at bottom, 1 at top
+
+        // Displace middle rings deterministically with sin/cos crags so seam stays sealed
+        if (t > 0.05 && t < 0.96) {
+          const ang = Math.atan2(z, x);
+          const jag = 1.0 + 0.16 * Math.sin(ang * 5.0 + y * 0.7) + 0.11 * Math.cos(ang * 9.0 - y * 1.1);
+          x *= jag;
+          z *= jag;
+          y += Math.sin(ang * 7.0) * 0.55;
+        }
+        posAttr.setXYZ(i, x, y, z);
+
+        // Smooth purple gradient from bottom (#2b1f55) to top (#4a3586)
+        tmpCol.copy(colBot).lerp(colTop, Math.max(0, Math.min(1, t)));
+        rockColors.push(tmpCol.r, tmpCol.g, tmpCol.b);
+      }
+      rockGeo.setAttribute('color', new THREE.Float32BufferAttribute(rockColors, 3));
+      const rockNonIndexed = rockGeo.toNonIndexed();
+      rockNonIndexed.computeVertexNormals();
+
+      const rockMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        flatShading: true,
+        roughness: 0.88,
+        metalness: 0.08
+      });
+      const rockMesh = new THREE.Mesh(rockNonIndexed, rockMat);
+      rockMesh.position.y = -SETTINGS.world.islandHeight - SETTINGS.world.rockDepth / 2 + 0.2;
+      islandGroup.add(rockMesh);
+
+      // --- 4D. ~70 Tall Flat-Shaded Glowing Crystals ---
+      const crystalGeo = new THREE.OctahedronGeometry(0.55, 0);
+      const crystalPalette = SETTINGS.colors.crystals;
+      const crystalMats = crystalPalette.map(function (hex) {
+        return new THREE.MeshStandardMaterial({
+          color: hex,
+          emissive: hex,
+          emissiveIntensity: 0.45,
+          roughness: 0.25,
+          metalness: 0.15,
+          flatShading: true
+        });
+      });
+
+      const placedProps = []; // Keep track of crystal/tree positions to avoid crowding spawn
+      for (let i = 0; i < SETTINGS.world.crystalCount; i++) {
+        // Place most crystals in a lush scenic ring, plus a few scattered clusters
+        const isRimCluster = i < SETTINGS.world.crystalCount * 0.78;
+        const dist = isRimCluster
+          ? randomRange(R * 0.62, R * 0.94)
+          : randomRange(5.0, R * 0.62);
+        const angle = randomRange(0, Math.PI * 2);
+        const x = Math.cos(angle) * dist;
+        const z = Math.sin(angle) * dist;
+
+        const mat = crystalMats[i % crystalMats.length];
+        const crystal = new THREE.Mesh(crystalGeo, mat);
+        const hScale = randomRange(1.4, 3.6);
+        const wScale = randomRange(0.45, 0.95);
+        crystal.scale.set(wScale, hScale, wScale);
+        crystal.position.set(x, hScale * 0.38, z);
+        crystal.rotation.set(
+          randomRange(-0.22, 0.22),
+          randomRange(0, Math.PI * 2),
+          randomRange(-0.22, 0.22)
+        );
+        islandGroup.add(crystal);
+        placedProps.push({ x: x, z: z });
+      }
+
+      // --- 4E. ~30 Small Low-Poly Purple-Blue Pines (No green or brown!) ---
+      const trunkGeo = new THREE.CylinderGeometry(0.14, 0.22, 0.9, 6);
+      const trunkMat = new THREE.MeshStandardMaterial({
+        color: SETTINGS.colors.treeTrunk,
+        roughness: 0.85,
+        flatShading: true
+      });
+      const coneGeo1 = new THREE.ConeGeometry(0.95, 1.45, 6);
+      const coneGeo2 = new THREE.ConeGeometry(0.72, 1.25, 6);
+      const coneGeo3 = new THREE.ConeGeometry(0.46, 1.0, 6);
+      const foliageMats = SETTINGS.colors.treeFoliage.map(function (hex) {
+        return new THREE.MeshStandardMaterial({
+          color: hex,
+          emissive: hex,
+          emissiveIntensity: 0.14,
+          roughness: 0.72,
+          flatShading: true
+        });
+      });
+
+      for (let i = 0; i < SETTINGS.world.treeCount; i++) {
+        const dist = randomRange(R * 0.45, R * 0.88);
+        const angle = randomRange(0, Math.PI * 2);
+        const x = Math.cos(angle) * dist;
+        const z = Math.sin(angle) * dist;
+
+        const tree = new THREE.Group();
+        const fMat = foliageMats[i % foliageMats.length];
+
+        const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+        trunk.position.y = 0.45;
+        tree.add(trunk);
+
+        const tier1 = new THREE.Mesh(coneGeo1, fMat);
+        tier1.position.y = 1.3;
+        tree.add(tier1);
+
+        const tier2 = new THREE.Mesh(coneGeo2, fMat);
+        tier2.position.y = 2.05;
+        tree.add(tier2);
+
+        const tier3 = new THREE.Mesh(coneGeo3, fMat);
+        tier3.position.y = 2.7;
+        tree.add(tier3);
+
+        const s = randomRange(0.72, 1.18);
+        tree.scale.set(s, s, s);
+        tree.position.set(x, 0, z);
+        tree.rotation.y = randomRange(0, Math.PI * 2);
+        islandGroup.add(tree);
+      }
+
+      // --- 4F. ~400 Tiny White-Blue Floating Dust Specks ---
+      const dustCount = SETTINGS.world.dustCount;
+      const dustPositions = new Float32Array(dustCount * 3);
+      const dustSpeeds = new Float32Array(dustCount);
+      const dustPhases = new Float32Array(dustCount);
+
+      for (let i = 0; i < dustCount; i++) {
+        const rad = Math.sqrt(Math.random()) * (R + 4);
+        const ang = Math.random() * Math.PI * 2;
+        dustPositions[i * 3]     = Math.cos(ang) * rad;
+        dustPositions[i * 3 + 1] = randomRange(0.4, 14.0);
+        dustPositions[i * 3 + 2] = Math.sin(ang) * rad;
+        dustSpeeds[i]            = randomRange(0.18, 0.55);
+        dustPhases[i]            = Math.random() * Math.PI * 2;
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+      const dustMat = new THREE.PointsMaterial({
+        color: SETTINGS.colors.dustColor,
+        map: softGlowTex,
+        size: 0.34,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const dustPoints = new THREE.Points(dustGeo, dustMat);
+      scene.add(dustPoints);
+
+      /* =====================================================================
+         5. PLAYER SETUP — 8-DIRECTION SPACESHIP SPRITE + FALLBACK GLOWING BALL
+         ===================================================================== */
+      const playerGroup = new THREE.Group();
+      scene.add(playerGroup);
+
+      // Soft dark shadow + cyan glow disc resting on the island surface beneath player
+      const shadowTex = createGlowTexture(
+        'rgba(8, 6, 26, 0.65)',
+        'rgba(8, 6, 26, 0.28)',
+        'rgba(8, 6, 26, 0.0)',
+        128
+      );
+      const playerShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.6, 2.6),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+      );
+      playerShadow.rotation.x = -Math.PI / 2;
+      playerShadow.position.y = 0.04;
+      scene.add(playerShadow);
+
+      const groundGlowTex = createGlowTexture(
+        'rgba(110, 231, 255, 0.85)',
+        'rgba(110, 231, 255, 0.35)',
+        'rgba(110, 231, 255, 0.0)',
+        128
+      );
+      const groundGlowMat = new THREE.MeshBasicMaterial({
+        map: groundGlowTex,
+        color: SETTINGS.colors.playerAura,
+        transparent: true,
+        opacity: 0.75,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const playerGroundGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), groundGlowMat);
+      playerGroundGlow.rotation.x = -Math.PI / 2;
+      playerGroundGlow.position.y = 0.06;
+      scene.add(playerGroundGlow);
+
+      // Player visual state (spaceship sprite OR fallback glowing cyan ball)
+      let shipSprite = null;
+      let shipTexture = null;
+      let usingFallbackBall = false;
+      let fallbackBallMesh = null;
+      let fallbackRingMesh = null;
+      let fallbackAuraSprite = null;
+
+      /*
+       * HOW THE SPRITE SHEET AND FRAME OFFSET WORK:
+       * Our ship image is a single PNG divided into 4 columns x 2 rows = 8 square cells.
+       * We set texture.repeat to (1/4, 1/2) so the sprite only displays ONE cell at a time.
+       * To pick a direction frame:
+       *   col = frameIndex % 4           -> offset.x = col / 4
+       *   rowFromTop = Math.floor(frameIndex / 4)
+       * Because Three.js textures count Y from the bottom up (0 = bottom row, 0.5 = top row),
+       * we flip the row index: offset.y = (rows - 1 - rowFromTop) / rows.
+       */
+      function setShipFrame(directionName) {
+        if (!shipTexture) return;
+        const idx = SETTINGS.ship.frameOrder.indexOf(directionName);
+        if (idx === -1) return;
+        const cols = SETTINGS.ship.columns;
+        const rows = SETTINGS.ship.rows;
+        const col = idx % cols;
+        const rowFromTop = Math.floor(idx / cols);
+        shipTexture.offset.set(col / cols, (rows - 1 - rowFromTop) / rows);
+      }
+
+      // Build the original glowing cyan ball + orbiting white ring if SHIP_IMAGE is missing
+      function buildFallbackBall(reason) {
+        if (usingFallbackBall) return;
+        usingFallbackBall = true;
+        console.info('Orb Drift: Using glowing cyan ball fallback (' + reason + '). Make sure ship-data.js is in the same folder.');
+
+        const ballGeo = new THREE.IcosahedronGeometry(0.75, 1);
+        const ballMat = new THREE.MeshStandardMaterial({
+          color: SETTINGS.colors.fallbackBall,
+          emissive: SETTINGS.colors.fallbackBall,
+          emissiveIntensity: 0.55,
+          roughness: 0.2,
+          metalness: 0.1,
+          flatShading: true
+        });
+        fallbackBallMesh = new THREE.Mesh(ballGeo, ballMat);
+        playerGroup.add(fallbackBallMesh);
+
+        const ringGeo = new THREE.TorusGeometry(1.12, 0.055, 8, 36);
+        const ringMat = new THREE.MeshBasicMaterial({ color: SETTINGS.colors.fallbackRing });
+        fallbackRingMesh = new THREE.Mesh(ringGeo, ringMat);
+        fallbackRingMesh.rotation.x = Math.PI * 0.36;
+        playerGroup.add(fallbackRingMesh);
+
+        fallbackAuraSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: softGlowTex,
+          color: SETTINGS.colors.playerAura,
+          transparent: true,
+          opacity: 0.55,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        }));
+        fallbackAuraSprite.scale.set(3.2, 3.2, 1);
+        playerGroup.add(fallbackAuraSprite);
+      }
+
+      // Try loading the spaceship sprite sheet from SHIP_IMAGE (defined in ship-data.js)
+      if (typeof window.SHIP_IMAGE === 'string' && window.SHIP_IMAGE.indexOf('data:image/') === 0) {
+        const loader = new THREE.TextureLoader();
+        loader.load(
+          window.SHIP_IMAGE,
+          function onShipLoaded(tex) {
+            tex.encoding = THREE.sRGBEncoding;
+            tex.repeat.set(1 / SETTINGS.ship.columns, 1 / SETTINGS.ship.rows);
+            // Clamp edges and disable mipmaps so neighbouring grid cells never bleed in
+            tex.wrapS = THREE.ClampToEdgeWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+
+            shipTexture = tex;
+            const spriteMat = new THREE.SpriteMaterial({
+              map: shipTexture,
+              transparent: true,
+              alphaTest: 0.02,
+              depthWrite: false
+            });
+            shipSprite = new THREE.Sprite(spriteMat);
+            shipSprite.scale.set(SETTINGS.ship.spriteSize, SETTINGS.ship.spriteSize, 1);
+            playerGroup.add(shipSprite);
+            setShipFrame(player.facingDir);
+          },
+          undefined,
+          function onShipError() {
+            buildFallbackBall('failed to decode SHIP_IMAGE');
+          }
+        );
+      } else {
+        buildFallbackBall('SHIP_IMAGE was not found');
+      }
+
+      // Player physics & animation state
+      const player = {
+        x: 0,
+        z: 0,
+        y: 0,            // Height above hover baseline (changes during jumps)
+        vx: 0,
+        vz: 0,
+        vy: 0,
+        onGround: true,
+        facingDir: 'up', // Last direction faced (kept when standing still)
+        facingVecX: 0,   // Unit vector pointing where nose aims
+        facingVecZ: -1,  // -Z is "up" (away from camera)
+        scaleX: 1,       // For jump stretch & landing squash
+        scaleY: 1,
+        trailTimer: 0
+      };
+
+      // Lookup unit vectors for each of the 8 directions (used to spawn trail behind the ship!)
+      const DIR_VECTORS = {
+        'up':         { x:  0,      z: -1      },
+        'up-right':   { x:  0.7071, z: -0.7071 },
+        'right':      { x:  1,      z:  0      },
+        'down-right': { x:  0.7071, z:  0.7071 },
+        'down':       { x:  0,      z:  1      },
+        'down-left':  { x: -0.7071, z:  0.7071 },
+        'left':       { x: -1,      z:  0      },
+        'up-left':    { x: -0.7071, z: -0.7071 }
+      };
+
+      /* =====================================================================
+         6. ORBS WITH GLOWING HALOS & LIGHT BEAMS
+         ===================================================================== */
+      const orbGeo = new THREE.OctahedronGeometry(0.62, 0);
+      const beamGeo = new THREE.CylinderGeometry(0.06, 0.24, 9.0, 10, 1, true);
+      const orbs = [];
+
+      function pickOrbPosition() {
+        const maxDist = R - 2.6;
+        for (let tries = 0; tries < 25; tries++) {
+          const dist = Math.sqrt(Math.random()) * maxDist;
+          const ang = Math.random() * Math.PI * 2;
+          const x = Math.cos(ang) * dist;
+          const z = Math.sin(ang) * dist;
+          // Keep newly spawned orbs away from the player and other orbs
+          const dxP = x - player.x;
+          const dzP = z - player.z;
+          if (dxP * dxP + dzP * dzP < 25) continue;
+
+          let tooClose = false;
+          for (let i = 0; i < orbs.length; i++) {
+            const dx = x - orbs[i].x;
+            const dz = z - orbs[i].z;
+            if (dx * dx + dz * dz < 14) {
+              tooClose = true;
+              break;
+            }
+          }
+          if (!tooClose) return { x: x, z: z };
+        }
+        const fallbackAng = Math.random() * Math.PI * 2;
+        return { x: Math.cos(fallbackAng) * (R * 0.55), z: Math.sin(fallbackAng) * (R * 0.55) };
+      }
+
+      function createOrb() {
+        const group = new THREE.Group();
+        const hex = SETTINGS.colors.orbColors[Math.floor(Math.random() * SETTINGS.colors.orbColors.length)];
+
+        // Flat-shaded diamond octahedron
+        const mat = new THREE.MeshStandardMaterial({
+          color: hex,
+          emissive: hex,
+          emissiveIntensity: 0.72,
+          roughness: 0.18,
+          metalness: 0.2,
+          flatShading: true
+        });
+        const diamond = new THREE.Mesh(orbGeo, mat);
+        group.add(diamond);
+
+        // Soft glowing halo matching the orb's own colour
+        const haloMat = new THREE.SpriteMaterial({
+          map: softGlowTex,
+          color: hex,
+          transparent: true,
+          opacity: 0.68,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const halo = new THREE.Sprite(haloMat);
+        halo.scale.set(2.5, 2.5, 1);
+        group.add(halo);
+
+        // Tall, thin, faint light beam rising above the orb
+        const beamMat = new THREE.MeshBasicMaterial({
+          color: hex,
+          transparent: true,
+          opacity: 0.17,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const beam = new THREE.Mesh(beamGeo, beamMat);
+        beam.position.y = 4.6;
+        group.add(beam);
+
+        const pos = pickOrbPosition();
+        const baseY = 1.2;
+        group.position.set(pos.x, baseY, pos.z);
+        scene.add(group);
+
+        return {
+          group: group,
+          diamond: diamond,
+          halo: halo,
+          beam: beam,
+          color: hex,
+          x: pos.x,
+          z: pos.z,
+          baseY: baseY,
+          phase: Math.random() * Math.PI * 2,
+          spinX: randomRange(1.1, 1.8),
+          spinY: randomRange(1.6, 2.5)
+        };
+      }
+
+      function respawnOrb(orb) {
+        const hex = SETTINGS.colors.orbColors[Math.floor(Math.random() * SETTINGS.colors.orbColors.length)];
+        orb.color = hex;
+        orb.diamond.material.color.set(hex);
+        orb.diamond.material.emissive.set(hex);
+        orb.halo.material.color.set(hex);
+        orb.beam.material.color.set(hex);
+
+        const pos = pickOrbPosition();
+        orb.x = pos.x;
+        orb.z = pos.z;
+        orb.group.position.set(pos.x, orb.baseY, pos.z);
+      }
+
+      for (let i = 0; i < SETTINGS.gameplay.activeOrbs; i++) {
+        orbs.push(createOrb());
+      }
+
+      /* =====================================================================
+         7. REUSABLE PARTICLE SYSTEM (Trails, Orb Bursts & Landing Dust)
+         ===================================================================== */
+      const MAX_PARTICLES = 360;
+      const particlePositions = new Float32Array(MAX_PARTICLES * 3);
+      const particleColors = new Float32Array(MAX_PARTICLES * 3);
+      const particlePool = [];
+
+      for (let i = 0; i < MAX_PARTICLES; i++) {
+        particlePool.push({
+          active: false,
+          x: 0, y: -999, z: 0,
+          vx: 0, vy: 0, vz: 0,
+          age: 0,
+          life: 1,
+          gravity: 0,
+          r: 1, g: 1, b: 1
+        });
+        particlePositions[i * 3 + 1] = -999;
+      }
+
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+      particleGeo.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+
+      const particleMat = new THREE.PointsMaterial({
+        size: 0.58,
+        map: softGlowTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const particleSystem = new THREE.Points(particleGeo, particleMat);
+      particleSystem.frustumCulled = false;
+      scene.add(particleSystem);
+
+      let nextParticleSlot = 0;
+      const tmpPartColor = new THREE.Color();
+
+      function spawnParticle(x, y, z, vx, vy, vz, hexColor, life, gravity) {
+        const p = particlePool[nextParticleSlot];
+        nextParticleSlot = (nextParticleSlot + 1) % MAX_PARTICLES;
+        tmpPartColor.set(hexColor);
+        p.active = true;
+        p.x = x; p.y = y; p.z = z;
+        p.vx = vx; p.vy = vy; p.vz = vz;
+        p.age = 0;
+        p.life = life;
+        p.gravity = gravity || 0;
+        p.r = tmpPartColor.r;
+        p.g = tmpPartColor.g;
+        p.b = tmpPartColor.b;
+      }
+
+      // Burst 28 glowing particles in the collected orb's colour
+      function emitOrbBurst(x, y, z, hexColor) {
+        for (let i = 0; i < SETTINGS.orbs.burstCount; i++) {
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(randomRange(-0.7, 1.0));
+          const speed = randomRange(2.4, 6.8);
+          spawnParticle(
+            x, y, z,
+            Math.sin(phi) * Math.cos(theta) * speed,
+            Math.cos(phi) * speed + 1.2,
+            Math.sin(phi) * Math.sin(theta) * speed,
+            hexColor,
+            randomRange(SETTINGS.orbs.burstLifetime * 0.75, SETTINGS.orbs.burstLifetime * 1.15),
+            4.5
+          );
+        }
+      }
+
+      // Small white dust puffs when landing from a jump
+      function emitLandingDust(x, z) {
+        for (let i = 0; i < SETTINGS.orbs.landingPuffs; i++) {
+          const ang = (i / SETTINGS.orbs.landingPuffs) * Math.PI * 2 + randomRange(-0.25, 0.25);
+          const spd = randomRange(1.4, 3.2);
+          spawnParticle(
+            x + Math.cos(ang) * 0.35,
+            0.18,
+            z + Math.sin(ang) * 0.35,
+            Math.cos(ang) * spd,
+            randomRange(0.7, 1.6),
+            Math.sin(ang) * spd,
+            SETTINGS.colors.landingDust,
+            randomRange(0.35, 0.55),
+            2.6
+          );
+        }
+      }
+
+      function updateParticles(dt) {
+        for (let i = 0; i < MAX_PARTICLES; i++) {
+          const p = particlePool[i];
+          if (!p.active) continue;
+
+          p.age += dt;
+          if (p.age >= p.life) {
+            p.active = false;
+            particlePositions[i * 3 + 1] = -999;
+            particleColors[i * 3] = 0;
+            particleColors[i * 3 + 1] = 0;
+            particleColors[i * 3 + 2] = 0;
+            continue;
+          }
+
+          p.vy -= p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.z += p.vz * dt;
+
+          // Fade brightness smoothly to zero (works cleanly with AdditiveBlending)
+          const fade = Math.pow(1 - p.age / p.life, 1.4);
+          particlePositions[i * 3]     = p.x;
+          particlePositions[i * 3 + 1] = p.y;
+          particlePositions[i * 3 + 2] = p.z;
+          particleColors[i * 3]     = p.r * fade;
+          particleColors[i * 3 + 1] = p.g * fade;
+          particleColors[i * 3 + 2] = p.b * fade;
+        }
+        particleGeo.attributes.position.needsUpdate = true;
+        particleGeo.attributes.color.needsUpdate = true;
+      }
+
+      /* =====================================================================
+         8. LOOPING BACKGROUND MUSIC & MUTE BUTTON
+            Why music waits for the first click or key press:
+            Web browsers block automatic audio to protect people from surprise
+            noise when opening a page. Starting the music inside the Play click
+            (or Space/Enter key press) satisfies the browser's rule smoothly.
+         ===================================================================== */
+      const muteBtn = document.getElementById('mute-btn');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+
+      // Position the round mute button based on SETTINGS.music.muteButtonPosition
+      (function applyMuteButtonPosition() {
+        const pos = SETTINGS.music.muteButtonPosition || 'bottom-left';
+        const pad = '20px';
+        muteBtn.style.top = pos.indexOf('top') !== -1 ? pad : 'auto';
+        muteBtn.style.bottom = pos.indexOf('bottom') !== -1 ? pad : 'auto';
+        muteBtn.style.left = pos.indexOf('left') !== -1 ? pad : 'auto';
+        muteBtn.style.right = pos.indexOf('right') !== -1 ? pad : 'auto';
+      })();
+
+      const musicState = {
+        audio: null,
+        started: false,
+        muted: false,
+        failed: false
+      };
+
+      // Create the HTML Audio object using the exact relative file name
+      try {
+        const audio = new Audio(SETTINGS.music.fileName);
+        audio.loop = true;
+        audio.volume = SETTINGS.music.volume;
+        audio.preload = 'auto';
+        audio.addEventListener('error', function () {
+          if (!musicState.failed) {
+            musicState.failed = true;
+            console.info('Orb Drift: Background music (' + SETTINGS.music.fileName + ') could not be loaded. Running silently.');
+          }
+        });
+        musicState.audio = audio;
+      } catch (err) {
+        musicState.failed = true;
+        console.info('Orb Drift: Audio could not be initialized. Running silently.');
+      }
+
+      function updateMuteIcon() {
+        iconSoundOn.style.display = musicState.muted ? 'none' : 'block';
+        iconSoundOff.style.display = musicState.muted ? 'block' : 'none';
+        muteBtn.classList.toggle('muted', musicState.muted);
+        muteBtn.setAttribute('aria-pressed', musicState.muted ? 'true' : 'false');
+      }
+
+      // Start music once when the player begins playing; keep looping across rounds!
+      function startMusicIfNeeded() {
+        if (!musicState.audio || musicState.failed) return;
+        if (!musicState.started) {
+          musicState.started = true;
+          musicState.audio.muted = musicState.muted;
+          if (!musicState.muted) {
+            const p = musicState.audio.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () {
+                if (!musicState.failed) {
+                  musicState.failed = true;
+                  console.info('Orb Drift: Background music (' + SETTINGS.music.fileName + ') could not play. Running silently.');
+                }
+              });
+            }
+          }
+        }
+      }
+
+      function toggleMute() {
+        musicState.muted = !musicState.muted;
+        updateMuteIcon();
+        if (!musicState.audio || musicState.failed) return;
+        musicState.audio.muted = musicState.muted;
+        if (musicState.started) {
+          if (musicState.muted) {
+            musicState.audio.pause();
+          } else if (!document.hidden) {
+            const p = musicState.audio.play();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+          }
+        }
+      }
+
+      muteBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleMute();
+      });
+
+      // Pause music when the browser tab is hidden; resume on return unless muted
+      document.addEventListener('visibilitychange', function () {
+        if (!musicState.audio || musicState.failed || !musicState.started) return;
+        if (document.hidden) {
+          musicState.audio.pause();
+        } else if (!musicState.muted) {
+          const p = musicState.audio.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      });
+
+      /* =====================================================================
+         9. KEYBOARD & MOBILE TOUCH CONTROLS
+         ===================================================================== */
+      const keys = {};
+      const touchInput = {
+        active: false,
+        id: null,
+        startX: 0,
+        startY: 0,
+        dx: 0,
+        dy: 0
+      };
+
+      const jumpBtn = document.getElementById('jump-btn');
+      const touchRing = document.getElementById('touch-ring');
+      const touchKnob = document.getElementById('touch-knob');
+
+      function showTouchControlsIfMobile() {
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+          jumpBtn.style.display = 'flex';
+        }
+      }
+      showTouchControlsIfMobile();
+
+      function triggerJump() {
+        if (gameState.phase !== 'playing') return;
+        if (player.onGround) {
+          player.vy = SETTINGS.player.jumpForce;
+          player.onGround = false;
+          // Stretch upward on takeoff!
+          player.scaleX = 0.80;
+          player.scaleY = 1.28;
+        }
+      }
+
+      window.addEventListener('keydown', function (e) {
+        const code = e.code;
+
+        // M key toggles mute at any time
+        if (code === 'KeyM') {
+          toggleMute();
+          return;
+        }
+
+        // Space or Enter starts / restarts from menu screens
+        if (gameState.phase === 'start' && (code === 'Space' || code === 'Enter')) {
+          e.preventDefault();
+          startGame();
+          return;
+        }
+        if (gameState.phase === 'gameover' && (code === 'Space' || code === 'Enter')) {
+          e.preventDefault();
+          startGame();
+          return;
+        }
+
+        if (code === 'Space') {
+          e.preventDefault();
+          triggerJump();
+          return;
+        }
+
+        if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight') {
+          e.preventDefault();
+        }
+        keys[code] = true;
+      });
+
+      window.addEventListener('keyup', function (e) {
+        keys[e.code] = false;
+      });
+
+      // Mobile JUMP button
+      jumpBtn.addEventListener('touchstart', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerJump();
+      }, { passive: false });
+
+      // Mobile drag-to-steer anywhere on canvas
+      canvas.addEventListener('touchstart', function (e) {
+        if (gameState.phase !== 'playing') return;
+        jumpBtn.style.display = 'flex';
+        if (touchInput.active) return;
+        const t = e.changedTouches[0];
+        touchInput.active = true;
+        touchInput.id = t.identifier;
+        touchInput.startX = t.clientX;
+        touchInput.startY = t.clientY;
+        touchInput.dx = 0;
+        touchInput.dy = 0;
+
+        touchRing.style.display = 'block';
+        touchRing.style.left = t.clientX + 'px';
+        touchRing.style.top = t.clientY + 'px';
+        touchKnob.style.transform = 'translate(0px, 0px)';
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', function (e) {
+        if (!touchInput.active) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === touchInput.id) {
+            const maxDrag = 46;
+            const rawX = t.clientX - touchInput.startX;
+            const rawY = t.clientY - touchInput.startY;
+            const dist = Math.hypot(rawX, rawY);
+            const clamped = Math.min(dist, maxDrag);
+            const nx = dist > 0.001 ? rawX / dist : 0;
+            const ny = dist > 0.001 ? rawY / dist : 0;
+            touchInput.dx = nx * (clamped / maxDrag);
+            touchInput.dy = ny * (clamped / maxDrag);
+            touchKnob.style.transform = 'translate(' + (nx * clamped) + 'px, ' + (ny * clamped) + 'px)';
+            break;
+          }
+        }
+      }, { passive: true });
+
+      function endTouchDrag(e) {
+        if (!touchInput.active) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === touchInput.id) {
+            touchInput.active = false;
+            touchInput.id = null;
+            touchInput.dx = 0;
+            touchInput.dy = 0;
+            touchRing.style.display = 'none';
+            break;
+          }
+        }
+      }
+      canvas.addEventListener('touchend', endTouchDrag, { passive: true });
+      canvas.addEventListener('touchcancel', endTouchDrag, { passive: true });
+
+      /* =====================================================================
+         10. GAME STATE, SCORE, TIMER, COMBO & MENUS
+         ===================================================================== */
+      const hudEl = document.getElementById('hud');
+      const hudScoreEl = document.getElementById('hud-score');
+      const hudTimeEl = document.getElementById('hud-time');
+      const hudComboEl = document.getElementById('hud-combo');
+      const startScreenEl = document.getElementById('start-screen');
+      const gameoverScreenEl = document.getElementById('gameover-screen');
+      const finalScoreEl = document.getElementById('final-score');
+      const bestScoreEl = document.getElementById('best-score');
+      const playBtn = document.getElementById('play-btn');
+      const replayBtn = document.getElementById('replay-btn');
+
+      let storedBest = 0;
+      try {
+        storedBest = parseInt(localStorage.getItem('orb_drift_best_score') || '0', 10) || 0;
+      } catch (err) {
+        storedBest = 0;
+      }
+
+      const gameState = {
+        phase: 'start', // 'start' | 'playing' | 'gameover'
+        score: 0,
+        bestScore: storedBest,
+        timeLeft: SETTINGS.gameplay.startTime,
+        combo: 1,
+        comboTimer: 0,
+        comboPopTimeout: null
+      };
+
+      function updateHud() {
+        hudScoreEl.textContent = String(gameState.score);
+        hudTimeEl.textContent = Math.max(0, gameState.timeLeft).toFixed(1);
+        hudComboEl.textContent = 'x' + gameState.combo;
+
+        if (gameState.timeLeft <= SETTINGS.gameplay.lowTimeWarning) {
+          hudTimeEl.classList.add('low-time');
+        } else {
+          hudTimeEl.classList.remove('low-time');
+        }
+      }
+
+      function popComboHud() {
+        hudComboEl.classList.remove('pop');
+        // Force reflow so the pop animation plays cleanly on rapid collects
+        void hudComboEl.offsetWidth;
+        hudComboEl.classList.add('pop');
+        clearTimeout(gameState.comboPopTimeout);
+        gameState.comboPopTimeout = setTimeout(function () {
+          hudComboEl.classList.remove('pop');
+        }, 180);
+      }
+
+      function startGame() {
+        // Start looping background music on first Play (never restarts between rounds!)
+        startMusicIfNeeded();
+
+        gameState.phase = 'playing';
+        gameState.score = 0;
+        gameState.timeLeft = SETTINGS.gameplay.startTime;
+        gameState.combo = 1;
+        gameState.comboTimer = 0;
+
+        // Reset player to center of the island
+        player.x = 0;
+        player.z = 0;
+        player.y = 0;
+        player.vx = 0;
+        player.vz = 0;
+        player.vy = 0;
+        player.onGround = true;
+        player.facingDir = 'up';
+        player.facingVecX = 0;
+        player.facingVecZ = -1;
+        player.scaleX = 1;
+        player.scaleY = 1;
+        setShipFrame('up');
+
+        // Fresh orb positions
+        for (let i = 0; i < orbs.length; i++) {
+          respawnOrb(orbs[i]);
+        }
+
+        startScreenEl.classList.remove('visible');
+        gameoverScreenEl.classList.remove('visible');
+        hudEl.classList.add('visible');
+        updateHud();
+      }
+
+      function endGame() {
+        gameState.phase = 'gameover';
+        if (gameState.score > gameState.bestScore) {
+          gameState.bestScore = gameState.score;
+          try {
+            localStorage.setItem('orb_drift_best_score', String(gameState.bestScore));
+          } catch (err) {}
+        }
+        finalScoreEl.textContent = String(gameState.score);
+        bestScoreEl.textContent = String(gameState.bestScore);
+        hudEl.classList.remove('visible');
+        gameoverScreenEl.classList.add('visible');
+      }
+
+      playBtn.addEventListener('click', startGame);
+      replayBtn.addEventListener('click', startGame);
+
+      /* =====================================================================
+         11. MAIN GAME LOOP (Movement, 8-Way Ship Facing, Orbs, Camera & Render)
+         ===================================================================== */
+      const clock = new THREE.Clock();
+      let elapsed = 0;
+      const camTarget = new THREE.Vector3(0, 1.2, 0);
+      const camDesired = new THREE.Vector3();
+
+      function updatePlayer(dt) {
+        // Read movement input from keyboard or mobile drag
+        let moveX = 0;
+        let moveZ = 0;
+
+        if (gameState.phase === 'playing') {
+          if (keys['KeyW'] || keys['ArrowUp'])    moveZ -= 1;
+          if (keys['KeyS'] || keys['ArrowDown'])  moveZ += 1;
+          if (keys['KeyA'] || keys['ArrowLeft'])  moveX -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+
+          if (touchInput.active) {
+            moveX += touchInput.dx;
+            moveZ += touchInput.dy;
+          }
+
+          const mag = Math.hypot(moveX, moveZ);
+          if (mag > 1) {
+            moveX /= mag;
+            moveZ /= mag;
+          }
+        }
+
+        // Smooth acceleration & deceleration
+        const targetVX = moveX * SETTINGS.player.moveSpeed;
+        const targetVZ = moveZ * SETTINGS.player.moveSpeed;
+        const blend = 1 - Math.exp(-SETTINGS.player.accel * dt);
+        player.vx += (targetVX - player.vx) * blend;
+        player.vz += (targetVZ - player.vz) * blend;
+
+        player.x += player.vx * dt;
+        player.z += player.vz * dt;
+
+        // Keep player safely inside the circular floating island boundary
+        const maxR = SETTINGS.world.islandRadius - SETTINGS.player.boundaryMargin;
+        const distFromCenter = Math.hypot(player.x, player.z);
+        if (distFromCenter > maxR) {
+          const nx = player.x / distFromCenter;
+          const nz = player.z / distFromCenter;
+          player.x = nx * maxR;
+          player.z = nz * maxR;
+          // Cancel outward velocity so sliding along the cyan rim feels silky
+          const outward = player.vx * nx + player.vz * nz;
+          if (outward > 0) {
+            player.vx -= outward * nx;
+            player.vz -= outward * nz;
+          }
+        }
+
+        // Jump physics & landing squash + dust
+        if (!player.onGround) {
+          player.vy -= SETTINGS.player.gravity * dt;
+          player.y += player.vy * dt;
+          if (player.y <= 0) {
+            player.y = 0;
+            player.vy = 0;
+            player.onGround = true;
+            // Squash on landing & kick up white dust!
+            player.scaleX = 1.28;
+            player.scaleY = 0.74;
+            emitLandingDust(player.x, player.z);
+          }
+        }
+
+        // Spring squash-and-stretch smoothly back to normal (1, 1)
+        const squashBlend = 1 - Math.exp(-12 * dt);
+        player.scaleX += (1 - player.scaleX) * squashBlend;
+        player.scaleY += (1 - player.scaleY) * squashBlend;
+
+        // Work out 8-direction heading from ground velocity (with dead-zone!)
+        const speed = Math.hypot(player.vx, player.vz);
+        if (speed > SETTINGS.ship.deadZoneSpeed) {
+          // Angle 0 = "up" (-Z), +PI/2 = "right" (+X), clockwise around the 8 directions
+          const angle = Math.atan2(player.vx, -player.vz);
+          const sector = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+          const dirName = SETTINGS.ship.frameOrder[sector];
+          if (dirName !== player.facingDir) {
+            player.facingDir = dirName;
+            setShipFrame(dirName);
+          }
+          const dv = DIR_VECTORS[dirName];
+          player.facingVecX = dv.x;
+          player.facingVecZ = dv.z;
+        }
+
+        // Gentle floating bob (always active, even when standing still!)
+        const bobOffset = Math.sin(elapsed * SETTINGS.ship.bobSpeed) * SETTINGS.ship.bobHeight;
+        const visualY = SETTINGS.player.hoverBaseY + player.y + bobOffset;
+
+        playerGroup.position.set(player.x, visualY, player.z);
+        playerGroup.scale.set(player.scaleX, player.scaleY, player.scaleX);
+
+        // Apply very slight floating tilt to the spaceship sprite
+        if (shipSprite) {
+          const gentleTilt = Math.sin(elapsed * SETTINGS.ship.bobSpeed * 0.7) * SETTINGS.ship.tiltAmount;
+          const bankTilt = -player.vx * 0.008;
+          shipSprite.material.rotation = gentleTilt + bankTilt;
+        }
+
+        // Animate fallback glowing ball (if ship-data.js is missing)
+        if (usingFallbackBall && fallbackBallMesh) {
+          const spinRate = 1.2 + speed * 0.45;
+          fallbackBallMesh.rotation.y += spinRate * dt;
+          fallbackBallMesh.rotation.x += spinRate * 0.65 * dt;
+          fallbackRingMesh.rotation.z += 2.2 * dt;
+          fallbackRingMesh.rotation.y += 1.4 * dt;
+          const pulse = 3.0 + Math.sin(elapsed * 4.0) * 0.35;
+          fallbackAuraSprite.scale.set(pulse, pulse, 1);
+        }
+
+        // Update ground shadow & cyan glow beneath ship: shrink & fade as ship rises!
+        const heightAboveBase = Math.max(0, player.y + bobOffset);
+        const heightFactor = Math.max(0.32, 1.0 - heightAboveBase * 0.14);
+        playerShadow.position.set(player.x, 0.04, player.z);
+        playerShadow.scale.setScalar(heightFactor);
+        playerShadow.material.opacity = 0.72 * heightFactor;
+
+        playerGroundGlow.position.set(player.x, 0.06, player.z);
+        playerGroundGlow.scale.setScalar(heightFactor * (0.95 + 0.06 * Math.sin(elapsed * 3.5)));
+        groundGlowMat.opacity = 0.78 * heightFactor;
+
+        // Emit cyan & violet movement trail from BEHIND the ship (opposite its nose!)
+        if (speed > 1.2 && gameState.phase === 'playing') {
+          player.trailTimer += dt;
+          const spawnInterval = 0.026;
+          while (player.trailTimer >= spawnInterval) {
+            player.trailTimer -= spawnInterval;
+            const backX = -player.facingVecX;
+            const backZ = -player.facingVecZ;
+            // Side jitter slightly across twin engine exhausts
+            const sideX = -backZ;
+            const sideZ = backX;
+            const engineOffset = (Math.random() < 0.5 ? -0.26 : 0.26);
+            const trailHex = SETTINGS.colors.trailColors[Math.random() < 0.55 ? 0 : 1];
+
+            spawnParticle(
+              player.x + backX * 0.85 + sideX * engineOffset,
+              visualY - 0.12 + randomRange(-0.1, 0.1),
+              player.z + backZ * 0.85 + sideZ * engineOffset,
+              backX * randomRange(1.0, 2.2) + randomRange(-0.4, 0.4),
+              randomRange(-0.2, 0.45),
+              backZ * randomRange(1.0, 2.2) + randomRange(-0.4, 0.4),
+              trailHex,
+              SETTINGS.orbs.trailLifetime,
+              0.0
+            );
+          }
+        }
+      }
+
+      function updateOrbs(dt) {
+        const collectR2 = SETTINGS.gameplay.collectRadius * SETTINGS.gameplay.collectRadius;
+
+        for (let i = 0; i < orbs.length; i++) {
+          const orb = orbs[i];
+          // Bob up & down ~0.25 units and spin on two axes
+          const bob = Math.sin(elapsed * 2.6 + orb.phase) * SETTINGS.orbs.bobHeight;
+          orb.group.position.y = orb.baseY + bob;
+          orb.diamond.rotation.x += orb.spinX * dt;
+          orb.diamond.rotation.y += orb.spinY * dt;
+
+          // Subtle halo breathe
+          const hScale = 2.4 + Math.sin(elapsed * 3.8 + orb.phase) * 0.25;
+          orb.halo.scale.set(hScale, hScale, 1);
+
+          // Check collection during active gameplay
+          if (gameState.phase === 'playing') {
+            const dx = player.x - orb.x;
+            const dz = player.z - orb.z;
+            const dy = (SETTINGS.player.hoverBaseY + player.y) - orb.group.position.y;
+            if (dx * dx + dz * dz < collectR2 && Math.abs(dy) < 2.2) {
+              // Build combo if collected within the 3-second combo window
+              if (gameState.comboTimer > 0) {
+                gameState.combo = Math.min(SETTINGS.gameplay.maxCombo, gameState.combo + 1);
+              } else {
+                gameState.combo = 1;
+              }
+              gameState.comboTimer = SETTINGS.gameplay.comboWindow;
+
+              gameState.score += SETTINGS.gameplay.pointsPerOrb * gameState.combo;
+              gameState.timeLeft = Math.min(
+                SETTINGS.gameplay.maxTime,
+                gameState.timeLeft + SETTINGS.gameplay.orbTimeBonus
+              );
+
+              emitOrbBurst(orb.x, orb.group.position.y, orb.z, orb.color);
+              respawnOrb(orb);
+              updateHud();
+              popComboHud();
+            }
+          }
+        }
+      }
+
+      function updateDust(dt) {
+        const pos = dustGeo.attributes.position.array;
+        for (let i = 0; i < dustCount; i++) {
+          const idx = i * 3;
+          pos[idx + 1] += dustSpeeds[i] * dt;
+          pos[idx] += Math.sin(elapsed * 0.4 + dustPhases[i]) * 0.14 * dt;
+          pos[idx + 2] += Math.cos(elapsed * 0.35 + dustPhases[i]) * 0.14 * dt;
+          if (pos[idx + 1] > 14.5) {
+            pos[idx + 1] = 0.4;
+          }
+        }
+        dustGeo.attributes.position.needsUpdate = true;
+      }
+
+      function updateCamera(dt) {
+        if (gameState.phase === 'start') {
+          // Gentle scenic orbit preview while on the Start screen
+          const orbitAngle = elapsed * 0.14;
+          camDesired.set(
+            Math.sin(orbitAngle) * 19,
+            13.5,
+            Math.cos(orbitAngle) * 19
+          );
+          camera.position.lerp(camDesired, 1 - Math.exp(-3.0 * dt));
+          camTarget.lerp(new THREE.Vector3(0, 1.0, 0), 1 - Math.exp(-4.0 * dt));
+          camera.lookAt(camTarget);
+        } else {
+          // Smooth follow from above and behind — never snapping
+          camDesired.set(
+            player.x * 0.92,
+            SETTINGS.camera.offsetY + player.y * 0.35,
+            player.z + SETTINGS.camera.offsetZ
+          );
+          const camBlend = 1 - Math.exp(-SETTINGS.camera.smoothness * dt);
+          camera.position.lerp(camDesired, camBlend);
+
+          const desiredTarget = new THREE.Vector3(player.x, 1.1 + player.y * 0.25, player.z - 1.5);
+          camTarget.lerp(desiredTarget, camBlend);
+          camera.lookAt(camTarget);
+        }
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        elapsed += dt;
+
+        // Update countdown timer & combo decay during play
+        if (gameState.phase === 'playing') {
+          gameState.timeLeft -= dt;
+          if (gameState.comboTimer > 0) {
+            gameState.comboTimer -= dt;
+            if (gameState.comboTimer <= 0) {
+              gameState.comboTimer = 0;
+              gameState.combo = 1;
+            }
+          }
+          if (gameState.timeLeft <= 0) {
+            gameState.timeLeft = 0;
+            updateHud();
+            endGame();
+          } else {
+            updateHud();
+          }
+        }
+
+        updatePlayer(dt);
+        updateOrbs(dt);
+        updateDust(dt);
+        updateParticles(dt);
+        updateCamera(dt);
+
+        renderer.render(scene, camera);
+      }
+
+      // Keep canvas sharp when resizing window or rotating a phone
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      animate();
+    })();
+  </script>
+</body>
+</html>
