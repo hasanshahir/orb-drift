@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ORB DRIFT</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
+    @font-face {
+      font-family: 'Press Start 2P';
+      src: url('vendor/press-start-2p.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
     /* =====================================================================
        IMAGE 1 MASTER PALETTE + PROGRESSIVE IMAGE 4 LEVEL INTENSITY UI
        Swatches: #0a1936 (Navy) | #6b0f1a (Maroon) | #163e7a (Cobalt)
@@ -415,6 +419,24 @@
     }
     .btn-pixel:hover { transform: translateY(-2px); filter: brightness(1.06); }
     .btn-pixel:active { transform: translateY(3px); box-shadow: 0 2px 0 0 var(--maroon), 0 0 0 3px #060d1f; }
+    .btn-pixel.ui-locked, #level-toast.ui-locked {
+      opacity: 0.55;
+      filter: grayscale(0.45);
+      pointer-events: none;
+    }
+
+    /* Subtle near-miss screen rim flash */
+    #nearmiss-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      border: 6px solid var(--gold-ship);
+      background: radial-gradient(circle, rgba(255, 209, 102, 0.0) 55%, rgba(255, 209, 102, 0.22) 100%);
+      transition: opacity 0.12s steps(3);
+    }
+    #nearmiss-flash.active { opacity: 1; }
 
     .key-tip {
       margin-top: 14px;
@@ -492,6 +514,7 @@
   <canvas id="game-canvas"></canvas>
   <div id="crimson-atmosphere"></div>
   <div id="pixel-scanlines"></div>
+  <div id="nearmiss-flash"></div>
   <div id="damage-flash"></div>
   <div id="comet-warning">⚠ COMET</div>
   <div id="event-banner">SHIFT!</div>
@@ -575,14 +598,17 @@
   <button id="jump-btn" type="button" aria-label="Jump">JUMP</button>
   <div id="touch-ring"><div id="touch-knob"></div></div>
 
-  <!-- Three.js from CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <!-- Vendored Three.js r128 (zero external runtime network requests) -->
+  <script src="vendor/three.min.js"></script>
   <!-- High-Contrast Separate Rocket Sprite Sheet (global SHIP_IMAGE) -->
   <script src="ship-data.js"></script>
 
   <script>
     (function () {
       'use strict';
+
+      // TODO: confirm commercial license before Play Store release
+      const MUSIC_SRC = 'ambient-indie-rock-take-4.mp3';
 
       /* =====================================================================
          1. SETTINGS & COLOURS BLOCK (IMAGE 1 PALETTE -> IMAGE 4 INTENSITY)
@@ -616,17 +642,19 @@
           shipBeacon:      '#ffd166',
           shipTrailColors: ['#fff2c6', '#ffd166', '#ff9e40', '#cf3452'],
 
-          orbColors:       ['#c4e0ec', '#5ec8ff', '#cf3452'],
-          skyOrbColor:     '#ffd166', // Jump-only Sky Orb (+10 HP!)
+          // Visual wayfinding: Pickups = bright warm hues only (never reuse hazard crimson!)
+          orbColors:       ['#ffd166', '#ffb347', '#fff0a6'],
+          skyOrbColor:     '#ffe566', // Jump-only Sky Orb (+12 HP, 2x pts)
           landingDust:     ['#fff2c6', '#c4e0ec', '#ffd166'],
 
+          // Hazards = contrasting crimson/magenta-red only
           hazardCore:      '#cf3452',
           hazardSpike:     '#6b0f1a',
-          hurdleBeam:      '#cf3452',
+          hurdleBeam:      '#ff3b6b',
           hurdlePost:      '#163e7a',
           botBody:         '#163e7a',
           botTurret:       '#c4e0ec',
-          botShot:         '#ff4268',
+          botShot:         '#ff3b6b',
           cometRock:       '#6b0f1a',
         },
 
@@ -749,12 +777,74 @@
         },
 
         music: {
-          fileName:           'ambient-indie-rock-take-4.mp3',
+          fileName:           MUSIC_SRC,
           volume:             0.42,
           sfxVolume:          0.45,
           muteButtonPosition: 'bottom-left'
         }
       };
+
+      /* =====================================================================
+         1B. TUNING CONFIG (ALL NEW GAME-FEEL & ASSIST NUMBERS IN ONE PLACE)
+             Frozen in normal play; exposed on window.TUNING only with ?debug=1.
+         ===================================================================== */
+      const IS_DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
+      const _TUNING_DEFAULTS = {
+        // 1. Last-Chance HP (once per level when hit would kill from > 30% HP)
+        lastChanceThresholdRatio: 0.30, // Must have strictly > 30% of max HP before the lethal hit
+        lastChanceMinHp:          1,    // Minimum surviving HP (inclusive)
+        lastChanceMaxHp:          5,    // Maximum surviving HP (inclusive)
+        lastChanceInvulnSec:      1.0,  // Invulnerability blink duration after last-chance trigger
+
+        // 2. UI Input Cooldown (prevents accidental mash-through on screens)
+        uiInputLockMs:            400,  // Ignore button/skip actions for 0.4s (never blocks audio unlock!)
+
+        // 3. Slow Music Speed-Up & Smooth Reset Easing (preservesPitch = true)
+        musicRampStepIntervalSec: 3.0,  // Ramp tempo ~1% every 3 seconds (~+15% over 45s)
+        musicRampStepRate:        0.01, // +1% playbackRate per step
+        musicMaxPlaybackRate:     1.15, // Hard clamp at +15% max tempo
+        musicResetEaseSec:        1.0,  // Smoothly ease playbackRate back to 1.0x over ~1s on reset
+
+        // 5. Hidden Comeback Assist (invisible to player; active when HP < 30%, clears > 50%)
+        comebackTriggerHpRatio:   0.30, // Activate silently below 30% HP
+        comebackRecoverHpRatio:   0.50, // Deactivate silently once HP exceeds 50%
+        comebackPickupMult:       1.5,  // ~1.5x active pickup density / spawn weight
+        comebackMagnetMult:       1.25, // ~1.25x pickup magnet pull radius
+        comebackComboGraceSec:    1.25, // Extra seconds added to combo-drop window while low HP
+
+        // 6a. Coyote Time & Jump Buffering
+        coyoteTimeMs:             100,  // ~100ms grace window to still jump after leaving ground
+        jumpBufferMs:             100,  // ~100ms early jump press buffer before touchdown
+
+        // 6b. Player Hitbox Scale (smaller than visible sprite for fair dodges)
+        playerHitboxScale:        0.80, // 80% of visible sprite footprint (applied to comets & hazards)
+
+        // 6c. Comet Near-Miss Bonus (anti-farming per-level cap)
+        nearMissMargin:           1.65, // Outer ring thickness beyond comet blast radius
+        nearMissComboPoints:      15,   // Bonus points awarded on comet near-miss (also extends combo)
+        nearMissMaxPerLevel:      5,    // Per-level cap so players cannot farm near-misses infinitely
+        nearMissFlashMs:          180,  // Brief subtle rim flash duration
+
+        // 6d. Smooth HUD Score & Combo Animation
+        hudScoreLerpSpeed:        14.0, // Speed at which displayed score catches up to true score
+
+        // 6e. Hit-Stop & Light Screen Shake on Damage (both toggleable + anti-chain cooldown!)
+        enableHitStop:            true, // Toggle brief freeze-frame on damage
+        hitStopMs:                60,   // ~60ms impact freeze-frame
+        hitStopCooldownMs:        250,  // Minimum cooldown between hit-stops so rapid hits cannot chain freezes
+        enableDamageShake:        true, // Toggle camera shake on damage
+        damageShakeIntensity:     0.42, // Light screen shake strength on hit
+
+        // 6f. Good-Pickup Pity Timer
+        pityTimerSec:             12.0, // Seconds without a Sky Orb before biasing next spawn toward one
+        pitySpawnMinDist:         5.5,  // Friendly min distance from player for pity spawn
+        pitySpawnMaxDist:         11.0, // Friendly max distance from player for pity spawn
+
+        // 6g. Movement Speed Boost During "READY" / "LEVEL N STARTING" Transition
+        readyTransitionSpeedMult: 1.30  // 1.3x movement speed while repositioning during level transition
+      };
+      const TUNING = IS_DEBUG ? _TUNING_DEFAULTS : Object.freeze(_TUNING_DEFAULTS);
+      if (IS_DEBUG) window.TUNING = TUNING;
 
       /* =====================================================================
          2. RETRO ARCADE WEB AUDIO SFX ENGINE (ALL GAME ACTIONS!)
@@ -845,6 +935,11 @@
           dodge: function () {
             tone('triangle', 680, 1180, 0.09, 0.20);
             tone('sine', 1240, 1520, 0.08, 0.15, 0.05);
+          },
+          nearMiss: function () {
+            // Subtle high crystalline whoosh-chime for comet near-miss
+            tone('sine', 880, 1480, 0.10, 0.14);
+            tone('triangle', 1320, 1760, 0.08, 0.10, 0.04);
           },
           botShoot: function () {
             tone('sawtooth', 760, 210, 0.10, 0.10);
@@ -1704,7 +1799,7 @@
       } else buildFallbackBall();
 
       const player = {
-        x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, onGround: true, jumpBuffer: 0,
+        x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, onGround: true, jumpBuffer: 0, coyoteTimer: 0,
         jumpHeld: false, isGliding: false, glideSoundTimer: 0,
         facingDir: 'up', facingVecX: 0, facingVecZ: -1, scaleX: 1, scaleY: 1,
         trailTimer: 0, ghostTimer: 0, invulnTimer: 0
@@ -1884,42 +1979,52 @@
       }
 
       /* =====================================================================
-         10. ORBS (GROUND + JUMP-ONLY HIGH SKY ORBS)
+         10. ORBS (GROUND + JUMP-ONLY HIGH SKY ORBS + HIDDEN COMEBACK BONUS POOL)
          ===================================================================== */
       const orbGeo = new THREE.OctahedronGeometry(0.64, 0);
       const skyOrbGeo = new THREE.OctahedronGeometry(0.84, 0);
+      const orbRingGeo = new THREE.TorusGeometry(0.92, 0.055, 6, 16); // Distinct smooth ring cue for colorblind readability!
       const beamGeo = new THREE.CylinderGeometry(0.08, 0.24, 9.0, 6, 1, true);
       const orbSparkGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
       const orbs = [];
 
-      function pickSafeStadiumPos(minDistFromPlayer, maxRad) {
+      function pickSafeStadiumPos(minDistFromPlayer, maxRad, maxDistFromPlayer) {
         const lim = maxRad || (R - 3.2), minP2 = (minDistFromPlayer || 5.0) * (minDistFromPlayer || 5.0);
-        for (let tries = 0; tries < 30; tries++) {
+        const maxP2 = maxDistFromPlayer ? (maxDistFromPlayer * maxDistFromPlayer) : Infinity;
+        for (let tries = 0; tries < 36; tries++) {
           const dist = Math.sqrt(Math.random()) * lim, ang = Math.random() * Math.PI * 2;
           const x = Math.cos(ang) * dist, z = Math.sin(ang) * dist;
-          if ((x - player.x) * (x - player.x) + (z - player.z) * (z - player.z) < minP2) continue;
+          const d2 = (x - player.x) * (x - player.x) + (z - player.z) * (z - player.z);
+          if (d2 < minP2 || d2 > maxP2) continue;
           return { x: x, z: z };
         }
         const a = Math.random() * Math.PI * 2;
         return { x: Math.cos(a) * (lim * 0.6), z: Math.sin(a) * (lim * 0.6) };
       }
 
-      function createOrb(isSkyOrb) {
+      function createOrb(isSkyOrb, isComebackBonus) {
         const group = new THREE.Group();
         const hex = isSkyOrb ? SETTINGS.colors.skyOrbColor : SETTINGS.colors.orbColors[Math.floor(Math.random() * SETTINGS.colors.orbColors.length)];
         const diamond = new THREE.Mesh(isSkyOrb ? skyOrbGeo : orbGeo, new THREE.MeshStandardMaterial({
-          color: hex, emissive: hex, emissiveIntensity: isSkyOrb ? 0.92 : 0.72, roughness: 0.18, flatShading: true
+          color: hex, emissive: hex, emissiveIntensity: isSkyOrb ? 0.92 : 0.78, roughness: 0.18, flatShading: true
         }));
         group.add(diamond);
+        // Smooth luminous pickup ring (contrasts with spiky/jagged hazard silhouettes for colorblind players!)
+        const pickupRing = new THREE.Mesh(orbRingGeo, new THREE.MeshBasicMaterial({
+          color: '#fff8d6', transparent: true, opacity: isSkyOrb ? 0.9 : 0.68
+        }));
+        pickupRing.rotation.x = Math.PI * 0.35;
+        group.add(pickupRing);
+
         const spark = new THREE.Mesh(orbSparkGeo, new THREE.MeshBasicMaterial({ color: '#ffffff' }));
         group.add(spark);
         const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: isSkyOrb ? pixelArrowTex : pixelCrossTex, color: hex, transparent: true, opacity: isSkyOrb ? 0.92 : 0.72, blending: THREE.AdditiveBlending, depthWrite: false
+          map: isSkyOrb ? pixelArrowTex : pixelCrossTex, color: hex, transparent: true, opacity: isSkyOrb ? 0.95 : 0.78, blending: THREE.AdditiveBlending, depthWrite: false
         }));
-        halo.scale.set(isSkyOrb ? 2.4 : 2.2, isSkyOrb ? 2.4 : 2.2, 1);
+        halo.scale.set(isSkyOrb ? 2.5 : 2.2, isSkyOrb ? 2.5 : 2.2, 1);
         group.add(halo);
         const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
-          color: hex, transparent: true, opacity: isSkyOrb ? 0.24 : 0.14, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
+          color: hex, transparent: true, opacity: isSkyOrb ? 0.28 : 0.16, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
         }));
         beam.position.y = isSkyOrb ? 1.8 : 4.5;
         group.add(beam);
@@ -1927,7 +2032,7 @@
         let jumpPad = null;
         if (isSkyOrb) {
           jumpPad = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({
-            map: pixelDashRingTex, color: '#ffd166', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false
+            map: pixelDashRingTex, color: '#ffe566', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false
           }));
           jumpPad.rotation.x = -Math.PI / 2; jumpPad.position.y = 0.09; scene.add(jumpPad);
         }
@@ -1936,23 +2041,44 @@
         const baseY = isSkyOrb ? SETTINGS.player.skyOrbHeight : 1.25;
         group.position.set(pos.x, baseY, pos.z);
         if (jumpPad) jumpPad.position.set(pos.x, 0.09, pos.z);
+        const active = !isComebackBonus;
+        group.visible = active;
+        if (jumpPad) jumpPad.visible = active;
         scene.add(group);
-        return { isSkyOrb: isSkyOrb, group: group, diamond: diamond, spark: spark, halo: halo, beam: beam, jumpPad: jumpPad, color: hex, x: pos.x, z: pos.z, baseY: baseY, phase: Math.random() * Math.PI * 2 };
+        return {
+          isSkyOrb: isSkyOrb, isComebackBonus: !!isComebackBonus, active: active,
+          group: group, diamond: diamond, pickupRing: pickupRing, spark: spark, halo: halo, beam: beam, jumpPad: jumpPad,
+          color: hex, x: pos.x, z: pos.z, baseY: baseY, phase: Math.random() * Math.PI * 2
+        };
       }
 
-      function respawnOrb(orb) {
+      function setOrbActive(orb, isActive) {
+        orb.active = isActive;
+        orb.group.visible = isActive;
+        if (orb.jumpPad) orb.jumpPad.visible = isActive;
+      }
+
+      function respawnOrb(orb, forceNearPlayer) {
         const hex = orb.isSkyOrb ? SETTINGS.colors.skyOrbColor : SETTINGS.colors.orbColors[Math.floor(Math.random() * SETTINGS.colors.orbColors.length)];
         orb.color = hex;
         orb.diamond.material.color.set(hex); orb.diamond.material.emissive.set(hex);
         orb.halo.material.color.set(hex); orb.beam.material.color.set(hex);
-        const pos = pickSafeStadiumPos(5.5, R - 3.4);
+        // Pity timer or hidden comeback assist can bias spawns within a friendly reachable range
+        const pos = forceNearPlayer
+          ? pickSafeStadiumPos(TUNING.pitySpawnMinDist, R - 3.4, TUNING.pitySpawnMaxDist)
+          : pickSafeStadiumPos(5.5, R - 3.4);
         orb.x = pos.x; orb.z = pos.z;
         orb.group.position.set(pos.x, orb.baseY, pos.z);
         if (orb.jumpPad) orb.jumpPad.position.set(pos.x, 0.09, pos.z);
       }
 
-      for (let i = 0; i < SETTINGS.gameplay.groundOrbCount; i++) orbs.push(createOrb(false));
-      for (let i = 0; i < SETTINGS.gameplay.skyOrbCount; i++)    orbs.push(createOrb(true));
+      for (let i = 0; i < SETTINGS.gameplay.groundOrbCount; i++) orbs.push(createOrb(false, false));
+      for (let i = 0; i < SETTINGS.gameplay.skyOrbCount; i++)    orbs.push(createOrb(true, false));
+      // Hidden comeback bonus pickup pool (~1.5x total pickups when HP < 30%: +3 ground + 1 sky orb)
+      const comebackBonusGround = Math.max(1, Math.round(SETTINGS.gameplay.groundOrbCount * (TUNING.comebackPickupMult - 1)));
+      const comebackBonusSky = Math.max(1, Math.round(SETTINGS.gameplay.skyOrbCount * (TUNING.comebackPickupMult - 1)));
+      for (let i = 0; i < comebackBonusGround; i++) orbs.push(createOrb(false, true));
+      for (let i = 0; i < comebackBonusSky; i++)    orbs.push(createOrb(true, true));
 
       /* =====================================================================
          11. OBSTACLES: HURDLES, SPIKE MINES, ROTATING SHOOTER BOTS & COMETS
@@ -2112,24 +2238,47 @@
           color: SETTINGS.colors.cometRock, emissive: isMega ? '#ffd166' : '#cf3452', emissiveIntensity: 0.78, flatShading: true
         }));
         rock.scale.setScalar(Math.max(0.55, radius * 0.42));
-        rock.position.set(tx, 30, tz); scene.add(rock);
+
+        // Angled incoming comet lane: compute sky start point & glowing trajectory beam so players see the exact lane!
+        const entryAng = Math.random() * Math.PI * 2;
+        const startX = tx + Math.cos(entryAng) * 14;
+        const startY = 30;
+        const startZ = tz + Math.sin(entryAng) * 14;
+        rock.position.set(startX, startY, startZ);
+        scene.add(rock);
+
+        const laneVec = new THREE.Vector3(tx - startX, 0.2 - startY, tz - startZ);
+        const laneLen = laneVec.length();
+        const laneGeo = new THREE.CylinderGeometry(0.08, 0.22, laneLen, 6, 1, true);
+        const laneMat = new THREE.MeshBasicMaterial({
+          color: isMega ? '#ffd166' : '#ff3b6b', transparent: true, opacity: 0.34,
+          blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
+        });
+        const laneMesh = new THREE.Mesh(laneGeo, laneMat);
+        laneMesh.position.set((startX + tx) * 0.5, (startY + 0.2) * 0.5, (startZ + tz) * 0.5);
+        laneMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), laneVec.clone().normalize());
+        scene.add(laneMesh);
 
         const warnTime = Math.max(1.05, 1.2 + radius * 0.15 + diff.cometWarnBonus);
         SFX.cometIncoming(isMega);
 
         activeComets.push({
-          targetMesh: targetMesh, lockMesh: lockMesh, rock: rock,
-          x: tx, z: tz, radius: radius, isMega: isMega,
+          targetMesh: targetMesh, lockMesh: lockMesh, laneMesh: laneMesh, rock: rock,
+          x: tx, z: tz, startX: startX, startY: startY, startZ: startZ,
+          radius: radius, isMega: isMega,
           age: 0, warnTime: warnTime,
+          nearMissAwarded: false,
           wasInside: Math.hypot(player.x - tx, player.z - tz) < radius + 0.6
         });
       }
 
       function clearComets() {
         for (let i = 0; i < activeComets.length; i++) {
-          scene.remove(activeComets[i].targetMesh); scene.remove(activeComets[i].lockMesh); scene.remove(activeComets[i].rock);
+          scene.remove(activeComets[i].targetMesh); scene.remove(activeComets[i].lockMesh);
+          scene.remove(activeComets[i].laneMesh); scene.remove(activeComets[i].rock);
           activeComets[i].targetMesh.geometry.dispose(); activeComets[i].targetMesh.material.dispose();
           activeComets[i].lockMesh.geometry.dispose(); activeComets[i].lockMesh.material.dispose();
+          activeComets[i].laneMesh.geometry.dispose(); activeComets[i].laneMesh.material.dispose();
           activeComets[i].rock.material.dispose();
         }
         activeComets.length = 0;
@@ -2188,22 +2337,97 @@
          12. DAMAGE, HEALTH BAR, LEVEL PROGRESSION & OBSTACLE UPDATE
          ===================================================================== */
       const damageFlashEl = document.getElementById('damage-flash');
-      let screenShake = 0, damageFlashTimer = 0;
+      const nearMissFlashEl = document.getElementById('nearmiss-flash');
+      let screenShake = 0, damageFlashTimer = 0, nearMissFlashTimer = 0, hitStopTimer = 0, hitStopCooldownUntil = 0;
+
+      // Hidden Comeback Assist state sync (100% invisible — never displays any message!)
+      function syncComebackAssist() {
+        const hpRatio = gameState.hp / SETTINGS.gameplay.maxHealth;
+        if (!gameState.comebackActive && hpRatio < TUNING.comebackTriggerHpRatio && gameState.hp > 0) {
+          gameState.comebackActive = true;
+          for (let i = 0; i < orbs.length; i++) {
+            if (orbs[i].isComebackBonus) {
+              respawnOrb(orbs[i], true);
+              setOrbActive(orbs[i], true);
+            }
+          }
+        } else if (gameState.comebackActive && hpRatio > TUNING.comebackRecoverHpRatio) {
+          gameState.comebackActive = false;
+          for (let i = 0; i < orbs.length; i++) {
+            if (orbs[i].isComebackBonus) setOrbActive(orbs[i], false);
+          }
+        }
+      }
 
       function damagePlayer(baseAmount, hitX, hitY, hitZ) {
         if (player.invulnTimer > 0 || gameState.phase !== 'playing') return;
         const diff = getDifficulty(gameState.level);
         const amount = Math.round(baseAmount * diff.damageScale);
+        const prevHp = gameState.hp;
+        const nextHp = prevHp - amount;
+
         SFX.hit();
-        player.invulnTimer = diff.invulnTime;
-        gameState.hp = Math.max(0, gameState.hp - amount);
         gameState.combo = 1; gameState.comboTimer = 0;
-        screenShake = 0.68; damageFlashTimer = 0.25; damageFlashEl.classList.add('active');
+
+        // 6e. Toggleable Hit-Stop (~60ms) with cooldown (prevents chained freezes) & Light Screen Shake
+        const nowMs = performance.now();
+        if (TUNING.enableHitStop && nowMs >= hitStopCooldownUntil) {
+          hitStopTimer = TUNING.hitStopMs / 1000;
+          hitStopCooldownUntil = nowMs + TUNING.hitStopMs + TUNING.hitStopCooldownMs;
+        }
+        if (TUNING.enableDamageShake) screenShake = Math.max(screenShake, TUNING.damageShakeIntensity);
+        damageFlashTimer = 0.25; damageFlashEl.classList.add('active');
+
+        // 1. Last-Chance HP: once per level, if a single hit would kill while HP > 30% of max,
+        // survive with random 1-5 HP and ~1s invulnerability blink!
+        if (
+          nextHp <= 0 &&
+          !gameState.lastChanceUsedThisLevel &&
+          prevHp > SETTINGS.gameplay.maxHealth * TUNING.lastChanceThresholdRatio
+        ) {
+          gameState.lastChanceUsedThisLevel = true;
+          const savedHp = TUNING.lastChanceMinHp + Math.floor(Math.random() * (TUNING.lastChanceMaxHp - TUNING.lastChanceMinHp + 1));
+          gameState.hp = savedHp;
+          player.invulnTimer = TUNING.lastChanceInvulnSec;
+          emitPixelBurst(hitX, hitY, hitZ, ['#ffd166', '#fff2c6', '#cf3452'], 30, 8.2, 0.8);
+          spawnShockwave(hitX, hitZ, '#ffd166', 4.4, 0.38, false);
+          showWorldPopup(player.x, SETTINGS.player.hoverBaseY + player.y + 1.4, player.z, '-' + (prevHp - savedHp) + ' HP', 'hit');
+          syncComebackAssist();
+          updateHud();
+          return;
+        }
+
+        player.invulnTimer = diff.invulnTime;
+        gameState.hp = Math.max(0, nextHp);
         emitPixelBurst(hitX, hitY, hitZ, ['#cf3452', '#ffd166', '#c4e0ec'], 26, 8.0, 0.75);
         spawnShockwave(hitX, hitZ, '#cf3452', 3.8, 0.35, false);
         showWorldPopup(player.x, SETTINGS.player.hoverBaseY + player.y + 1.4, player.z, '-' + amount + ' HP', 'hit');
+        syncComebackAssist();
         updateHud();
         if (gameState.hp <= 0) endGame('hp');
+      }
+
+      function awardNearMissBonus(x, y, z, comet) {
+        if (comet && comet.nearMissAwarded) return;
+        if (comet) comet.nearMissAwarded = true;
+        // Anti-farming per-level cap: stop awarding points/combo once cap is reached
+        if (gameState.nearMissCountThisLevel >= TUNING.nearMissMaxPerLevel) return;
+        gameState.nearMissCountThisLevel += 1;
+        SFX.nearMiss();
+        if (gameState.comboTimer > 0) gameState.combo = Math.min(SETTINGS.gameplay.maxCombo, gameState.combo + 1);
+        const grace = gameState.comebackActive ? TUNING.comebackComboGraceSec : 0;
+        gameState.comboTimer = SETTINGS.gameplay.comboWindow + grace;
+        const pts = TUNING.nearMissComboPoints;
+        gameState.score += pts;
+        gameState.levelScore += pts;
+        nearMissFlashTimer = TUNING.nearMissFlashMs / 1000;
+        nearMissFlashEl.classList.add('active');
+        emitPixelBurst(x, y, z, ['#ffd166', '#fff2c6'], 14, 5.6, 0.5);
+        showWorldPopup(x, y + 1.4, z, 'CLOSE +' + pts, 'sky');
+        checkLevelAdvance();
+        updateHud();
+        popScoreHud();
+        popComboHud();
       }
 
       function awardDodgeBonus(x, y, z) {
@@ -2234,6 +2458,7 @@
         gameState.phase = 'levelTransition';
         gameState.transitionTotal = durationSec;
         gameState.transitionLeft = durationSec;
+        lockUiInput();
         toastBadgeEl.textContent = badge;
         toastTitleEl.textContent = title;
         toastMetaEl.textContent = meta;
@@ -2243,6 +2468,7 @@
 
       function finishLevelTransition() {
         levelToastEl.classList.remove('visible');
+        levelToastEl.classList.remove('ui-locked');
         gameState.phase = 'playing';
         player.invulnTimer = Math.max(player.invulnTimer, 0.9);
         SFX.levelStart();
@@ -2255,18 +2481,23 @@
           const clearedLvl = gameState.level;
           gameState.level += 1;
           gameState.levelScore = 0; // Fresh per-level score criteria for the new level!
+          gameState.lastChanceUsedThisLevel = false; // Reset once-per-level Last-Chance HP!
+          gameState.nearMissCountThisLevel = 0; // Reset per-level near-miss cap!
+          resetMusicTempo();
+          hudDisplay.levelScore = 0;
           const diff = getDifficulty(gameState.level);
           const nextQuota = getLevelQuota(gameState.level);
 
           SFX.levelUp();
           gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime, gameState.timeLeft + SETTINGS.levels.levelTimeBonus);
           gameState.hp = Math.min(SETTINGS.gameplay.maxHealth, gameState.hp + SETTINGS.levels.levelHealBonus);
+          syncComebackAssist();
           stadiumShuffleTimer = diff.shuffleTime;
           cometSpawnTimer = Math.max(2.6, diff.cometInterval * 0.72);
           clearBotProjectiles();
           clearComets();
           shuffleStadiumObstacles(false);
-          for (let i = 0; i < orbs.length; i++) respawnOrb(orbs[i]);
+          for (let i = 0; i < orbs.length; i++) respawnOrb(orbs[i], false);
 
           emitPixelBurst(player.x, SETTINGS.player.hoverBaseY + player.y, player.z, ['#ffd166', '#c4e0ec', '#cf3452', '#5ce1a6'], 50, 9.8, 1.0);
           spawnShockwave(player.x, player.z, '#ffd166', 9.2, 0.58, false);
@@ -2406,54 +2637,70 @@
         }
 
         let anyMega = false;
+        let nearestComet = null;
+        let nearestCometDist = Infinity;
         for (let i = activeComets.length - 1; i >= 0; i--) {
           const cm = activeComets[i]; cm.age += dt;
           if (cm.isMega) anyMega = true;
           const t = Math.min(1, cm.age / cm.warnTime);
           const distNow = Math.hypot(player.x - cm.x, player.z - cm.z);
-          if (distNow < cm.radius * SETTINGS.obstacles.cometHitScale) cm.wasInside = true;
+          if (distNow < nearestCometDist) { nearestCometDist = distNow; nearestComet = cm; }
+          // 6b. Player hitbox is 80% of visible sprite for comet collisions
+          const effectiveBlastR = cm.radius * SETTINGS.obstacles.cometHitScale * TUNING.playerHitboxScale;
+          if (distNow < effectiveBlastR) cm.wasInside = true;
 
           const blink = Math.floor(cm.age * (9 + t * 14)) % 2 === 0;
           cm.targetMesh.material.opacity = blink ? 0.96 : 0.34;
           cm.targetMesh.rotation.z = Math.floor(cm.age * 10) * 0.22;
+          cm.laneMesh.material.opacity = (blink ? 0.42 : 0.18) * (0.6 + 0.4 * t);
           const lockScale = Math.max(0.08, 1.0 - t);
           cm.lockMesh.scale.set(lockScale, lockScale, 1);
 
-          if (t > 0.58) {
-            const f = (t - 0.58) / 0.42;
-            cm.rock.position.y = 30 * (1 - f * f);
+          if (t > 0.55) {
+            const f = (t - 0.55) / 0.45;
+            const ease = f * f;
+            cm.rock.position.set(
+              cm.startX + (cm.x - cm.startX) * ease,
+              cm.startY * (1 - ease),
+              cm.startZ + (cm.z - cm.startZ) * ease
+            );
             cm.rock.rotation.x += 6 * dt; cm.rock.rotation.y += 5 * dt;
-            spawnParticle(cm.x + randomRange(-0.5, 0.5), cm.rock.position.y + 0.6, cm.z + randomRange(-0.5, 0.5), randomRange(-0.8, 0.8), randomRange(1.5, 3.0), randomRange(-0.8, 0.8), cm.isMega ? '#ffd166' : '#cf3452', 0.35, 0);
+            spawnParticle(cm.rock.position.x + randomRange(-0.5, 0.5), cm.rock.position.y + 0.6, cm.rock.position.z + randomRange(-0.5, 0.5), randomRange(-0.8, 0.8), randomRange(1.5, 3.0), randomRange(-0.8, 0.8), cm.isMega ? '#ffd166' : '#cf3452', 0.35, 0);
           }
 
           if (cm.age >= cm.warnTime) {
             SFX.cometCrash(cm.radius);
             emitPixelBurst(cm.x, 0.9, cm.z, ['#cf3452', '#ffd166', '#c4e0ec', '#ffffff'], Math.round(18 + cm.radius * 5), 6.5 + cm.radius * 0.8, 0.85);
-            // Shockwave ring becomes a jump-over hazard starting on Level 2+ (cosmetic on Level 1!)
             spawnShockwave(cm.x, cm.z, '#cf3452', cm.radius + 3.6, 0.85, diff.cometWaveActive);
-            screenShake = Math.max(screenShake, 0.20 + cm.radius * 0.08);
+            if (TUNING.enableDamageShake) screenShake = Math.max(screenShake, 0.16 + cm.radius * 0.05);
 
-            const effectiveBlastR = cm.radius * SETTINGS.obstacles.cometHitScale;
             if (gameState.phase === 'playing') {
               if (distNow < effectiveBlastR && player.y < 2.4) {
                 const dmg = Math.round(SETTINGS.obstacles.cometBaseDamage + (cm.radius - SETTINGS.obstacles.cometMinRadius) * 2.0);
                 damagePlayer(dmg, cm.x, 1.0, cm.z);
+              } else if (distNow >= effectiveBlastR && distNow < effectiveBlastR + TUNING.nearMissMargin) {
+                // 6c. Near-miss bonus: once per comet, capped per level to prevent farming!
+                awardNearMissBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z, cm);
               } else if (cm.wasInside && distNow >= effectiveBlastR) {
                 awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z);
               }
             }
 
-            scene.remove(cm.targetMesh); scene.remove(cm.lockMesh); scene.remove(cm.rock);
+            scene.remove(cm.targetMesh); scene.remove(cm.lockMesh); scene.remove(cm.laneMesh); scene.remove(cm.rock);
             cm.targetMesh.geometry.dispose(); cm.targetMesh.material.dispose();
             cm.lockMesh.geometry.dispose(); cm.lockMesh.material.dispose();
+            cm.laneMesh.geometry.dispose(); cm.laneMesh.material.dispose();
             cm.rock.material.dispose();
             activeComets.splice(i, 1);
           }
         }
 
-        // Toggle compact incoming comet warning badge in HUD
-        if (activeComets.length > 0 && gameState.phase === 'playing') {
-          cometWarnEl.textContent = anyMega ? '⚠ MEGA COMET' : '⚠ COMET';
+        // Toggle compact incoming comet warning badge in HUD with directional arrow!
+        if (activeComets.length > 0 && nearestComet && gameState.phase === 'playing') {
+          const arrows = ['⬆', '↗', '➡', '↘', '⬇', '↙', '⬅', '↖'];
+          const ang = Math.atan2(nearestComet.x - player.x, -(nearestComet.z - player.z));
+          const dirIdx = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
+          cometWarnEl.textContent = (anyMega ? '⚠ MEGA COMET ' : '⚠ COMET ') + arrows[dirIdx];
           cometWarnEl.classList.add('visible');
           cometWarnEl.classList.toggle('mega', anyMega);
         } else {
@@ -2605,13 +2852,94 @@
         muteBtn.style.right = pos.indexOf('right') !== -1 ? pad : 'auto';
       })();
 
-      const musicState = { audio: null, started: false, muted: false, failed: false };
+      const musicState = {
+        audio: null, started: false, unlocked: false, muted: false, failed: false,
+        levelElapsedSec: 0, currentRate: 1.0, isEasingReset: false, resetStartRate: 1.0, resetElapsed: 0
+      };
       try {
         const audio = new Audio(SETTINGS.music.fileName);
         audio.loop = true; audio.volume = SETTINGS.music.volume; audio.preload = 'auto';
+        // 3. Preserve pitch so tempo speed-up never warps musical pitch!
+        audio.preservesPitch = true;
+        audio.mozPreservesPitch = true;
+        audio.webkitPreservesPitch = true;
         audio.addEventListener('error', function () { musicState.failed = true; });
         musicState.audio = audio;
       } catch (err) { musicState.failed = true; }
+
+      function setAudioPlaybackRate(rate) {
+        musicState.currentRate = rate;
+        if (musicState.audio) {
+          try { musicState.audio.playbackRate = rate; } catch (e) {}
+        }
+      }
+
+      // 2. Smoothly ease playbackRate back to 1.0x over TUNING.musicResetEaseSec (~1s)
+      function resetMusicTempo() {
+        musicState.levelElapsedSec = 0;
+        if (musicState.currentRate > 1.001 && TUNING.musicResetEaseSec > 0) {
+          musicState.isEasingReset = true;
+          musicState.resetStartRate = musicState.currentRate;
+          musicState.resetElapsed = 0;
+        } else {
+          musicState.isEasingReset = false;
+          setAudioPlaybackRate(1.0);
+        }
+      }
+
+      function updateMusicTempo(dt) {
+        if (!musicState.audio || musicState.failed) return;
+        if (musicState.isEasingReset) {
+          musicState.resetElapsed += dt;
+          const t = Math.min(1, musicState.resetElapsed / Math.max(0.05, TUNING.musicResetEaseSec));
+          const eased = 1 - Math.pow(1 - t, 2); // Smooth ease-out back to 1.0x
+          const rate = musicState.resetStartRate + (1.0 - musicState.resetStartRate) * eased;
+          setAudioPlaybackRate(rate);
+          if (t >= 1) {
+            musicState.isEasingReset = false;
+            setAudioPlaybackRate(1.0);
+          }
+          return;
+        }
+        if (gameState.phase !== 'playing') return;
+        musicState.levelElapsedSec += dt;
+        const steps = Math.floor(musicState.levelElapsedSec / TUNING.musicRampStepIntervalSec);
+        const rate = Math.min(TUNING.musicMaxPlaybackRate, 1.0 + steps * TUNING.musicRampStepRate);
+        if (Math.abs(rate - musicState.currentRate) > 0.0005) {
+          setAudioPlaybackRate(rate);
+        }
+      }
+
+      // 1. Unlock audio on ANY first pointerdown/keydown/touchstart, regardless of UI input lock!
+      function unlockAudioOnGesture() {
+        SFX.unlock();
+        if (!musicState.audio || musicState.failed || musicState.unlocked) return;
+        musicState.unlocked = true;
+        if (musicState.started) return;
+        // Silently prime HTML Audio on this user gesture so browser autoplay is permanently unlocked
+        const a = musicState.audio;
+        a.muted = true;
+        const p = a.play();
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            if (!musicState.started) {
+              a.pause();
+              a.currentTime = 0;
+            }
+            a.muted = musicState.muted;
+          }).catch(function () {
+            a.muted = musicState.muted;
+            musicState.unlocked = false; // Allow retry on next gesture
+          });
+        } else {
+          if (!musicState.started) { a.pause(); a.currentTime = 0; }
+          a.muted = musicState.muted;
+        }
+      }
+
+      window.addEventListener('pointerdown', unlockAudioOnGesture, { capture: true, passive: true });
+      window.addEventListener('keydown', unlockAudioOnGesture, { capture: true, passive: true });
+      window.addEventListener('touchstart', unlockAudioOnGesture, { capture: true, passive: true });
 
       function updateMuteIcon() {
         iconSoundOn.style.display = musicState.muted ? 'none' : 'block';
@@ -2661,7 +2989,7 @@
 
       function executeJump() {
         SFX.jump();
-        player.vy = SETTINGS.player.jumpForce; player.onGround = false; player.jumpBuffer = 0;
+        player.vy = SETTINGS.player.jumpForce; player.onGround = false; player.jumpBuffer = 0; player.coyoteTimer = 0;
         player.scaleX = 0.76; player.scaleY = 1.34;
         emitPixelBurst(player.x, 0.7, player.z, ['#fff2c6', '#ffd166', '#c4e0ec'], 14, 4.8, 0.45);
         spawnShockwave(player.x, player.z, '#ffd166', 3.0, 0.3, false);
@@ -2669,7 +2997,9 @@
 
       function requestJump() {
         if (gameState.phase !== 'playing') return;
-        if (player.onGround) executeJump(); else player.jumpBuffer = 0.14;
+        // 6a. Coyote time (~100ms) + jump buffering (~100ms)
+        if (player.onGround || player.coyoteTimer > 0) executeJump();
+        else player.jumpBuffer = TUNING.jumpBufferMs / 1000;
       }
 
       window.addEventListener('keydown', function (e) {
@@ -2677,11 +3007,13 @@
         if (code === 'KeyM') { toggleMute(); return; }
         if (code === 'KeyP') { pixelModeIdx = (pixelModeIdx + 1) % pixelModes.length; applyPixelResolution(); return; }
         if ((gameState.phase === 'start' || gameState.phase === 'gameover') && (code === 'Space' || code === 'Enter')) {
-          e.preventDefault(); startGame(); return;
+          e.preventDefault();
+          if (!isUiLocked()) startGame();
+          return;
         }
         if (gameState.phase === 'levelTransition' && (code === 'Space' || code === 'Enter')) {
           e.preventDefault();
-          if (gameState.transitionTotal - gameState.transitionLeft > 0.45) finishLevelTransition();
+          if (!isUiLocked()) finishLevelTransition();
           return;
         }
         if (code === 'Space') {
@@ -2705,7 +3037,7 @@
       jumpBtn.addEventListener('touchend', function (e) { e.preventDefault(); player.jumpHeld = false; }, { passive: false });
       jumpBtn.addEventListener('touchcancel', function () { player.jumpHeld = false; });
       canvas.addEventListener('touchstart', function (e) {
-        if (gameState.phase !== 'playing') return;
+        if (gameState.phase !== 'playing' && gameState.phase !== 'levelTransition') return;
         jumpBtn.style.display = 'flex';
         if (touchInput.active) return;
         const t = e.changedTouches[0];
@@ -2760,6 +3092,9 @@
       const bestScoreEl = document.getElementById('best-score');
       const finalLevelEl = document.getElementById('final-level');
 
+      const playBtnEl = document.getElementById('play-btn');
+      const replayBtnEl = document.getElementById('replay-btn');
+
       const hpPipEls = [];
       for (let i = 0; i < 10; i++) { const p = document.createElement('div'); p.className = 'hp-pip good'; hpPipsEl.appendChild(p); hpPipEls.push(p); }
       const timePipEls = [];
@@ -2771,8 +3106,34 @@
       const gameState = {
         phase: 'start', hp: SETTINGS.gameplay.maxHealth, level: 1, score: 0, levelScore: 0, bestScore: storedBest,
         timeLeft: SETTINGS.gameplay.startTime, combo: 1, comboTimer: 0, comboPopTimeout: null, scorePopTimeout: null,
-        transitionLeft: 0, transitionTotal: 1
+        transitionLeft: 0, transitionTotal: 1,
+        lastChanceUsedThisLevel: false,
+        nearMissCountThisLevel: 0,
+        comebackActive: false,
+        sinceGoodPickupSec: 0,
+        uiLockUntil: 0
       };
+
+      // 6d. Smoothly animated HUD display state (gameState remains instant for all logic!)
+      const hudDisplay = {
+        levelScore: 0,
+        combo: 1
+      };
+
+      // 2. UI Input Cooldown helpers (0.4s lock with visual button dimming)
+      function lockUiInput() {
+        gameState.uiLockUntil = performance.now() + TUNING.uiInputLockMs;
+        updateUiLockVisual();
+      }
+      function isUiLocked() {
+        return performance.now() < gameState.uiLockUntil;
+      }
+      function updateUiLockVisual() {
+        const locked = isUiLocked();
+        playBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'start');
+        replayBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'gameover');
+        levelToastEl.classList.toggle('ui-locked', locked && gameState.phase === 'levelTransition');
+      }
 
       function updateHud() {
         hudHpNumEl.textContent = String(Math.ceil(gameState.hp));
@@ -2782,15 +3143,24 @@
 
         const quota = getLevelQuota(gameState.level);
         hudLevelEl.textContent = 'LVL ' + gameState.level;
-        hudScoreEl.textContent = gameState.levelScore + '/' + quota;
-        lvlBarFillEl.style.width = Math.max(0, Math.min(100, (gameState.levelScore / Math.max(1, quota)) * 100)) + '%';
+        const shownLvlScore = Math.round(hudDisplay.levelScore);
+        hudScoreEl.textContent = shownLvlScore + '/' + quota;
+        lvlBarFillEl.style.width = Math.max(0, Math.min(100, (hudDisplay.levelScore / Math.max(1, quota)) * 100)) + '%';
 
         hudTimeEl.textContent = Math.max(0, gameState.timeLeft).toFixed(1);
-        hudComboEl.textContent = 'x' + gameState.combo;
+        hudComboEl.textContent = 'x' + Math.max(1, Math.round(hudDisplay.combo));
         const isLow = gameState.timeLeft <= SETTINGS.gameplay.lowTimeWarning;
         hudTimeEl.classList.toggle('low-time', isLow);
         const tFilled = Math.ceil((gameState.timeLeft / SETTINGS.gameplay.maxTime) * 10);
         for (let i = 0; i < 10; i++) timePipEls[i].className = i < tFilled ? (isLow ? 'time-pip danger' : 'time-pip filled') : 'time-pip';
+      }
+
+      function animateHudDisplay(dt) {
+        const k = 1 - Math.exp(-TUNING.hudScoreLerpSpeed * dt);
+        hudDisplay.levelScore += (gameState.levelScore - hudDisplay.levelScore) * k;
+        if (Math.abs(gameState.levelScore - hudDisplay.levelScore) < 0.35) hudDisplay.levelScore = gameState.levelScore;
+        hudDisplay.combo += (gameState.combo - hudDisplay.combo) * k;
+        if (Math.abs(gameState.combo - hudDisplay.combo) < 0.05) hudDisplay.combo = gameState.combo;
       }
 
       function popScoreHud() {
@@ -2805,17 +3175,27 @@
 
       function startGame() {
         startAudioIfNeeded();
+        resetMusicTempo();
+        hitStopTimer = 0; hitStopCooldownUntil = 0;
         gameState.hp = SETTINGS.gameplay.maxHealth; gameState.level = 1; gameState.score = 0; gameState.levelScore = 0;
         gameState.timeLeft = SETTINGS.gameplay.startTime; gameState.combo = 1; gameState.comboTimer = 0;
+        gameState.lastChanceUsedThisLevel = false;
+        gameState.nearMissCountThisLevel = 0;
+        gameState.comebackActive = false;
+        gameState.sinceGoodPickupSec = 0;
+        hudDisplay.levelScore = 0; hudDisplay.combo = 1;
         stadiumShuffleTimer = SETTINGS.levels.shuffleInterval;
 
         player.x = 0; player.z = 0; player.y = 0; player.vx = 0; player.vz = 0; player.vy = 0;
-        player.onGround = true; player.jumpBuffer = 0; player.jumpHeld = false; player.isGliding = false;
+        player.onGround = true; player.jumpBuffer = 0; player.coyoteTimer = 0; player.jumpHeld = false; player.isGliding = false;
         player.facingDir = 'up'; player.facingVecX = 0; player.facingVecZ = -1;
         player.scaleX = 1; player.scaleY = 1; player.invulnTimer = 1.0; setShipFrame('up');
 
         clearBotProjectiles(); clearComets();
-        for (let i = 0; i < orbs.length; i++) respawnOrb(orbs[i]);
+        for (let i = 0; i < orbs.length; i++) {
+          setOrbActive(orbs[i], !orbs[i].isComebackBonus);
+          respawnOrb(orbs[i], false);
+        }
         shuffleStadiumObstacles(false);
         cometSpawnTimer = 5.2; // Calm 5.2s head-start before the first Level 1 comet!
 
@@ -2829,7 +3209,10 @@
 
       function endGame(reason) {
         SFX.gameOver();
+        resetMusicTempo();
+        hitStopTimer = 0; hitStopCooldownUntil = 0;
         gameState.phase = 'gameover';
+        lockUiInput();
         levelToastEl.classList.remove('visible');
         cometWarnEl.classList.remove('visible', 'mega');
         if (gameState.score > gameState.bestScore) {
@@ -2843,8 +3226,8 @@
         hudEl.classList.remove('visible'); gameoverScreenEl.classList.add('visible');
       }
 
-      document.getElementById('play-btn').addEventListener('click', startGame);
-      document.getElementById('replay-btn').addEventListener('click', startGame);
+      playBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame(); });
+      replayBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame(); });
 
       const clock = new THREE.Clock();
       let elapsed = 0;
@@ -2852,7 +3235,8 @@
 
       function updatePlayer(dt) {
         let moveX = 0, moveZ = 0;
-        if (gameState.phase === 'playing') {
+        // 6g. Allow movement during "READY" / "LEVEL N STARTING" transition with 1.3x speed boost!
+        if (gameState.phase === 'playing' || gameState.phase === 'levelTransition') {
           if (keys['KeyW'] || keys['ArrowUp'])    moveZ -= 1;
           if (keys['KeyS'] || keys['ArrowDown'])  moveZ += 1;
           if (keys['KeyA'] || keys['ArrowLeft'])  moveX -= 1;
@@ -2860,12 +3244,13 @@
           if (touchInput.active) { moveX += touchInput.dx; moveZ += touchInput.dy; }
           const mag = Math.hypot(moveX, moveZ); if (mag > 1) { moveX /= mag; moveZ /= mag; }
         }
-        // Joyful combo flow boost + Rocket Glide air-speed boost when holding Space!
+        // Joyful combo flow boost + Rocket Glide air-speed boost + 1.3x READY transition boost!
         const comboBoost = 1 + (gameState.combo - 1) * 0.04;
         const glideBoost = player.isGliding ? SETTINGS.player.glideSpeedMult : 1.0;
+        const readyBoost = gameState.phase === 'levelTransition' ? TUNING.readyTransitionSpeedMult : 1.0;
         const blend = 1 - Math.exp(-SETTINGS.player.accel * dt);
-        player.vx += (moveX * SETTINGS.player.moveSpeed * comboBoost * glideBoost - player.vx) * blend;
-        player.vz += (moveZ * SETTINGS.player.moveSpeed * comboBoost * glideBoost - player.vz) * blend;
+        player.vx += (moveX * SETTINGS.player.moveSpeed * comboBoost * glideBoost * readyBoost - player.vx) * blend;
+        player.vz += (moveZ * SETTINGS.player.moveSpeed * comboBoost * glideBoost * readyBoost - player.vz) * blend;
         player.x += player.vx * dt; player.z += player.vz * dt;
 
         const maxR = SETTINGS.world.islandRadius - SETTINGS.player.boundaryMargin;
@@ -2878,7 +3263,11 @@
         }
 
         if (player.jumpBuffer > 0) player.jumpBuffer -= dt;
-        if (!player.onGround) {
+        if (player.onGround) {
+          player.coyoteTimer = TUNING.coyoteTimeMs / 1000;
+          player.isGliding = false;
+        } else {
+          if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
           // Hold Space (or mobile JUMP) while airborne near apex/descending to GLIDE smoothly across the stadium!
           player.isGliding = (gameState.phase === 'playing') && player.jumpHeld && player.vy <= 1.6;
           if (player.isGliding) {
@@ -2896,12 +3285,11 @@
           player.y += player.vy * dt;
           if (player.y <= 0) {
             player.y = 0; player.vy = 0; player.onGround = true; player.isGliding = false;
+            player.coyoteTimer = TUNING.coyoteTimeMs / 1000;
             player.scaleX = 1.30; player.scaleY = 0.72;
             SFX.land(); emitLandingDust(player.x, player.z);
             if (player.jumpBuffer > 0 && gameState.phase === 'playing') executeJump();
           }
-        } else {
-          player.isGliding = false;
         }
 
         const sb = 1 - Math.exp(-13 * dt);
@@ -2956,10 +3344,28 @@
       function updateOrbs(dt) {
         const collectR2 = SETTINGS.gameplay.collectRadius * SETTINGS.gameplay.collectRadius;
         const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
+        const magnetMult = gameState.comebackActive ? TUNING.comebackMagnetMult : 1.0;
+
+        // 6f. Pity timer: if no good pickup (Sky Orb) collected for N seconds, bias a Sky Orb near the player!
+        if (gameState.phase === 'playing') {
+          gameState.sinceGoodPickupSec += dt;
+          if (gameState.sinceGoodPickupSec >= TUNING.pityTimerSec) {
+            gameState.sinceGoodPickupSec = 0;
+            for (let k = 0; k < orbs.length; k++) {
+              if (orbs[k].active && orbs[k].isSkyOrb) {
+                respawnOrb(orbs[k], true);
+                break;
+              }
+            }
+          }
+        }
+
         for (let i = 0; i < orbs.length; i++) {
           const orb = orbs[i];
+          if (!orb.active) continue;
           orb.group.position.y = orb.baseY + Math.sin(stepT * 2.8 + orb.phase) * SETTINGS.orbs.bobHeight;
           orb.diamond.rotation.x = stepT * 1.6 + orb.phase; orb.diamond.rotation.y = stepT * 2.4 + orb.phase;
+          orb.pickupRing.rotation.z = stepT * 2.6 + orb.phase;
           const spA = stepT * 4.2 + orb.phase;
           orb.spark.position.set(Math.cos(spA) * 0.96, Math.sin(spA * 2) * 0.35, Math.sin(spA) * 0.96);
           if (orb.jumpPad) { orb.jumpPad.rotation.z = stepT * 2.5; const ps = 0.92 + Math.sin(stepT * 5.0 + orb.phase) * 0.14; orb.jumpPad.scale.set(ps, ps, 1); }
@@ -2970,9 +3376,10 @@
             const dy = Math.abs((SETTINGS.player.hoverBaseY + player.y) - orb.group.position.y);
             const canReach = orb.isSkyOrb ? (dy < 1.95 && player.y >= 1.10) : (dy < 2.2);
 
-            // Gentle arcade orb magnet pull when flying/jumping nearby for super satisfying feel!
-            const magnetR2 = orb.isSkyOrb ? (3.8 * 3.8) : (3.6 * 3.6);
-            if (horizDist2 < magnetR2 && horizDist2 > 0.04 && canReach) {
+            // Gentle arcade orb magnet pull (widened silently by ~1.25x during hidden comeback assist!)
+            const baseMag = orb.isSkyOrb ? 3.8 : 3.6;
+            const magnetR = baseMag * magnetMult;
+            if (horizDist2 < magnetR * magnetR && horizDist2 > 0.04 && canReach) {
               const pull = Math.min(1, dt * 6.5);
               orb.x += dx * pull; orb.z += dz * pull;
               orb.group.position.x = orb.x; orb.group.position.z = orb.z;
@@ -2982,7 +3389,9 @@
             if (horizDist2 < collectR2 && canReach) {
               if (gameState.comboTimer > 0) gameState.combo = Math.min(SETTINGS.gameplay.maxCombo, gameState.combo + 1);
               else gameState.combo = 1;
-              gameState.comboTimer = SETTINGS.gameplay.comboWindow;
+              // Hidden comeback assist adds combo-drop grace window while low HP
+              const grace = gameState.comebackActive ? TUNING.comebackComboGraceSec : 0;
+              gameState.comboTimer = SETTINGS.gameplay.comboWindow + grace;
               const pts = (orb.isSkyOrb ? SETTINGS.gameplay.pointsPerSkyOrb : SETTINGS.gameplay.pointsPerOrb) * gameState.combo;
               gameState.score += pts;
               gameState.levelScore += pts;
@@ -2990,18 +3399,21 @@
 
               if (orb.isSkyOrb) {
                 SFX.skyOrb();
+                gameState.sinceGoodPickupSec = 0;
                 gameState.hp = Math.min(SETTINGS.gameplay.maxHealth, gameState.hp + SETTINGS.gameplay.skyOrbHeal);
-                emitPixelBurst(orb.x, orb.group.position.y, orb.z, ['#ffd166', '#fff2c6', '#5ce1a6'], 38, 8.2, 0.95);
-                spawnShockwave(orb.x, orb.z, '#ffd166', 4.6, 0.36, false);
+                syncComebackAssist();
+                emitPixelBurst(orb.x, orb.group.position.y, orb.z, ['#ffe566', '#fff8d6', '#5ce1a6'], 38, 8.2, 0.95);
+                spawnShockwave(orb.x, orb.z, '#ffe566', 4.6, 0.36, false);
                 showWorldPopup(orb.x, orb.group.position.y + 1.0, orb.z, '+' + pts + ' +' + SETTINGS.gameplay.skyOrbHeal + 'HP', 'sky');
               } else {
                 SFX.orb(gameState.combo);
-                emitPixelBurst(orb.x, orb.group.position.y, orb.z, [orb.color, '#c4e0ec', '#cf3452'], SETTINGS.orbs.burstCount, 7.2, SETTINGS.orbs.burstLifetime);
+                emitPixelBurst(orb.x, orb.group.position.y, orb.z, [orb.color, '#fff8d6', '#ffd166'], SETTINGS.orbs.burstCount, 7.2, SETTINGS.orbs.burstLifetime);
                 spawnShockwave(orb.x, orb.z, orb.color, 3.6, 0.34, false);
                 showWorldPopup(orb.x, orb.group.position.y + 1.0, orb.z, gameState.combo > 1 ? '+' + pts + ' x' + gameState.combo : '+' + pts, gameState.combo > 1 ? 'combo' : 'orb');
               }
 
-              respawnOrb(orb); checkLevelAdvance(); updateHud(); popScoreHud(); popComboHud();
+              respawnOrb(orb, gameState.comebackActive && Math.random() < 0.5);
+              checkLevelAdvance(); updateHud(); popScoreHud(); popComboHud();
             }
           }
         }
@@ -3027,24 +3439,41 @@
           camera.lookAt(camTarget);
         }
         if (damageFlashTimer > 0) { damageFlashTimer -= dt; if (damageFlashTimer <= 0) damageFlashEl.classList.remove('active'); }
+        if (nearMissFlashTimer > 0) { nearMissFlashTimer -= dt; if (nearMissFlashTimer <= 0) nearMissFlashEl.classList.remove('active'); }
         if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) eventBannerEl.classList.remove('visible'); }
       }
 
       function animate() {
         requestAnimationFrame(animate);
-        const dt = Math.min(clock.getDelta(), 0.05);
+        const rawDt = Math.min(clock.getDelta(), 0.05);
+        updateUiLockVisual();
+
+        // 3. Hit-stop freeze-frame (~60ms): pauses ALL gameplay timers consistently
+        //    (level timer, combo window, invuln blink, pity timer, music ramp) while keeping camera shake alive
+        if (hitStopTimer > 0) {
+          hitStopTimer = Math.max(0, hitStopTimer - rawDt);
+          updateCamera(rawDt);
+          renderer.render(scene, camera);
+          return;
+        }
+
+        const dt = rawDt;
         elapsed += dt;
+        updateMusicTempo(dt);
 
         if (gameState.phase === 'levelTransition') {
           gameState.transitionLeft -= dt;
           const pct = Math.max(0, (gameState.transitionLeft / Math.max(0.1, gameState.transitionTotal)) * 100);
           toastBarFillEl.style.width = pct + '%';
+          animateHudDisplay(dt);
+          updateHud();
           if (gameState.transitionLeft <= 0) {
             finishLevelTransition();
           }
         } else if (gameState.phase === 'playing') {
           gameState.timeLeft -= dt;
           if (gameState.comboTimer > 0) { gameState.comboTimer -= dt; if (gameState.comboTimer <= 0) { gameState.comboTimer = 0; gameState.combo = 1; } }
+          animateHudDisplay(dt);
           if (gameState.timeLeft <= 0) { gameState.timeLeft = 0; updateHud(); endGame('time'); }
           else updateHud();
         }
