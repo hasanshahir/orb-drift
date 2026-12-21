@@ -944,7 +944,28 @@
         // Section 1e: Spread-Shot Bot Variant (3-bolt fan with longer muzzle telegraph)
         spreadBotTelegraphSec:    0.95, // Longer readable charge telegraph before 3-bolt fan
         spreadBotFanAngle:        0.28, // Fan angle offset (+/- rad) for outer plasma bolts
-        spreadBotFireIntervalMult:1.22  // Slightly slower cadence to balance 3-bolt spread
+        spreadBotFireIntervalMult:1.22, // Slightly slower cadence to balance 3-bolt spread
+
+        // Section 2: Declutter, Per-Level Hazard Budget & Breathing-Room Pacing
+        bgActivity:               0.5,  // Scales background comets, bg ships & star twinkle (0..1)
+        bgSaturationScale:        0.65, // Lowers backdrop saturation/contrast so gameplay pops
+        hazardBudget:             [5, 6, 6, 7, 7, 8, 8, 8, 9, 9, 9, 9, 10, 10, 10], // Per-level concurrent cap (L1..L15)
+        hazardBudgetMax:          10,   // Hard cap for Endless (L16+) so arena stays readable
+        hazardCosts:              Object.freeze({
+          asteroidSmall: 0.5,
+          asteroidBig:   1.0,
+          mine:          1.0,
+          bot:           1.25,
+          spreadBot:     1.75,
+          sweeper:       1.75,
+          debris:        1.0,
+          gravityWell:   1.5,
+          comet:         1.0,
+          solarFlare:    1.25
+        }),
+        pressurePhaseSec:         10.0, // Dense pressure wave duration (~10s)
+        calmPhaseSec:             4.0,  // Breathing-room calm duration (~4s, mostly pickups)
+        calmBotFireRateMult:      0.35  // Slow bot fire cadence during calm phases
       };
       const TUNING = IS_DEBUG ? _TUNING_DEFAULTS : Object.freeze(_TUNING_DEFAULTS);
       if (IS_DEBUG) window.TUNING = TUNING;
@@ -1553,16 +1574,17 @@
             - IMAGE 3 ROTATING 3D PLANETS + IMAGE 4 LOOMING RED PLANETS & ASTEROIDS
             - SUBTLE BACKGROUND SPACESHIPS DODGING OR BLOWING UP FROM COMETS!
          ===================================================================== */
-      // Base Space Galaxy Sky Dome (Image 1 & 2)
-      const skyBase = new THREE.Mesh(
-        new THREE.SphereGeometry(260, 28, 20),
-        new THREE.MeshBasicMaterial({ map: createSpaceSkyTexture(false), side: THREE.BackSide, fog: false, depthWrite: false })
-      );
+      // Base Space Galaxy Sky Dome (Image 1 & 2) — muted contrast so gameplay objects pop!
+      const skyBaseMat = new THREE.MeshBasicMaterial({
+        map: createSpaceSkyTexture(false), color: '#a8b5cc', side: THREE.BackSide, fog: false, depthWrite: false
+      });
+      const skyBase = new THREE.Mesh(new THREE.SphereGeometry(260, 28, 20), skyBaseMat);
       scene.add(skyBase);
 
-      // Image 4 Crimson Void Storm Overlay Dome (fades in smoothly from Level 2 -> Level 4+!)
+      // Image 4 Crimson Void Storm Overlay Dome (fades in smoothly for Sector 2 Crimson Nebula)
       const skyCrimsonMat = new THREE.MeshBasicMaterial({
         map: createSpaceSkyTexture(true),
+        color: '#a88a96',
         side: THREE.BackSide,
         transparent: true,
         opacity: 0.0,
@@ -1572,13 +1594,13 @@
       const skyCrimson = new THREE.Mesh(new THREE.SphereGeometry(250, 28, 20), skyCrimsonMat);
       scene.add(skyCrimson);
 
-      // Image 2 Twinkling 3D Pixel Cross-Stars in Deep Space!
+      // Image 2 Twinkling 3D Pixel Cross-Stars in Deep Space (desaturated & scaled by TUNING.bgActivity)
       const starCount = SETTINGS.world.starCount;
       const starPos = new Float32Array(starCount * 3);
       const starCol = new Float32Array(starCount * 3);
       const starBaseCols = [];
       const starPhases = new Float32Array(starCount);
-      const starPalette = ['#c4e0ec', '#5ec8ff', '#cf3452', '#ffd166', '#9d6bff'];
+      const starPalette = ['#a9bfd1', '#6e9ec2', '#b05b6d', '#c7b07c', '#8874b5'];
       const stTmp = new THREE.Color();
       for (let i = 0; i < starCount; i++) {
         const rad = randomRange(65, 195);
@@ -1595,11 +1617,12 @@
       const starGeo = new THREE.BufferGeometry();
       starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
       starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
-      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({
-        map: pixelStarTex, vertexColors: true, size: 3.0, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, fog: false, depthWrite: false
-      })));
+      const starMat = new THREE.PointsMaterial({
+        map: pixelStarTex, vertexColors: true, size: 2.5, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, fog: false, depthWrite: false
+      });
+      scene.add(new THREE.Points(starGeo, starMat));
 
-      // --- Image 3 Rotating 3D Pixel Planets in Deep Space! ---
+      // --- Image 3 Rotating 3D Pixel Planets in Deep Space! (toned down so arena pops) ---
       const rotatingPlanets = [];
 
       // 1. Giant Ringed Cobalt Gas Planet (upper-right deep space)
@@ -1607,12 +1630,12 @@
       ringedGroup.position.set(58, 30, -115);
       const ringedSphere = new THREE.Mesh(
         new THREE.SphereGeometry(18, 20, 14),
-        new THREE.MeshStandardMaterial({ map: createPlanetSurfaceTexture('cobalt-gas'), roughness: 0.75, fog: false })
+        new THREE.MeshStandardMaterial({ map: createPlanetSurfaceTexture('cobalt-gas'), color: '#9ab0c7', roughness: 0.85, fog: false })
       );
       ringedGroup.add(ringedSphere);
       const planetRing = new THREE.Mesh(
         new THREE.PlaneGeometry(58, 58),
-        new THREE.MeshBasicMaterial({ map: createPlanetRingTexture(), transparent: true, opacity: 0.85, side: THREE.DoubleSide, fog: false, depthWrite: false })
+        new THREE.MeshBasicMaterial({ map: createPlanetRingTexture(), color: '#8ea8c2', transparent: true, opacity: 0.58, side: THREE.DoubleSide, fog: false, depthWrite: false })
       );
       planetRing.rotation.x = Math.PI * 0.42;
       planetRing.rotation.y = 0.25;
@@ -1624,7 +1647,7 @@
       // 2. Cratered Icy-Blue Moon (lower-left/horizon deep space — Image 3 homage!)
       const iceMoon = new THREE.Mesh(
         new THREE.SphereGeometry(13, 18, 14),
-        new THREE.MeshStandardMaterial({ map: createPlanetSurfaceTexture('ice-moon'), roughness: 0.85, fog: false })
+        new THREE.MeshStandardMaterial({ map: createPlanetSurfaceTexture('ice-moon'), color: '#9eb4c9', roughness: 0.88, fog: false })
       );
       iceMoon.position.set(-68, 18, -108);
       scene.add(iceMoon);
@@ -1633,7 +1656,7 @@
       // 3. Crimson-Rose Dwarf Planet (far left-back)
       const crimsonDwarf = new THREE.Mesh(
         new THREE.SphereGeometry(6.5, 16, 12),
-        new THREE.MeshStandardMaterial({ map: createPlanetSurfaceTexture('crimson-dwarf'), emissive: '#6b0f1a', emissiveIntensity: 0.4, roughness: 0.7, fog: false })
+        new THREE.MeshStandardMaterial({ map: createPlanetSurfaceTexture('crimson-dwarf'), color: '#a87d88', emissive: '#4a0b14', emissiveIntensity: 0.28, roughness: 0.8, fog: false })
       );
       crimsonDwarf.position.set(-22, 42, -130);
       scene.add(crimsonDwarf);
@@ -2749,11 +2772,168 @@
         cometWarnEl.classList.remove('visible', 'mega');
       }
 
+      // Per-level hazard budget helpers (caps concurrent dangerous entities from 5 at L1 -> max 10)
+      function getHazardBudget(lvl) {
+        const arr = TUNING.hazardBudget;
+        if (Array.isArray(arr) && lvl >= 1 && lvl <= arr.length) return arr[lvl - 1];
+        return TUNING.hazardBudgetMax;
+      }
+
+      function getHazardBudgetUsage() {
+        const c = TUNING.hazardCosts;
+        const b = {
+          asteroidSmall: 0, asteroidBig: 0, mine: 0, bot: 0, spreadBot: 0,
+          sweeper: 0, debris: 0, gravityWell: 0, comet: 0, solarFlare: 0
+        };
+        for (let i = 0; i < tumblingAsteroids.length; i++) {
+          if (!tumblingAsteroids[i].active) continue;
+          if (tumblingAsteroids[i].isBig) b.asteroidBig++; else b.asteroidSmall++;
+        }
+        for (let i = 0; i < spikeMines.length; i++) if (spikeMines[i].active) b.mine++;
+        for (let i = 0; i < shooterBots.length; i++) {
+          if (!shooterBots[i].active) continue;
+          if (shooterBots[i].isSpread) b.spreadBot++; else b.bot++;
+        }
+        for (let i = 0; i < laserSweepers.length; i++) if (laserSweepers[i].active) b.sweeper++;
+        for (let i = 0; i < driftingDebris.length; i++) if (driftingDebris[i].active) b.debris++;
+        for (let i = 0; i < gravityWells.length; i++) if (gravityWells[i].active) b.gravityWell++;
+        b.comet = activeComets.length;
+        b.solarFlare = solarFlares.length;
+
+        const used =
+          b.asteroidSmall * c.asteroidSmall +
+          b.asteroidBig * c.asteroidBig +
+          b.mine * c.mine +
+          b.bot * c.bot +
+          b.spreadBot * c.spreadBot +
+          b.sweeper * c.sweeper +
+          b.debris * c.debris +
+          b.gravityWell * c.gravityWell +
+          b.comet * c.comet +
+          b.solarFlare * c.solarFlare;
+        return { used: Number(used.toFixed(2)), limit: getHazardBudget(gameState.level), breakdown: b };
+      }
+
       function shuffleStadiumObstacles(announce) {
         if (announce) SFX.shuffle();
         const diff = getDifficulty(gameState.level);
+        const costs = TUNING.hazardCosts;
+        const totalLimit = getHazardBudget(gameState.level);
+        // Reserve budget room for dynamic comets/solar flares when active on this level
+        const dynamicReserve = (diff.cometEnabled === false ? 0 : costs.comet) + (diff.solarFlareActive ? costs.solarFlare : 0);
+        const staticLimit = Math.max(2.5, totalLimit - Math.min(2.25, dynamicReserve));
+        let budgetUsed = 0;
+        function takeBudget(cost) {
+          if (budgetUsed + cost <= staticLimit + 0.001) { budgetUsed += cost; return true; }
+          return false;
+        }
 
-        // Place Tumbling Asteroids in loose organic clusters (NEVER straight rows or lines!)
+        // Priority 1: Signature level hazards (Laser Sweepers, Gravity Wells, Drifting Debris)
+        for (let i = 0; i < laserSweepers.length; i++) {
+          const sw = laserSweepers[i];
+          sw.active = (i < (diff.sweeperCount || 0)) && takeBudget(costs.sweeper);
+          sw.satGroup.visible = sw.active;
+          sw.beamPivot.visible = sw.active;
+          sw.pivotRing.visible = sw.active;
+          if (sw.active) {
+            if (i === 0 && (diff.sweeperCount || 0) === 1) {
+              const offA = randomRange(0, Math.PI * 2);
+              const offR = Math.hypot(player.x, player.z) < 4.5 ? 6.5 : randomRange(0.0, 4.5);
+              sw.x = Math.cos(offA) * offR;
+              sw.z = Math.sin(offA) * offR;
+            } else {
+              const pos = pickSafeStadiumPos(7.0, R - 8.0);
+              sw.x = pos.x; sw.z = pos.z;
+            }
+            sw.angle = Math.atan2(player.z - sw.z, player.x - sw.x) + Math.PI * 0.65;
+            sw.dir = i % 2 === 0 ? 1 : -1;
+            sw.warmupTimer = TUNING.laserSweeperWarmupSec;
+            sw.dodgeCooldown = 0;
+            sw.satGroup.position.set(sw.x, 3.2, sw.z);
+            sw.beamPivot.position.set(sw.x, 0, sw.z);
+            sw.beamPivot.rotation.y = -sw.angle;
+            sw.pivotRing.position.set(sw.x, 0.09, sw.z);
+            if (gameState.phase === 'playing') SFX.sweeperWarmup();
+          }
+        }
+
+        for (let i = 0; i < gravityWells.length; i++) {
+          const gw = gravityWells[i];
+          gw.active = (i < (diff.gravityCount || 0)) && takeBudget(costs.gravityWell);
+          gw.group.visible = gw.active;
+          gw.pullRing.visible = gw.active;
+          gw.innerPullRing.visible = gw.active;
+          if (gw.active) {
+            const pos = pickSafeStadiumPos(8.5, R - 5.5);
+            gw.x = pos.x; gw.z = pos.z;
+            gw.telegraphTimer = TUNING.gravityWellTelegraphSec;
+            gw.group.position.set(gw.x, 1.25, gw.z);
+            gw.pullRing.position.set(gw.x, 0.09, gw.z);
+            gw.innerPullRing.position.set(gw.x, 0.10, gw.z);
+          }
+        }
+
+        for (let i = 0; i < driftingDebris.length; i++) {
+          const db = driftingDebris[i];
+          db.active = (i < (diff.debrisCount || 0)) && takeBudget(costs.debris);
+          db.group.visible = db.active;
+          db.ring.visible = db.active;
+          for (let t = 0; t < db.trail.length; t++) db.trail[t].visible = db.active;
+          if (db.active) {
+            const pos = pickSafeStadiumPos(8.2, R - 3.6);
+            const a = randomRange(0, Math.PI * 2);
+            const spd = TUNING.debrisSpeed * randomRange(0.85, 1.18);
+            db.x = pos.x; db.z = pos.z;
+            db.vx = Math.cos(a) * spd; db.vz = Math.sin(a) * spd;
+            db.telegraphTimer = TUNING.debrisTelegraphSec;
+            db.dodgeCooldown = 0;
+            db.group.position.set(db.x, 1.05, db.z);
+            db.ring.position.set(db.x, 0.08, db.z);
+            for (let t = 0; t < db.trail.length; t++) db.trail[t].position.set(db.x, 1.0, db.z);
+          }
+        }
+
+        // Priority 2: Rotating Shooter Bots (spread-shot variants first when requested)
+        const spreadQuota = Math.min(diff.botCount, diff.spreadBotCount || 0);
+        for (let i = 0; i < shooterBots.length; i++) {
+          const bot = shooterBots[i];
+          const wantsBot = i < diff.botCount;
+          const wantsSpread = wantsBot && (i < spreadQuota);
+          const cost = wantsSpread ? costs.spreadBot : costs.bot;
+          bot.active = wantsBot && takeBudget(cost);
+          bot.isSpread = bot.active && wantsSpread;
+          bot.group.visible = bot.active; bot.ring.visible = bot.active;
+          bot.spreadKit.visible = bot.isSpread;
+          bot.fanTelegraph.visible = false;
+          if (bot.active) {
+            bot.orbitRadius = randomRange(7.2, R - 3.8);
+            bot.angle = randomRange(0, Math.PI * 2);
+            bot.dir = Math.random() < 0.5 ? 1 : -1;
+            bot.x = Math.cos(bot.angle) * bot.orbitRadius; bot.z = Math.sin(bot.angle) * bot.orbitRadius;
+            if (Math.hypot(bot.x - player.x, bot.z - player.z) < 7.5) {
+              bot.angle += Math.PI; bot.x = Math.cos(bot.angle) * bot.orbitRadius; bot.z = Math.sin(bot.angle) * bot.orbitRadius;
+            }
+            const baseInterval = diff.botFireInterval * (bot.isSpread ? TUNING.spreadBotFireIntervalMult : 1.0);
+            bot.fireTimer = randomRange(baseInterval * 0.75, baseInterval * 1.15);
+            bot.group.position.set(bot.x, 1.22, bot.z); bot.ring.position.set(bot.x, 0.08, bot.z);
+          }
+        }
+
+        // Priority 3: Void Spike Mines
+        for (let i = 0; i < spikeMines.length; i++) {
+          const m = spikeMines[i];
+          m.active = (i < diff.mineCount) && takeBudget(costs.mine);
+          m.group.visible = m.active; m.ring.visible = m.active;
+          if (m.active) {
+            const pos = pickSafeStadiumPos(8.0, R - 3.5), a = randomRange(0, Math.PI * 2);
+            m.x = pos.x; m.z = pos.z;
+            const s = diff.mineSpeed * randomRange(0.86, 1.15);
+            m.vx = Math.cos(a) * s; m.vz = Math.sin(a) * s; m.jumpCooldown = 0;
+            m.group.position.set(m.x, 1.2, m.z); m.ring.position.set(m.x, 0.08, m.z);
+          }
+        }
+
+        // Priority 4: Tumbling Asteroids in loose organic clusters (NEVER rows/lines!)
         const clusterCenters = [];
         const numClusters = Math.max(2, Math.min(3, Math.ceil(diff.asteroidCount / 2)));
         for (let c = 0; c < numClusters; c++) {
@@ -2762,7 +2942,8 @@
         const placedRocks = [];
         for (let i = 0; i < tumblingAsteroids.length; i++) {
           const rock = tumblingAsteroids[i];
-          rock.active = i < diff.asteroidCount;
+          const cost = rock.isBig ? costs.asteroidBig : costs.asteroidSmall;
+          rock.active = (i < diff.asteroidCount) && takeBudget(cost);
           rock.group.visible = rock.active;
           rock.ring.visible = rock.active;
           if (rock.active) {
@@ -2788,109 +2969,6 @@
             rock.group.position.set(rx, rock.baseY, rz);
             rock.ring.position.set(rx, 0.08, rz);
             emitPixelBurst(rx, 1.0, rz, ['#c4e0ec', '#cf3452'], 6, 3.8, 0.36);
-          }
-        }
-
-        // Laser Sweepers (hovering satellite with 1s faint beam warm-up telegraph)
-        for (let i = 0; i < laserSweepers.length; i++) {
-          const sw = laserSweepers[i];
-          sw.active = i < (diff.sweeperCount || 0);
-          sw.satGroup.visible = sw.active;
-          sw.beamPivot.visible = sw.active;
-          sw.pivotRing.visible = sw.active;
-          if (sw.active) {
-            if (i === 0 && (diff.sweeperCount || 0) === 1) {
-              // Hover near arena center or slightly offset so player never spawns on top of emitter
-              const offA = randomRange(0, Math.PI * 2);
-              const offR = Math.hypot(player.x, player.z) < 4.5 ? 6.5 : randomRange(0.0, 4.5);
-              sw.x = Math.cos(offA) * offR;
-              sw.z = Math.sin(offA) * offR;
-            } else {
-              const pos = pickSafeStadiumPos(7.0, R - 8.0);
-              sw.x = pos.x; sw.z = pos.z;
-            }
-            sw.angle = Math.atan2(player.z - sw.z, player.x - sw.x) + Math.PI * 0.65; // Start pointing away from player!
-            sw.dir = i % 2 === 0 ? 1 : -1;
-            sw.warmupTimer = TUNING.laserSweeperWarmupSec;
-            sw.dodgeCooldown = 0;
-            sw.satGroup.position.set(sw.x, 3.2, sw.z);
-            sw.beamPivot.position.set(sw.x, 0, sw.z);
-            sw.beamPivot.rotation.y = -sw.angle;
-            sw.pivotRing.position.set(sw.x, 0.09, sw.z);
-            if (gameState.phase === 'playing') SFX.sweeperWarmup();
-          }
-        }
-
-        // Drifting Debris (slow bouncing hull chunks with motion trail)
-        for (let i = 0; i < driftingDebris.length; i++) {
-          const db = driftingDebris[i];
-          db.active = i < (diff.debrisCount || 0);
-          db.group.visible = db.active;
-          db.ring.visible = db.active;
-          for (let t = 0; t < db.trail.length; t++) db.trail[t].visible = db.active;
-          if (db.active) {
-            const pos = pickSafeStadiumPos(8.2, R - 3.6);
-            const a = randomRange(0, Math.PI * 2);
-            const spd = TUNING.debrisSpeed * randomRange(0.85, 1.18);
-            db.x = pos.x; db.z = pos.z;
-            db.vx = Math.cos(a) * spd; db.vz = Math.sin(a) * spd;
-            db.telegraphTimer = TUNING.debrisTelegraphSec;
-            db.dodgeCooldown = 0;
-            db.group.position.set(db.x, 1.05, db.z);
-            db.ring.position.set(db.x, 0.08, db.z);
-            for (let t = 0; t < db.trail.length; t++) db.trail[t].position.set(db.x, 1.0, db.z);
-          }
-        }
-
-        // Gravity Wells (swirling dark void orb with gentle pull ring)
-        for (let i = 0; i < gravityWells.length; i++) {
-          const gw = gravityWells[i];
-          gw.active = i < (diff.gravityCount || 0);
-          gw.group.visible = gw.active;
-          gw.pullRing.visible = gw.active;
-          gw.innerPullRing.visible = gw.active;
-          if (gw.active) {
-            const pos = pickSafeStadiumPos(8.5, R - 5.5);
-            gw.x = pos.x; gw.z = pos.z;
-            gw.telegraphTimer = TUNING.gravityWellTelegraphSec;
-            gw.group.position.set(gw.x, 1.25, gw.z);
-            gw.pullRing.position.set(gw.x, 0.09, gw.z);
-            gw.innerPullRing.position.set(gw.x, 0.10, gw.z);
-          }
-        }
-
-        for (let i = 0; i < spikeMines.length; i++) {
-          const m = spikeMines[i];
-          m.active = i < diff.mineCount;
-          m.group.visible = m.active; m.ring.visible = m.active;
-          if (m.active) {
-            const pos = pickSafeStadiumPos(8.0, R - 3.5), a = randomRange(0, Math.PI * 2);
-            m.x = pos.x; m.z = pos.z;
-            const s = diff.mineSpeed * randomRange(0.86, 1.15);
-            m.vx = Math.cos(a) * s; m.vz = Math.sin(a) * s; m.jumpCooldown = 0;
-            m.group.position.set(m.x, 1.2, m.z); m.ring.position.set(m.x, 0.08, m.z);
-          }
-        }
-
-        const spreadQuota = Math.min(diff.botCount, diff.spreadBotCount || 0);
-        for (let i = 0; i < shooterBots.length; i++) {
-          const bot = shooterBots[i];
-          bot.active = i < diff.botCount;
-          bot.isSpread = bot.active && (i >= diff.botCount - spreadQuota);
-          bot.group.visible = bot.active; bot.ring.visible = bot.active;
-          bot.spreadKit.visible = bot.isSpread;
-          bot.fanTelegraph.visible = false;
-          if (bot.active) {
-            bot.orbitRadius = randomRange(7.2, R - 3.8);
-            bot.angle = randomRange(0, Math.PI * 2);
-            bot.dir = Math.random() < 0.5 ? 1 : -1;
-            bot.x = Math.cos(bot.angle) * bot.orbitRadius; bot.z = Math.sin(bot.angle) * bot.orbitRadius;
-            if (Math.hypot(bot.x - player.x, bot.z - player.z) < 7.5) {
-              bot.angle += Math.PI; bot.x = Math.cos(bot.angle) * bot.orbitRadius; bot.z = Math.sin(bot.angle) * bot.orbitRadius;
-            }
-            const baseInterval = diff.botFireInterval * (bot.isSpread ? TUNING.spreadBotFireIntervalMult : 1.0);
-            bot.fireTimer = randomRange(baseInterval * 0.75, baseInterval * 1.15);
-            bot.group.position.set(bot.x, 1.22, bot.z); bot.ring.position.set(bot.x, 0.08, bot.z);
           }
         }
         if (announce) showEventBanner('SHIFT!', 1.1);
@@ -3246,12 +3324,18 @@
           }
         }
 
-        // (d) Solar Flare Lanes: 1.5s warning floor stripe -> 0.6s plasma burst
-        if (gameState.phase === 'playing' && diff.solarFlareActive) {
+        // (d) Solar Flare Lanes: 1.5s warning floor stripe -> 0.6s plasma burst (respects budget & calm breathing room!)
+        const isCalmPhase = (gameState.pacingPhase === 'calm') && !diff.bypassPacing;
+        if (gameState.phase === 'playing' && diff.solarFlareActive && !isCalmPhase) {
           solarFlareSpawnTimer -= dt;
           if (solarFlareSpawnTimer <= 0) {
-            solarFlareSpawnTimer = diff.solarFlareInterval || TUNING.solarFlareInterval;
-            spawnSolarFlareLane();
+            const usage = getHazardBudgetUsage();
+            if (usage.used + TUNING.hazardCosts.solarFlare <= usage.limit + 0.001) {
+              solarFlareSpawnTimer = diff.solarFlareInterval || TUNING.solarFlareInterval;
+              spawnSolarFlareLane();
+            } else {
+              solarFlareSpawnTimer = 0.8; // Retry shortly when budget frees up
+            }
           }
         }
         for (let i = solarFlares.length - 1; i >= 0; i--) {
@@ -3343,7 +3427,7 @@
           bot.turret.rotation.y = aimAngle;
 
           if (gameState.phase === 'playing') {
-            bot.fireTimer -= dt;
+            bot.fireTimer -= dt * (isCalmPhase ? TUNING.calmBotFireRateMult : 1.0);
             const telegraphDur = bot.isSpread ? TUNING.spreadBotTelegraphSec : SETTINGS.obstacles.botTelegraphTime;
             if (bot.fireTimer <= telegraphDur && bot.fireTimer > 0) {
               bot.muzzle.visible = Math.floor(elapsed * 22) % 2 === 0;
@@ -3399,12 +3483,17 @@
           }
         }
 
-        // Random-Radius Comets (rare & small on Level 1 -> frequent & MEGA on higher levels!)
-        if (gameState.phase === 'playing') {
+        // Random-Radius Comets (respects per-level hazard budget & calm breathing room!)
+        if (gameState.phase === 'playing' && diff.cometEnabled !== false && !isCalmPhase) {
           cometSpawnTimer -= dt;
           if (cometSpawnTimer <= 0) {
-            cometSpawnTimer = diff.cometInterval;
-            spawnRandomRadiusComet();
+            const usage = getHazardBudgetUsage();
+            if (usage.used + TUNING.hazardCosts.comet <= usage.limit + 0.001) {
+              cometSpawnTimer = diff.cometInterval;
+              spawnRandomRadiusComet();
+            } else {
+              cometSpawnTimer = 0.7; // Retry once budget frees up
+            }
           }
         }
 
@@ -3485,17 +3574,24 @@
          ===================================================================== */
       function updateSpaceBackdrop(dt) {
         const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
+        const bgAct = Math.max(0, Math.min(1, TUNING.bgActivity));
+        const bgSat = Math.max(0.2, Math.min(1, TUNING.bgSaturationScale));
 
-        // 1. Twinkle Image 2 pixel cross-stars!
+        // 1. Twinkle Image 2 pixel cross-stars (scaled by TUNING.bgActivity & desaturated for readability)
+        starMat.opacity = (0.34 + 0.36 * bgAct) * bgSat;
+        const twinkleAmp = 0.14 + 0.28 * bgAct;
         const sArr = starGeo.attributes.color.array;
         for (let i = 0; i < starCount; i++) {
-          const tw = 0.58 + 0.42 * Math.sin(stepT * 3.2 + starPhases[i]);
+          const tw = (1.0 - twinkleAmp) + twinkleAmp * Math.sin(stepT * (1.8 + 1.6 * bgAct) + starPhases[i]);
           const bc = starBaseCols[i];
-          // On high levels, tint stars hotter toward Image 4 crimson-gold!
-          const redShift = currentStormIntensity * 0.45;
-          sArr[i * 3]     = Math.min(1, bc.r + redShift) * tw;
-          sArr[i * 3 + 1] = bc.g * (1 - redShift * 0.55) * tw;
-          sArr[i * 3 + 2] = bc.b * (1 - redShift * 0.65) * tw;
+          const redShift = currentStormIntensity * 0.32 * bgSat;
+          const lum = (bc.r + bc.g + bc.b) / 3;
+          const r = lum + (bc.r - lum) * bgSat;
+          const g = lum + (bc.g - lum) * bgSat;
+          const b = lum + (bc.b - lum) * bgSat;
+          sArr[i * 3]     = Math.min(1, r + redShift) * tw;
+          sArr[i * 3 + 1] = g * (1 - redShift * 0.45) * tw;
+          sArr[i * 3 + 2] = b * (1 - redShift * 0.55) * tw;
         }
         starGeo.attributes.color.needsUpdate = true;
 
@@ -3517,10 +3613,19 @@
           if (a.mesh.position.x < -110) a.mesh.position.x = 110;
         }
 
-        // 4. Falling Background Comets (Image 2 diagonal dotted-tail pixel comets!)
-        const bgCometSpeedBoost = 1 + currentStormIntensity * 0.55;
+        // 4. Falling Background Comets (active count & opacity scaled by TUNING.bgActivity!)
+        const activeBgCometCount = Math.round(bgComets.length * bgAct);
+        const bgCometSpeedBoost = (0.75 + 0.35 * bgAct) * (1 + currentStormIntensity * 0.35);
         for (let i = 0; i < bgComets.length; i++) {
           const c = bgComets[i];
+          const vis = i < activeBgCometCount;
+          c.head.visible = vis;
+          c.head.material.opacity = 0.55 * bgSat;
+          for (let t = 0; t < c.tail.length; t++) {
+            c.tail[t].visible = vis;
+            c.tail[t].material.opacity = (0.42 - t * 0.075) * bgSat;
+          }
+          if (!vis) continue;
           c.x += c.vx * bgCometSpeedBoost * dt;
           c.y += c.vy * bgCometSpeedBoost * dt;
           c.z += c.vz * dt;
@@ -3532,9 +3637,15 @@
           if (c.y < -36 || c.x < -130) resetBgComet(c, false);
         }
 
-        // 5. Subtle Background Spaceships (ever so slightly dodging or blowing up from bg comets!)
+        // 5. Subtle Background Spaceships (active count & opacity scaled by TUNING.bgActivity!)
+        const activeBgShipCount = Math.round(bgShips.length * bgAct);
         for (let i = 0; i < bgShips.length; i++) {
           const s = bgShips[i];
+          if (i >= activeBgShipCount) {
+            s.sprite.visible = false;
+            continue;
+          }
+          s.sprite.material.opacity = 0.45 * bgSat;
           if (!s.alive) {
             s.respawnTimer -= dt;
             if (s.respawnTimer <= 0) {
@@ -3545,6 +3656,7 @@
             }
             continue;
           }
+          s.sprite.visible = true;
 
           if (s.dodgeTimer > 0) {
             s.dodgeTimer -= dt;
@@ -3564,7 +3676,7 @@
 
           // Check subtle interaction with nearby falling background comets!
           if (s.dodgeTimer <= 0) {
-            for (let k = 0; k < bgComets.length; k++) {
+            for (let k = 0; k < activeBgCometCount; k++) {
               const c = bgComets[k];
               const d = Math.hypot(s.x - c.x, s.y - c.y);
               if (d < 9.5 && Math.abs(s.z - c.z) < 28) {
@@ -3906,6 +4018,8 @@
         nearMissCountThisLevel: 0,
         comebackActive: false,
         sinceGoodPickupSec: 0,
+        pacingPhase: 'pressure',
+        pacingTimer: TUNING.pressurePhaseSec,
         uiLockUntil: 0
       };
 
@@ -4023,6 +4137,8 @@
         gameState.nearMissCountThisLevel = 0;
         gameState.comebackActive = false;
         gameState.sinceGoodPickupSec = 0;
+        gameState.pacingPhase = 'pressure';
+        gameState.pacingTimer = TUNING.pressurePhaseSec;
         hudDisplay.levelScore = 0; hudDisplay.combo = 1;
         stadiumShuffleTimer = SETTINGS.levels.shuffleInterval;
 
@@ -4330,6 +4446,17 @@
         } else if (gameState.phase === 'playing') {
           gameState.timeLeft -= dt;
           if (gameState.comboTimer > 0) { gameState.comboTimer -= dt; if (gameState.comboTimer <= 0) { gameState.comboTimer = 0; gameState.combo = 1; } }
+          // Breathing room pacing: alternate ~10s dense pressure and ~4s calm pickup phases
+          gameState.pacingTimer -= dt;
+          if (gameState.pacingTimer <= 0) {
+            if (gameState.pacingPhase === 'pressure') {
+              gameState.pacingPhase = 'calm';
+              gameState.pacingTimer = TUNING.calmPhaseSec;
+            } else {
+              gameState.pacingPhase = 'pressure';
+              gameState.pacingTimer = TUNING.pressurePhaseSec;
+            }
+          }
           animateHudDisplay(dt);
           if (gameState.timeLeft <= 0) { gameState.timeLeft = 0; updateHud(); endGame('time'); }
           else updateHud();
