@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ORB DRIFT</title>
   <style>
     @font-face {
@@ -463,6 +463,42 @@
     #mute-btn.muted { color: var(--crimson); border-color: var(--crimson); }
     #mute-btn svg { width: 20px; height: 20px; display: block; }
 
+    /* Pixel Pause Button (top-right corner, large touch target, safe-area aware) */
+    #pause-btn {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      right: max(12px, env(safe-area-inset-right, 12px));
+      width: 52px;
+      height: 52px;
+      background: var(--ui-panel);
+      border: 3px solid var(--ui-border);
+      box-shadow: 0 4px 0 0 var(--ui-outer), 0 0 0 3px #060d1f;
+      color: var(--ice);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 30;
+      touch-action: manipulation;
+    }
+    #pause-btn.visible { display: flex; }
+    #pause-btn:active { transform: translateY(2px); }
+    #pause-btn svg { width: 22px; height: 22px; display: block; }
+
+    /* Pause Overlay Button Stack */
+    .pause-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+    .btn-pixel.btn-secondary {
+      color: var(--ice);
+      background: linear-gradient(180deg, #163e7a 0%, #0a1936 100%);
+      border-color: var(--ui-border);
+      box-shadow: 0 5px 0 0 #060d1f, 0 0 0 3px #060d1f;
+    }
+
     /* Mobile Touch Controls */
     #jump-btn {
       position: fixed;
@@ -584,6 +620,25 @@
       <button id="replay-btn" class="btn-pixel" type="button">► RETRY</button>
     </div>
   </div>
+
+  <!-- Pause Overlay (RESUME & RESTART only) -->
+  <div id="pause-screen" class="overlay">
+    <div class="card pixel-panel">
+      <h2 class="card-title">PAUSED</h2>
+      <div class="pause-actions">
+        <button id="resume-btn" class="btn-pixel" type="button">► RESUME</button>
+        <button id="pause-restart-btn" class="btn-pixel btn-secondary" type="button">↺ RESTART</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- On-Screen Pause Button (top-right, safe-area inset aware) -->
+  <button id="pause-btn" type="button" aria-label="Pause game" title="Pause (Esc)">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <rect x="6" y="4" width="4" height="16"></rect>
+      <rect x="14" y="4" width="4" height="16"></rect>
+    </svg>
+  </button>
 
   <!-- Pixel Mute Button -->
   <button id="mute-btn" type="button" aria-label="Toggle audio mute" title="Mute (M)">
@@ -2966,16 +3021,28 @@
         musicState.audio.muted = musicState.muted;
         if (musicState.started) {
           if (musicState.muted) musicState.audio.pause();
-          else if (!document.hidden) { const p = musicState.audio.play(); if (p && p.catch) p.catch(function () {}); }
+          else if (!document.hidden && gameState.phase !== 'paused') { const p = musicState.audio.play(); if (p && p.catch) p.catch(function () {}); }
         }
       }
 
       muteBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleMute(); });
+
+      // 8. Auto-pause on visibilitychange / window blur / pagehide (never auto-resume!)
+      function handleAutoPause() {
+        if (gameState.phase === 'playing' || gameState.phase === 'levelTransition') {
+          pauseGame();
+        } else if (musicState.audio && !musicState.failed && musicState.started) {
+          musicState.audio.pause();
+        }
+      }
       document.addEventListener('visibilitychange', function () {
-        if (!musicState.audio || musicState.failed || !musicState.started) return;
-        if (document.hidden) musicState.audio.pause();
-        else if (!musicState.muted) { const p = musicState.audio.play(); if (p && p.catch) p.catch(function () {}); }
+        if (document.hidden) handleAutoPause();
       });
+      window.addEventListener('blur', function () {
+        player.jumpHeld = false;
+        handleAutoPause();
+      });
+      window.addEventListener('pagehide', handleAutoPause);
 
       /* =====================================================================
          15. KEYBOARD & MOBILE TOUCH CONTROLS
@@ -3006,6 +3073,13 @@
         const code = e.code;
         if (code === 'KeyM') { toggleMute(); return; }
         if (code === 'KeyP') { pixelModeIdx = (pixelModeIdx + 1) % pixelModes.length; applyPixelResolution(); return; }
+        if (code === 'Escape') {
+          e.preventDefault();
+          if (gameState.phase === 'playing' || gameState.phase === 'levelTransition') pauseGame();
+          else if (gameState.phase === 'paused' && !isUiLocked()) resumeGame();
+          return;
+        }
+        if (gameState.phase === 'paused') return;
         if ((gameState.phase === 'start' || gameState.phase === 'gameover') && (code === 'Space' || code === 'Enter')) {
           e.preventDefault();
           if (!isUiLocked()) startGame();
@@ -3031,7 +3105,6 @@
         if (e.code === 'Space') player.jumpHeld = false;
         keys[e.code] = false;
       });
-      window.addEventListener('blur', function () { player.jumpHeld = false; });
 
       jumpBtn.addEventListener('touchstart', function (e) { e.preventDefault(); e.stopPropagation(); player.jumpHeld = true; requestJump(); }, { passive: false });
       jumpBtn.addEventListener('touchend', function (e) { e.preventDefault(); player.jumpHeld = false; }, { passive: false });
@@ -3094,6 +3167,10 @@
 
       const playBtnEl = document.getElementById('play-btn');
       const replayBtnEl = document.getElementById('replay-btn');
+      const pauseBtnEl = document.getElementById('pause-btn');
+      const pauseScreenEl = document.getElementById('pause-screen');
+      const resumeBtnEl = document.getElementById('resume-btn');
+      const pauseRestartBtnEl = document.getElementById('pause-restart-btn');
 
       const hpPipEls = [];
       for (let i = 0; i < 10; i++) { const p = document.createElement('div'); p.className = 'hp-pip good'; hpPipsEl.appendChild(p); hpPipEls.push(p); }
@@ -3104,7 +3181,8 @@
       try { storedBest = parseInt(localStorage.getItem('orb_drift_space_best_v4') || '0', 10) || 0; } catch (err) {}
 
       const gameState = {
-        phase: 'start', hp: SETTINGS.gameplay.maxHealth, level: 1, score: 0, levelScore: 0, bestScore: storedBest,
+        phase: 'start', phaseBeforePause: 'playing', pausedAtMs: 0,
+        hp: SETTINGS.gameplay.maxHealth, level: 1, score: 0, levelScore: 0, bestScore: storedBest,
         timeLeft: SETTINGS.gameplay.startTime, combo: 1, comboTimer: 0, comboPopTimeout: null, scorePopTimeout: null,
         transitionLeft: 0, transitionTotal: 1,
         lastChanceUsedThisLevel: false,
@@ -3133,6 +3211,51 @@
         playBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'start');
         replayBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'gameover');
         levelToastEl.classList.toggle('ui-locked', locked && gameState.phase === 'levelTransition');
+        resumeBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'paused');
+        pauseRestartBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'paused');
+      }
+
+      // 8. Pause & Resume (freezes loop + timers + music with zero drift/jump)
+      function pauseGame() {
+        if (gameState.phase !== 'playing' && gameState.phase !== 'levelTransition') return;
+        gameState.phaseBeforePause = gameState.phase;
+        gameState.phase = 'paused';
+        gameState.pausedAtMs = performance.now();
+
+        // Clear held controls so unpausing never inherits stale keys or touch drags
+        player.jumpHeld = false;
+        for (const k in keys) keys[k] = false;
+        if (touchInput.active) {
+          touchInput.active = false; touchInput.id = null; touchInput.dx = 0; touchInput.dy = 0;
+          touchRing.style.display = 'none';
+        }
+
+        if (musicState.audio && !musicState.failed && musicState.started) {
+          musicState.audio.pause();
+        }
+        levelToastEl.classList.remove('visible');
+        pauseBtnEl.classList.remove('visible');
+        pauseScreenEl.classList.add('visible');
+        lockUiInput();
+      }
+
+      function resumeGame() {
+        if (gameState.phase !== 'paused' || isUiLocked()) return;
+        const pausedDur = Math.max(0, performance.now() - gameState.pausedAtMs);
+        if (hitStopCooldownUntil > 0) hitStopCooldownUntil += pausedDur;
+
+        pauseScreenEl.classList.remove('visible');
+        pauseBtnEl.classList.add('visible');
+        gameState.phase = gameState.phaseBeforePause || 'playing';
+        if (gameState.phase === 'levelTransition') {
+          levelToastEl.classList.add('visible');
+        }
+        clock.getDelta(); // Discard any accumulated delta before resuming!
+
+        if (musicState.audio && !musicState.failed && musicState.started && !musicState.muted && !document.hidden) {
+          const p = musicState.audio.play();
+          if (p && p.catch) p.catch(function () {});
+        }
       }
 
       function updateHud() {
@@ -3202,7 +3325,12 @@
         emitPixelBurst(0, 1.5, 0, ['#fff2c6', '#ffd166', '#c4e0ec'], 28, 7.5, 0.75);
         spawnShockwave(0, 0, '#ffd166', 6.2, 0.45, false);
 
-        startScreenEl.classList.remove('visible'); gameoverScreenEl.classList.remove('visible'); hudEl.classList.add('visible');
+        startScreenEl.classList.remove('visible'); gameoverScreenEl.classList.remove('visible'); pauseScreenEl.classList.remove('visible');
+        hudEl.classList.add('visible'); pauseBtnEl.classList.add('visible');
+        if (musicState.audio && !musicState.failed && musicState.started && !musicState.muted && !document.hidden) {
+          const p = musicState.audio.play();
+          if (p && p.catch) p.catch(function () {});
+        }
         beginLevelNotice('GET READY', 'LEVEL 1 STARTING', 'GOAL ' + getLevelQuota(1) + ' PTS', SETTINGS.levels.firstReadySec);
         updateHud();
       }
@@ -3214,6 +3342,8 @@
         gameState.phase = 'gameover';
         lockUiInput();
         levelToastEl.classList.remove('visible');
+        pauseScreenEl.classList.remove('visible');
+        pauseBtnEl.classList.remove('visible');
         cometWarnEl.classList.remove('visible', 'mega');
         if (gameState.score > gameState.bestScore) {
           gameState.bestScore = gameState.score;
@@ -3228,6 +3358,9 @@
 
       playBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame(); });
       replayBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame(); });
+      pauseBtnEl.addEventListener('click', function (e) { e.stopPropagation(); pauseGame(); });
+      resumeBtnEl.addEventListener('click', function (e) { e.stopPropagation(); if (!isUiLocked()) resumeGame(); });
+      pauseRestartBtnEl.addEventListener('click', function (e) { e.stopPropagation(); if (!isUiLocked()) startGame(); });
 
       const clock = new THREE.Clock();
       let elapsed = 0;
@@ -3447,6 +3580,12 @@
         requestAnimationFrame(animate);
         const rawDt = Math.min(clock.getDelta(), 0.05);
         updateUiLockVisual();
+
+        // 8. Full game-loop freeze while paused (timers, combo, comets, hazards, hit-stop, music ramp all frozen!)
+        if (gameState.phase === 'paused') {
+          renderer.render(scene, camera);
+          return;
+        }
 
         // 3. Hit-stop freeze-frame (~60ms): pauses ALL gameplay timers consistently
         //    (level timer, combo window, invuln blink, pity timer, music ramp) while keeping camera shake alive
