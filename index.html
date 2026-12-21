@@ -536,18 +536,181 @@
       border: 3px solid #ffffff;
     }
 
+    /* Dim Arena modifier visibility ring centered around shuttle (soft edge, under warnings/HUD) */
+    #dim-arena-mask {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    #dim-arena-mask.active { opacity: 1; }
+
+    /* Start Screen Dual Mode Buttons & Checkpoint Buttons */
+    .mode-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-pixel.btn-locked {
+      opacity: 0.48;
+      filter: grayscale(0.65);
+      cursor: not-allowed;
+      box-shadow: 0 3px 0 0 #060d1f, 0 0 0 3px #060d1f;
+    }
+    .btn-pixel.btn-locked:hover { transform: none; filter: grayscale(0.65); }
+    .btn-pixel.btn-cyan {
+      color: #060d1f;
+      background: linear-gradient(180deg, #b8f6ff 0%, #4ce8ff 65%, #1ca8cc 100%);
+      border-color: #ffffff;
+      box-shadow: 0 5px 0 0 #0d3a59, 0 0 0 3px #060d1f, 0 0 18px rgba(76, 232, 255, 0.45);
+    }
+    .checkpoint-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .btn-pixel.btn-sm {
+      min-width: 132px;
+      padding: 10px 12px;
+      font-size: 9px;
+    }
+
+    /* Expanded Stats & Upgrade Chips on Game Over & Victory */
+    .score-summary.grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .stats-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: -8px 0 14px;
+    }
+    .stat-badge {
+      padding: 4px 8px;
+      font-size: 8px;
+      border: 2px solid var(--gold-ship);
+      background: rgba(255, 209, 102, 0.16);
+      color: var(--gold-ship);
+    }
+    .stat-badge.checkpoint {
+      border-color: #4ce8ff;
+      background: rgba(76, 232, 255, 0.15);
+      color: #4ce8ff;
+    }
+    .upgrade-icons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: 0 0 16px;
+      min-height: 12px;
+    }
+    .upg-chip {
+      padding: 4px 7px;
+      font-size: 8px;
+      background: #08152e;
+      border: 2px solid var(--cobalt);
+      color: var(--ice);
+    }
+    .upg-chip.rare {
+      border-color: var(--gold-ship);
+      color: var(--gold-ship);
+    }
+
+    /* Upgrade Pick Overlay (3 Large Touch-Friendly Pixel Cards) */
+    .card.card-wide {
+      max-width: 660px;
+      padding: 22px 18px 18px;
+    }
+    .upgrade-subtitle {
+      font-size: 8px;
+      color: #4ce8ff;
+      margin: -10px 0 16px;
+      letter-spacing: 0.08em;
+    }
+    .upgrade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .upgrade-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 10px 12px;
+      min-height: 158px;
+      background: linear-gradient(180deg, #10244a 0%, #08142b 100%);
+      border: 3px solid var(--ice);
+      box-shadow: 0 5px 0 0 #060d1f, 0 0 0 2px #060d1f;
+      color: var(--ice);
+      font-family: var(--pixel-font);
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s steps(2), border-color 0.12s;
+    }
+    .upgrade-card:hover { transform: translateY(-3px); border-color: var(--gold-ship); }
+    .upgrade-card:active { transform: translateY(2px); }
+    .upgrade-card.rare {
+      border-color: var(--gold-ship);
+      background: linear-gradient(180deg, #2d1448 0%, #110b26 100%);
+      box-shadow: 0 5px 0 0 #060d1f, 0 0 0 2px #060d1f, 0 0 18px rgba(255, 209, 102, 0.35);
+    }
+    .upgrade-card.ui-locked {
+      opacity: 0.55;
+      filter: grayscale(0.45);
+      pointer-events: none;
+    }
+    .upg-key {
+      font-size: 8px;
+      color: var(--gold-ship);
+      opacity: 0.85;
+    }
+    .upg-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+    .upg-name {
+      font-size: 9px;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+    .upg-desc {
+      font-size: 7px;
+      color: var(--ice);
+      opacity: 0.86;
+      line-height: 1.45;
+    }
+    .upg-stacks {
+      font-size: 7px;
+      color: #4ce8ff;
+    }
+    .upgrade-card.rare .upg-stacks { color: var(--gold-ship); }
+
     @media (max-width: 700px) {
       #hud { top: 8px; gap: 8px; padding: 7px 10px; }
       .hud-block { min-width: 48px; }
       .hud-value { font-size: 11px; }
       .hp-pip { width: 5px; height: 7px; }
       .lvl-bar-outer { width: 54px; }
+      .upgrade-grid { grid-template-columns: 1fr; gap: 10px; }
+      .upgrade-card { min-height: 92px; padding: 10px; }
     }
   </style>
 </head>
 <body>
 
   <canvas id="game-canvas"></canvas>
+  <div id="dim-arena-mask"></div>
   <div id="crimson-atmosphere"></div>
   <div id="pixel-scanlines"></div>
   <div id="nearmiss-flash"></div>
@@ -587,19 +750,32 @@
     </div>
   </div>
 
-  <!-- Minimal Start Screen -->
+  <!-- Start Screen (Campaign + Unlockable Endless) -->
   <div id="start-screen" class="overlay visible">
     <div class="card pixel-panel">
       <h1 class="card-title">ORB DRIFT</h1>
       <div class="launchpad-frame">
         <canvas id="launchpad-canvas" width="120" height="54"></canvas>
       </div>
-      <button id="play-btn" class="btn-pixel" type="button">► PLAY</button>
+      <div class="mode-actions">
+        <button id="play-btn" class="btn-pixel" type="button">► CAMPAIGN</button>
+        <button id="endless-btn" class="btn-pixel btn-cyan btn-locked" type="button" disabled>🔒 ENDLESS (CLEAR L15)</button>
+      </div>
       <div class="key-tip">WASD · HOLD SPACE GLIDE · M MUTE</div>
     </div>
   </div>
 
-  <!-- Minimal Game Over Screen -->
+  <!-- Upgrade Pick Screen (3 Large Touch-Friendly Pixel Cards; keys 1/2/3) -->
+  <div id="upgrade-screen" class="overlay">
+    <div class="card card-wide pixel-panel">
+      <h2 class="card-title" id="upgrade-title">CHOOSE UPGRADE</h2>
+      <div class="upgrade-subtitle" id="upgrade-subtitle">PICK 1 OF 3 · KEYS 1 / 2 / 3</div>
+      <div class="upgrade-grid" id="upgrade-grid"></div>
+      <div class="upgrade-icons-row" id="upgrade-owned-row"></div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen (Stats + Sector Checkpoints) -->
   <div id="gameover-screen" class="overlay">
     <div class="card pixel-panel">
       <h2 class="card-title" id="gameover-title">GAME OVER</h2>
@@ -609,7 +785,7 @@
           <div class="score-box-value" id="final-score">0</div>
         </div>
         <div class="score-box best">
-          <div class="score-box-label">BEST</div>
+          <div class="score-box-label" id="best-score-label">BEST</div>
           <div class="score-box-value" id="best-score">0</div>
         </div>
         <div class="score-box">
@@ -617,7 +793,58 @@
           <div class="score-box-value" id="final-level">1</div>
         </div>
       </div>
-      <button id="replay-btn" class="btn-pixel" type="button">► RETRY</button>
+      <div class="score-summary grid-2">
+        <div class="score-box">
+          <div class="score-box-label">BEST COMBO</div>
+          <div class="score-box-value" id="final-combo">x1</div>
+        </div>
+        <div class="score-box">
+          <div class="score-box-label">NEAR MISSES</div>
+          <div class="score-box-value" id="final-nearmiss">0</div>
+        </div>
+      </div>
+      <div class="upgrade-icons-row" id="gameover-upgrades"></div>
+      <div class="mode-actions">
+        <button id="replay-btn" class="btn-pixel" type="button">► RETRY</button>
+      </div>
+      <div class="checkpoint-row" id="checkpoint-row"></div>
+    </div>
+  </div>
+
+  <!-- Campaign Victory Screen (Sector Clear Celebration + Stats + Endless Unlock) -->
+  <div id="victory-screen" class="overlay">
+    <div class="card pixel-panel">
+      <h2 class="card-title" id="victory-title">VICTORY!</h2>
+      <div class="stats-badges" id="victory-badges"></div>
+      <div class="score-summary">
+        <div class="score-box best">
+          <div class="score-box-label">SCORE</div>
+          <div class="score-box-value" id="victory-score">0</div>
+        </div>
+        <div class="score-box">
+          <div class="score-box-label">TIME</div>
+          <div class="score-box-value" id="victory-time">0:00</div>
+        </div>
+        <div class="score-box">
+          <div class="score-box-label">COMBO</div>
+          <div class="score-box-value" id="victory-combo">x1</div>
+        </div>
+      </div>
+      <div class="score-summary grid-2">
+        <div class="score-box">
+          <div class="score-box-label">NEAR MISSES</div>
+          <div class="score-box-value" id="victory-nearmiss">0</div>
+        </div>
+        <div class="score-box best">
+          <div class="score-box-label">BEST</div>
+          <div class="score-box-value" id="victory-best">0</div>
+        </div>
+      </div>
+      <div class="upgrade-icons-row" id="victory-upgrades"></div>
+      <div class="mode-actions">
+        <button id="victory-endless-btn" class="btn-pixel btn-cyan" type="button">► PLAY ENDLESS</button>
+        <button id="victory-replay-btn" class="btn-pixel btn-secondary" type="button">↺ NEW CAMPAIGN</button>
+      </div>
     </div>
   </div>
 
@@ -845,7 +1072,9 @@
          1B. TUNING CONFIG (ALL NEW GAME-FEEL & ASSIST NUMBERS IN ONE PLACE)
              Frozen in normal play; exposed on window.TUNING only with ?debug=1.
          ===================================================================== */
-      const IS_DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
+      const _URL_PARAMS = new URLSearchParams(window.location.search);
+      const IS_DEBUG = _URL_PARAMS.get('debug') === '1';
+      const DEBUG_START_LEVEL = IS_DEBUG ? Math.max(1, parseInt(_URL_PARAMS.get('level') || '1', 10) || 1) : 1;
       const _TUNING_DEFAULTS = {
         // 1. Last-Chance HP (once per level when hit would kill from > 30% HP)
         lastChanceThresholdRatio: 0.30, // Must have strictly > 30% of max HP before the lethal hit
@@ -965,7 +1194,51 @@
         }),
         pressurePhaseSec:         10.0, // Dense pressure wave duration (~10s)
         calmPhaseSec:             4.0,  // Breathing-room calm duration (~4s, mostly pickups)
-        calmBotFireRateMult:      0.35  // Slow bot fire cadence during calm phases
+        calmBotFireRateMult:      0.35, // Slow bot fire cadence during calm phases
+
+        // Section 3: Campaign, Objectives, Modifiers, Upgrades & Shield Orb Powerup
+        campaignMaxLevel:         15,   // Campaign ends with Victory after clearing L15!
+        relayBeaconTimeBonus:     4.0,  // Seconds added per Relay beacon touched
+        relayBeaconPoints:        60,   // Base score bonus per Relay beacon touched
+        relayBeaconCollectRadius: 2.15, // Generous touch radius for Relay beacon
+
+        // Field Powerup: Shield Orb (cyan, max 1 on field from L4+)
+        shieldOrbMinLevel:        4,    // Introduced on Level 4
+        shieldOrbSpawnMinSec:     15.0, // Minimum seconds between Shield Orb spawns
+        shieldOrbSpawnMaxSec:     20.0, // Maximum seconds between Shield Orb spawns
+        shieldOrbLifetimeSec:     12.0, // Despawns if uncollected after 12s
+        shieldBreakInvulnSec:     0.85, // Brief grace invulnerability after shield absorbs a hit
+
+        // Level Modifiers (guaranteed L11+, occasional from L7-9)
+        midGameModifierChance:    0.40, // Chance of a random modifier on L7-L9
+        modLowGravityMult:        0.62, // Floatier jump gravity multiplier
+        modLowGravityJumpMult:    1.08, // Slight jump boost in Low Gravity
+        modMagnetStormMult:       2.40, // Large magnet radius multiplier for Magnet Storm
+        modDimArenaRadiusPx:      185,  // Soft visibility ring radius around shuttle in Dim Arena
+        modRichVeinPointsMult:    2.0,  // 2x orb points in Rich Vein
+        modRichVeinOrbRatio:      0.5,  // 0.5x active orbs in Rich Vein
+        modFastCometsMult:        1.38, // Faster comet fall & tighter telegraph in Fast Comets
+        modSprintMult:            1.15, // Player & hazards 15% faster in Sprint
+
+        // L15 Finale "Mothership Run" mid-run event at 30s
+        finaleDurationSec:        60.0, // 60s survival finale
+        finaleMidEventSec:        30.0, // Triggers at 30s remaining
+        finaleCometStormSec:      10.0, // Short comet storm duration at 30s
+        finaleMidHealHp:          35,   // Extra HP heal at 30s
+
+        // Upgrades (max 3 stacks each, diminishing returns)
+        upgradeMaxStacks:         3,
+        upgradeLongGlideFall:     [0.72, 0.54, 0.42], // Glide max-fall multiplier per stack
+        upgradeLongGlideSpeed:    [1.08, 1.14, 1.19], // Glide air-speed bonus multiplier per stack
+        upgradeMagnetMult:        [1.28, 1.48, 1.62], // Pickup magnet radius multiplier per stack
+        upgradeShieldStart:       [1, 1, 2],          // Shield charges granted at start of each level
+        upgradeShieldSpawnMult:   [1.0, 0.78, 0.62],  // Faster Shield Orb spawns on stacks 2-3
+        upgradeComboWindowAdd:    [1.2, 2.0, 2.5],    // Extra combo window seconds (cumulative)
+        upgradeTimeBankAdd:       [4.0, 7.0, 9.0],    // Extra seconds added on non-Survive levels
+        upgradeRecoverySpeed:     [1.28, 1.40, 1.48], // Speed burst multiplier after taking damage
+        upgradeRecoveryDurSec:    [2.2, 2.8, 3.3],    // Speed burst duration after taking damage
+        upgradeRichOrbsMult:      [1.15, 1.25, 1.33], // Orb score multiplier (diminishing +15%/+10%/+8%)
+        upgradeHullPlatingStep:   [15, 12, 10]        // Max HP + immediate heal added per stack
       };
       const TUNING = IS_DEBUG ? _TUNING_DEFAULTS : Object.freeze(_TUNING_DEFAULTS);
       if (IS_DEBUG) window.TUNING = TUNING;
@@ -1303,6 +1576,40 @@
         return makePixelTex(c);
       }
 
+      // Sector 3 "Void Belt" Cool Violet/Teal Deep-Space Sky Dome (ZERO crimson so hazards stay hyper-readable!)
+      function createVoidBeltSkyTexture() {
+        const w = 320, h = 160;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        const bayer4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const nx = x / w, ny = y / h;
+            const ribbon = Math.sin((nx * 1.6 - ny * 1.1) * Math.PI * 2);
+            const swirl = Math.sin(nx * 9 + Math.cos(ny * 7)) * Math.cos(ny * 8 - nx * 6);
+            const band = Math.exp(-Math.pow((ny - 0.46 + ribbon * 0.14) * 3.8, 2));
+            const tealWisp = Math.max(0, band * (0.5 + 0.5 * swirl));
+            const th = (bayer4[y & 3][x & 3] + 0.5) / 16.0;
+            let col = '#070818';
+            if (tealWisp > 0.68 + th * 0.24)      col = '#22596e';
+            else if (band > 0.44 + th * 0.30)     col = '#281d52';
+            else if (band > 0.22 + th * 0.32)     col = '#161233';
+            ctx.fillStyle = col;
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+        let seed = 7331;
+        function rand3() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+        const voidStars = ['#a8e3f0', '#94b8d4', '#a78bfa', '#7dd3fc'];
+        for (let i = 0; i < 150; i++) {
+          const sx = Math.floor(rand3() * w), sy = Math.floor(rand3() * h);
+          ctx.fillStyle = voidStars[i % voidStars.length];
+          ctx.fillRect(sx, sy, 1, 1);
+        }
+        return makePixelTex(c);
+      }
+
       // Image 3 & 4 Pixel-Art Planet Surface Textures for Rotating 3D Planets!
       function createPlanetSurfaceTexture(style) {
         const w = 128, h = 64;
@@ -1543,6 +1850,7 @@
       const scene = new THREE.Scene();
       const fogColorCalm = new THREE.Color(SETTINGS.colors.navy);
       const fogColorStorm = new THREE.Color(SETTINGS.colors.stormFog);
+      const fogColorVoidBelt = new THREE.Color('#120e28');
       scene.fog = new THREE.FogExp2(SETTINGS.colors.navy, 0.0085);
 
       const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 420);
@@ -1593,6 +1901,19 @@
       });
       const skyCrimson = new THREE.Mesh(new THREE.SphereGeometry(250, 28, 20), skyCrimsonMat);
       scene.add(skyCrimson);
+
+      // Sector 3 "Void Belt" Cool Violet/Teal Overlay Dome (NO crimson backgrounds!)
+      const skyVoidBeltMat = new THREE.MeshBasicMaterial({
+        map: createVoidBeltSkyTexture(),
+        color: '#a8b8d0',
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.0,
+        fog: false,
+        depthWrite: false
+      });
+      const skyVoidBelt = new THREE.Mesh(new THREE.SphereGeometry(245, 28, 20), skyVoidBeltMat);
+      scene.add(skyVoidBelt);
 
       // Image 2 Twinkling 3D Pixel Cross-Stars in Deep Space (desaturated & scaled by TUNING.bgActivity)
       const starCount = SETTINGS.world.starCount;
@@ -1899,6 +2220,23 @@
       playerGroundGlow.rotation.x = -Math.PI / 2; playerGroundGlow.position.y = 0.07;
       scene.add(playerGroundGlow);
 
+      // Cyan protective orbiting shield ring around shuttle (visible when player.shieldCharges > 0!)
+      const playerShieldGroup = new THREE.Group();
+      const playerShieldTorus = new THREE.Mesh(
+        new THREE.TorusGeometry(1.48, 0.09, 6, 22),
+        new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+      );
+      playerShieldTorus.rotation.x = Math.PI * 0.45;
+      const playerShieldOuter = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.4, 3.4),
+        new THREE.MeshBasicMaterial({ map: pixelRingTex, color: '#4ce8ff', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      playerShieldOuter.rotation.x = -Math.PI / 2;
+      playerShieldOuter.position.y = -0.35;
+      playerShieldGroup.add(playerShieldTorus, playerShieldOuter);
+      playerShieldGroup.visible = false;
+      playerGroup.add(playerShieldGroup);
+
       let shipSprite = null, shipTexture = null, usingFallbackBall = false, fallbackBallMesh = null, fallbackRingMesh = null;
 
       const MAX_GHOSTS = 10, ghostPool = [];
@@ -1970,7 +2308,8 @@
         x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, onGround: true, jumpBuffer: 0, coyoteTimer: 0,
         jumpHeld: false, isGliding: false, glideSoundTimer: 0,
         facingDir: 'up', facingVecX: 0, facingVecZ: -1, scaleX: 1, scaleY: 1,
-        trailTimer: 0, ghostTimer: 0, invulnTimer: 0
+        trailTimer: 0, ghostTimer: 0, invulnTimer: 0,
+        shieldCharges: 0, recoveryBoostTimer: 0
       };
       const DIR_VECTORS = {
         'up': { x: 0, z: -1 }, 'up-right': { x: 0.7071, z: -0.7071 }, 'right': { x: 1, z: 0 }, 'down-right': { x: 0.7071, z: 0.7071 },
@@ -2103,47 +2442,81 @@
         setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 820);
       }
 
-      // Smoothly intensifies the background & UI from Image 1/3 (Level 1) toward Image 4 (Level 4+)!
+      // Sector Atmosphere Engine:
+      // - Sector 1 "Cobalt Dock" (L1-5): navy/cobalt look
+      // - Sector 2 "Crimson Nebula" (L6-10): crimson nebula, red-lit asteroids, looming crimson planets
+      // - Sector 3 "Void Belt" (L11-15): cool violet/teal deep-space, ice-blue asteroids, calmer stars (NO crimson bg!)
+      const SECTOR_NAMES = {
+        1: 'COBALT DOCK',
+        2: 'CRIMSON NEBULA',
+        3: 'VOID BELT'
+      };
+      function getSectorForLevel(lvl) {
+        if (lvl <= 5) return 1;
+        if (lvl <= 10) return 2;
+        if (lvl <= 15) return 3;
+        return ((Math.floor((lvl - 1) / 5)) % 3) + 1;
+      }
+
       let currentStormIntensity = 0;
+      let currentVoidIntensity = 0;
       const tmpFogCol = new THREE.Color();
       const rimIceCol = new THREE.Color(SETTINGS.colors.islandRimIce);
       const rimRedCol = new THREE.Color(SETTINGS.colors.stormCrimson);
+      const rimVoidCol = new THREE.Color('#7dd3fc');
       const tmpRimCol = new THREE.Color();
+      const bgAstCrimsonCol = new THREE.Color('#420519');
+      const bgAstCrimsonEmissive = new THREE.Color('#cf3452');
+      const bgAstIceCol = new THREE.Color('#1d3f5e');
+      const bgAstIceEmissive = new THREE.Color('#56c8f5');
+      const tmpAstCol = new THREE.Color();
+      const tmpAstEm = new THREE.Color();
 
       function updateLevelAtmosphere(dt) {
-        // Gradual 4-stage ramp from Level 1 (calm space) to Level 5 (full Image 4 Crimson Storm!)
-        const target = gameState.phase === 'start' ? 0.0 : Math.min(1.0, (gameState.level - 1) / 4.0);
-        currentStormIntensity += (target - currentStormIntensity) * Math.min(1, dt * 1.4);
+        const sec = gameState.phase === 'start' ? 1 : getSectorForLevel(gameState.level);
+        const targetStorm = (sec === 2) ? 0.85 : 0.0;
+        const targetVoid  = (sec === 3) ? 1.0 : 0.0;
+        currentStormIntensity += (targetStorm - currentStormIntensity) * Math.min(1, dt * 1.8);
+        currentVoidIntensity  += (targetVoid  - currentVoidIntensity)  * Math.min(1, dt * 1.8);
         const s = currentStormIntensity;
+        const v = currentVoidIntensity;
 
-        // 1. Crossfade Image 4 Crimson Storm Sky Dome & Fog
-        skyCrimsonMat.opacity = s * 0.88;
-        tmpFogCol.copy(fogColorCalm).lerp(fogColorStorm, s);
+        // 1. Crossfade Sector Sky Domes & Fog (Sector 3 has ZERO crimson background!)
+        skyCrimsonMat.opacity = s * 0.78;
+        skyVoidBeltMat.opacity = v * 0.92;
+        tmpFogCol.copy(fogColorCalm).lerp(fogColorStorm, s).lerp(fogColorVoidBelt, v);
         scene.fog.color.copy(tmpFogCol);
 
-        // 2. Looming Image 4 Red-Rimmed Planets & Crimson Asteroids emerge & grow closer!
-        loomingMainMat.opacity = Math.max(0, (s - 0.12) / 0.88) * 0.96;
-        loomingSubMat.opacity = Math.max(0, (s - 0.25) / 0.75) * 0.90;
-        loomingMain.position.y = 78 - s * 24;
-        loomingSub.position.y = 72 - s * 18;
-        bgAstMat.opacity = Math.max(0, (s - 0.20) / 0.80) * 0.92;
+        // 2. Sector 2 Looming Crimson Planets (hidden in Sector 1 & Sector 3!) & Sector-tinted Background Asteroids
+        loomingMainMat.opacity = Math.max(0, (s - 0.12) / 0.88) * 0.72 * (1 - v);
+        loomingSubMat.opacity  = Math.max(0, (s - 0.25) / 0.75) * 0.66 * (1 - v);
+        loomingMain.position.y = 78 - s * 22;
+        loomingSub.position.y  = 72 - s * 16;
 
-        // 3. Shift lighting & stadium rim glow from ice-blue to fiery crimson
-        crimsonRimLight.intensity = 0.75 + s * 1.35;
-        keyLight.intensity = 1.05 - s * 0.35;
-        tmpRimCol.copy(rimIceCol).lerp(rimRedCol, s * 0.82);
+        // Background asteroids: crimson-lit in Sector 2, ice-blue in Sector 3!
+        const astVis = Math.max(s * 0.85, v * 0.78);
+        bgAstMat.opacity = astVis;
+        tmpAstCol.copy(bgAstCrimsonCol).lerp(bgAstIceCol, v);
+        tmpAstEm.copy(bgAstCrimsonEmissive).lerp(bgAstIceEmissive, v);
+        bgAstMat.color.copy(tmpAstCol);
+        bgAstMat.emissive.copy(tmpAstEm);
+
+        // 3. Shift lighting & stadium rim glow per Sector (gameplay hazard/pickup colors NEVER change!)
+        crimsonRimLight.intensity = 0.72 + s * 0.95 - v * 0.28;
+        keyLight.intensity = 1.05 - s * 0.25 + v * 0.10;
+        tmpRimCol.copy(rimIceCol).lerp(rimRedCol, s * 0.70).lerp(rimVoidCol, v * 0.85);
         rimMatMain.color.copy(tmpRimCol);
 
-        // 4. Intensify HTML HUD & Vignette CSS variables toward Image 4 crimson!
+        // 4. Sector-themed HUD Panel tint (no crimson vignette in Sector 1 or Sector 3!)
         const rootStyle = document.documentElement.style;
-        rootStyle.setProperty('--crimson-storm', (s * 0.95).toFixed(3));
-        const rBg = Math.round(10 + s * 54);
-        const gBg = Math.round(25 - s * 18);
-        const bBg = Math.round(54 - s * 32);
+        rootStyle.setProperty('--crimson-storm', (s * 0.70 * (1 - v)).toFixed(3));
+        const rBg = Math.round(10 + s * 46 + v * 14);
+        const gBg = Math.round(25 - s * 16 - v * 8);
+        const bBg = Math.round(54 - s * 28 + v * 16);
         rootStyle.setProperty('--ui-panel', 'rgba(' + rBg + ',' + gBg + ',' + bBg + ',0.90)');
-        rootStyle.setProperty('--ui-border', s > 0.55 ? '#ff6b8a' : (s > 0.25 ? '#cf3452' : '#c4e0ec'));
-        rootStyle.setProperty('--ui-outer', s > 0.35 ? '#6b0f1a' : '#163e7a');
-        rootStyle.setProperty('--ui-glow', s > 0.35 ? 'rgba(207, 52, 82, 0.45)' : 'rgba(196, 224, 236, 0.25)');
+        rootStyle.setProperty('--ui-border', v > 0.5 ? '#7dd3fc' : (s > 0.45 ? '#cf3452' : '#c4e0ec'));
+        rootStyle.setProperty('--ui-outer', v > 0.5 ? '#4c1d95' : (s > 0.35 ? '#6b0f1a' : '#163e7a'));
+        rootStyle.setProperty('--ui-glow', v > 0.5 ? 'rgba(125, 211, 252, 0.30)' : (s > 0.35 ? 'rgba(207, 52, 82, 0.35)' : 'rgba(196, 224, 236, 0.25)'));
       }
 
       /* =====================================================================
@@ -2247,6 +2620,172 @@
       const comebackBonusSky = Math.max(1, Math.round(SETTINGS.gameplay.skyOrbCount * (TUNING.comebackPickupMult - 1)));
       for (let i = 0; i < comebackBonusGround; i++) orbs.push(createOrb(false, true));
       for (let i = 0; i < comebackBonusSky; i++)    orbs.push(createOrb(true, true));
+
+      /* =====================================================================
+         10B. FIELD POWERUP (SHIELD ORB — CYAN) & RELAY OBJECTIVE BEACON (VIOLET/CYAN)
+         ===================================================================== */
+      // Shield Orb (cyan powerup, max 1 on field, spawns every 15-20s from L4, despawns after 12s)
+      const shieldOrbGroup = new THREE.Group();
+      const shieldCore = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.68, 0),
+        new THREE.MeshStandardMaterial({ color: '#4ce8ff', emissive: '#4ce8ff', emissiveIntensity: 0.95, roughness: 0.15, flatShading: true })
+      );
+      const shieldHaloRingA = new THREE.Mesh(
+        new THREE.TorusGeometry(1.02, 0.07, 6, 18),
+        new THREE.MeshBasicMaterial({ color: '#e0fbff' })
+      );
+      shieldHaloRingA.rotation.x = Math.PI * 0.4;
+      const shieldHaloRingB = new THREE.Mesh(
+        new THREE.TorusGeometry(1.22, 0.05, 6, 18),
+        new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.78 })
+      );
+      shieldHaloRingB.rotation.y = Math.PI * 0.4;
+      const shieldBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.10, 0.28, 7.0, 6, 1, true),
+        new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+      );
+      shieldBeam.position.y = 3.2;
+      shieldOrbGroup.add(shieldCore, shieldHaloRingA, shieldHaloRingB, shieldBeam);
+      const shieldGroundRing = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.0, 3.0),
+        new THREE.MeshBasicMaterial({ map: pixelDashRingTex, color: '#4ce8ff', transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      shieldGroundRing.rotation.x = -Math.PI / 2; shieldGroundRing.position.y = 0.10;
+      shieldOrbGroup.visible = false; shieldGroundRing.visible = false;
+      scene.add(shieldOrbGroup); scene.add(shieldGroundRing);
+
+      const shieldOrbState = { active: false, x: 0, z: 0, lifeLeft: 0, spawnTimer: 16.0 };
+
+      function resetShieldOrb(nextDelay) {
+        shieldOrbState.active = false;
+        shieldOrbGroup.visible = false;
+        shieldGroundRing.visible = false;
+        const mult = getUpgradeShieldSpawnMult();
+        shieldOrbState.spawnTimer = (nextDelay !== undefined ? nextDelay : randomRange(TUNING.shieldOrbSpawnMinSec, TUNING.shieldOrbSpawnMaxSec)) * mult;
+      }
+
+      function spawnShieldOrb() {
+        const pos = pickSafeStadiumPos(6.5, R - 3.6);
+        shieldOrbState.active = true;
+        shieldOrbState.x = pos.x;
+        shieldOrbState.z = pos.z;
+        shieldOrbState.lifeLeft = TUNING.shieldOrbLifetimeSec;
+        shieldOrbGroup.position.set(pos.x, 1.38, pos.z);
+        shieldGroundRing.position.set(pos.x, 0.10, pos.z);
+        shieldOrbGroup.visible = true;
+        shieldGroundRing.visible = true;
+        spawnShockwave(pos.x, pos.z, '#4ce8ff', 3.6, 0.4, false);
+      }
+
+      function updateShieldOrb(dt) {
+        if (gameState.phase !== 'playing') return;
+        const canSpawn = gameState.level >= TUNING.shieldOrbMinLevel;
+        if (!shieldOrbState.active) {
+          if (!canSpawn) return;
+          shieldOrbState.spawnTimer -= dt;
+          if (shieldOrbState.spawnTimer <= 0) spawnShieldOrb();
+          return;
+        }
+        shieldOrbState.lifeLeft -= dt;
+        const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
+        shieldOrbGroup.position.y = 1.38 + Math.sin(stepT * 3.2) * 0.22;
+        shieldCore.rotation.y = stepT * 2.8;
+        shieldHaloRingA.rotation.z = stepT * 3.0;
+        shieldHaloRingB.rotation.x = -stepT * 2.4;
+        shieldGroundRing.rotation.z = stepT * 2.2;
+        // Blink during final 2.5s before despawning
+        const blinkVis = shieldOrbState.lifeLeft > 2.5 || (Math.floor(elapsed * 12) % 2 === 0);
+        shieldOrbGroup.visible = blinkVis;
+        shieldGroundRing.visible = blinkVis;
+
+        if (shieldOrbState.lifeLeft <= 0) {
+          resetShieldOrb();
+          return;
+        }
+
+        const dist = Math.hypot(player.x - shieldOrbState.x, player.z - shieldOrbState.z);
+        if (dist < SETTINGS.gameplay.collectRadius + 0.35 && player.y < 2.6) {
+          SFX.shieldPickup();
+          player.shieldCharges = Math.min(3, player.shieldCharges + 1);
+          emitPixelBurst(shieldOrbState.x, 1.4, shieldOrbState.z, ['#4ce8ff', '#e0fbff', '#a78bfa'], 30, 7.6, 0.8);
+          spawnShockwave(shieldOrbState.x, shieldOrbState.z, '#4ce8ff', 4.8, 0.4, false);
+          showWorldPopup(shieldOrbState.x, 2.5, shieldOrbState.z, 'SHIELD ON!', 'dodge');
+          resetShieldOrb();
+        }
+      }
+
+      // Relay Objective Beacon (distinct cyan/violet pillar spawning one at a time at distant points!)
+      const relayBeaconGroup = new THREE.Group();
+      const relayPillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.72, 2.4, 6),
+        new THREE.MeshStandardMaterial({ color: '#7c3aed', emissive: '#4ce8ff', emissiveIntensity: 0.72, flatShading: true })
+      );
+      relayPillar.position.y = 1.2;
+      const relayDiamond = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.75, 0),
+        new THREE.MeshStandardMaterial({ color: '#4ce8ff', emissive: '#a78bfa', emissiveIntensity: 0.95, flatShading: true })
+      );
+      relayDiamond.position.y = 3.1;
+      const relayBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.55, 16.0, 8, 1, true),
+        new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+      );
+      relayBeam.position.y = 8.0;
+      const relayRing = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.4, 4.4),
+        new THREE.MeshBasicMaterial({ map: pixelRingTex, color: '#a78bfa', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      relayRing.rotation.x = -Math.PI / 2; relayRing.position.y = 0.11;
+      relayBeaconGroup.add(relayPillar, relayDiamond, relayBeam, relayRing);
+      relayBeaconGroup.visible = false;
+      scene.add(relayBeaconGroup);
+
+      const relayState = { active: false, x: 0, z: 0 };
+
+      function hideRelayBeacon() {
+        relayState.active = false;
+        relayBeaconGroup.visible = false;
+      }
+
+      function spawnNextRelayBeacon() {
+        const pos = pickSafeStadiumPos(11.5, R - 3.6);
+        relayState.active = true;
+        relayState.x = pos.x;
+        relayState.z = pos.z;
+        relayBeaconGroup.position.set(pos.x, 0, pos.z);
+        relayBeaconGroup.visible = true;
+        spawnShockwave(pos.x, pos.z, '#4ce8ff', 5.2, 0.45, false);
+      }
+
+      function updateRelayBeacon(dt) {
+        if (!relayState.active || gameState.phase !== 'playing') return;
+        const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
+        relayDiamond.rotation.y = stepT * 3.2;
+        relayDiamond.position.y = 3.1 + Math.sin(stepT * 4.0) * 0.25;
+        relayRing.rotation.z = -stepT * 2.4;
+        const ps = 0.92 + Math.sin(elapsed * 6.0) * 0.14;
+        relayRing.scale.set(ps, ps, 1);
+
+        if (Math.hypot(player.x - relayState.x, player.z - relayState.z) < TUNING.relayBeaconCollectRadius) {
+          SFX.beaconTouch();
+          gameState.relaysCompleted += 1;
+          const bonusPts = TUNING.relayBeaconPoints * gameState.combo;
+          gameState.score += bonusPts;
+          gameState.levelScore += bonusPts;
+          gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime, gameState.timeLeft + TUNING.relayBeaconTimeBonus);
+          emitPixelBurst(relayState.x, 1.8, relayState.z, ['#4ce8ff', '#a78bfa', '#ffffff'], 34, 8.2, 0.85);
+          spawnShockwave(relayState.x, relayState.z, '#a78bfa', 5.8, 0.45, false);
+          showWorldPopup(relayState.x, 2.8, relayState.z, 'RELAY +' + TUNING.relayBeaconTimeBonus + 's', 'dodge');
+          popScoreHud();
+          if (gameState.relaysCompleted >= gameState.relaysTotal) {
+            hideRelayBeacon();
+            completeCurrentLevel();
+          } else {
+            spawnNextRelayBeacon();
+            updateHud();
+          }
+        }
+      }
 
       /* =====================================================================
          11. OBSTACLES: TUMBLING ASTEROIDS, LASER SWEEPER, DRIFTING DEBRIS,
@@ -2666,40 +3205,320 @@
         botProjectiles.length = 0;
       }
 
-      // Smooth level-by-level difficulty helper (refined further by Section 2 budget & Section 3 campaign!)
-      function getDifficulty(lvl) {
+      /* =====================================================================
+         11B. CAMPAIGN SCHEDULE (15 LEVELS, 3 SECTORS), MODIFIERS & UPGRADES
+         ===================================================================== */
+      const MODIFIERS = {
+        lowGravity:  { id: 'lowGravity',  name: 'LOW GRAVITY',  desc: 'Floatier jumps' },
+        magnetStorm: { id: 'magnetStorm', name: 'MAGNET STORM', desc: 'Huge orb pull radius' },
+        dimArena:    { id: 'dimArena',    name: 'DIM ARENA',    desc: 'Spotlight around shuttle' },
+        richVein:    { id: 'richVein',    name: 'RICH VEIN',    desc: '2x points · 0.5x orbs' },
+        fastComets:  { id: 'fastComets',  name: 'FAST COMETS',  desc: 'Swifter comet drops' },
+        sprint:      { id: 'sprint',      name: 'SPRINT',       desc: 'Player & hazards +15% speed' }
+      };
+      const MODIFIER_KEYS = Object.keys(MODIFIERS);
+
+      const STANDARD_UPGRADES = [
+        { id: 'longGlide',      icon: '🪽', name: 'LONG GLIDE',      short: 'GLIDE',  desc: 'Slower glide descent & air speed boost' },
+        { id: 'magnetPlus',     icon: '🧲', name: 'MAGNET+',         short: 'MAG+',   desc: 'Wider orb & pickup magnet pull radius' },
+        { id: 'startingShield', icon: '🛡', name: 'STARTING SHIELD', short: 'SHLD',   desc: 'Absorb 1 hit each level (faster orb at 2+)' },
+        { id: 'comboWindow',    icon: '⚡', name: 'COMBO WINDOW+',   short: 'CMBO+',  desc: 'Longer combo timer before multiplier drops' },
+        { id: 'timeBank',       icon: '⏱', name: 'TIME BANK',       short: '+TIME',  desc: '+4s starting clock per level (diminishing)' },
+        { id: 'quickRecovery',  icon: '🚀', name: 'QUICK RECOVERY',  short: 'SURGE',  desc: 'Speed burst right after taking a hit' },
+        { id: 'richOrbs',       icon: '★',  name: 'RICH ORBS',       short: 'RICH',   desc: '+15% orb points (diminishing stacks)' },
+        { id: 'hullPlating',    icon: '♥',  name: 'HULL PLATING',    short: 'HULL',   desc: '+15 max HP & immediate hull repair' }
+      ];
+
+      const RARE_UPGRADES = [
+        { id: 'rareAegis',      icon: '❖', name: 'AEGIS CORE',      short: 'AEGIS',  rare: true, desc: '+1 Starting Shield, +25 Max HP & Full Heal' },
+        { id: 'rareSolarWings', icon: '✦', name: 'SOLAR WINGS',     short: 'WINGS',  rare: true, desc: 'Ultra glide lift & +12% shuttle speed' },
+        { id: 'rareNovaMagnet', icon: '✧', name: 'NOVA MAGNET',     short: 'NOVA',   rare: true, desc: '+45% Magnet Radius & +25% Orb Points' },
+        { id: 'rareChronoCore', icon: '⌛', name: 'CHRONO CORE',     short: 'CHRONO', rare: true, desc: '+6s Time Bank & +2.0s Combo Window' }
+      ];
+
+      const ALL_UPGRADE_MAP = {};
+      for (let i = 0; i < STANDARD_UPGRADES.length; i++) ALL_UPGRADE_MAP[STANDARD_UPGRADES[i].id] = STANDARD_UPGRADES[i];
+      for (let i = 0; i < RARE_UPGRADES.length; i++) ALL_UPGRADE_MAP[RARE_UPGRADES[i].id] = RARE_UPGRADES[i];
+
+      function getUpgradeStack(id) {
+        return (gameState && gameState.upgrades && gameState.upgrades[id]) || 0;
+      }
+
+      function getMaxHealth() {
+        let maxHp = SETTINGS.gameplay.maxHealth;
+        const hullStacks = getUpgradeStack('hullPlating');
+        for (let i = 0; i < hullStacks && i < TUNING.upgradeHullPlatingStep.length; i++) {
+          maxHp += TUNING.upgradeHullPlatingStep[i];
+        }
+        if (getUpgradeStack('rareAegis') > 0) maxHp += 25 * getUpgradeStack('rareAegis');
+        return maxHp;
+      }
+
+      function getUpgradeMagnetMult() {
+        let m = 1.0;
+        const st = getUpgradeStack('magnetPlus');
+        if (st > 0) m *= TUNING.upgradeMagnetMult[Math.min(st, TUNING.upgradeMagnetMult.length) - 1];
+        if (getUpgradeStack('rareNovaMagnet') > 0) m *= 1.45;
+        if (gameState && gameState.activeModifier === 'magnetStorm') m *= TUNING.modMagnetStormMult;
+        return m;
+      }
+
+      function getUpgradeOrbScoreMult() {
+        let m = 1.0;
+        const st = getUpgradeStack('richOrbs');
+        if (st > 0) m *= TUNING.upgradeRichOrbsMult[Math.min(st, TUNING.upgradeRichOrbsMult.length) - 1];
+        if (getUpgradeStack('rareNovaMagnet') > 0) m *= 1.25;
+        if (gameState && gameState.activeModifier === 'richVein') m *= TUNING.modRichVeinPointsMult;
+        return m;
+      }
+
+      function getUpgradeComboWindowAdd() {
+        let add = 0;
+        const st = getUpgradeStack('comboWindow');
+        if (st > 0) add += TUNING.upgradeComboWindowAdd[Math.min(st, TUNING.upgradeComboWindowAdd.length) - 1];
+        if (getUpgradeStack('rareChronoCore') > 0) add += 2.0;
+        return add;
+      }
+
+      function getUpgradeTimeBankAdd() {
+        let add = 0;
+        const st = getUpgradeStack('timeBank');
+        if (st > 0) add += TUNING.upgradeTimeBankAdd[Math.min(st, TUNING.upgradeTimeBankAdd.length) - 1];
+        if (getUpgradeStack('rareChronoCore') > 0) add += 6.0;
+        return add;
+      }
+
+      function getUpgradeStartingShields() {
+        let charges = 0;
+        const st = getUpgradeStack('startingShield');
+        if (st > 0) charges += TUNING.upgradeShieldStart[Math.min(st, TUNING.upgradeShieldStart.length) - 1];
+        if (getUpgradeStack('rareAegis') > 0) charges += getUpgradeStack('rareAegis');
+        return Math.min(3, charges);
+      }
+
+      function getUpgradeShieldSpawnMult() {
+        const st = getUpgradeStack('startingShield');
+        if (st > 0) return TUNING.upgradeShieldSpawnMult[Math.min(st, TUNING.upgradeShieldSpawnMult.length) - 1];
+        return 1.0;
+      }
+
+      function pickRandomModifier(excludeDim) {
+        const pool = excludeDim ? MODIFIER_KEYS.filter(function (k) { return k !== 'dimArena'; }) : MODIFIER_KEYS;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function buildLevelSpec(lvl) {
         const L = Math.max(0, lvl - 1);
-        return {
-          asteroidCount:   Math.min(TUNING.asteroidMaxCount, 3 + L),
-          mineCount:       Math.min(SETTINGS.obstacles.maxMineCount, 1 + L),
-          mineSpeed:       SETTINGS.obstacles.mineSpeed + L * 0.72,
-          botCount:        Math.min(SETTINGS.obstacles.maxBotCount, SETTINGS.obstacles.baseBotCount + L),
-          spreadBotCount:  lvl >= 4 ? Math.min(2, lvl - 3) : 0,
-          sweeperCount:    lvl >= 3 ? (lvl >= 7 ? 2 : 1) : 0,
-          debrisCount:     lvl >= 4 ? Math.min(TUNING.debrisMaxCount, 1 + Math.floor((lvl - 3) / 2)) : 0,
-          gravityCount:    lvl >= 5 ? (lvl >= 9 ? 2 : 1) : 0,
-          solarFlareActive:lvl >= 6,
-          botOrbitSpeed:   SETTINGS.obstacles.botOrbitSpeed + L * 0.085,
-          botFireInterval: Math.max(1.15, SETTINGS.obstacles.botFireInterval - L * 0.55),
-          botShotSpeed:    SETTINGS.obstacles.botShotSpeed + L * 1.35,
-          cometInterval:   Math.max(1.85, SETTINGS.obstacles.cometInterval - L * 1.15),
-          cometMaxR:       Math.min(SETTINGS.obstacles.cometMaxRadius, 2.75 + L * 0.92),
-          cometWarnBonus:  Math.max(0.0, 0.55 - L * 0.16),
-          cometWaveActive: lvl >= 2,
-          damageScale:     1.0 + Math.min(0.85, L * 0.22),
-          invulnTime:      Math.max(1.1, SETTINGS.obstacles.invulnDuration - L * 0.1),
-          shuffleTime:     Math.max(10.5, SETTINGS.levels.shuffleInterval - L * 2.6)
+        const base = {
+          level: lvl,
+          sector: getSectorForLevel(lvl),
+          objective: 'collect', // 'collect' | 'survive' | 'relay'
+          setPieceTitle: '',
+          isRareReward: false,
+          quota: getLevelQuota(lvl),
+          durationSec: 45,
+          beaconsTotal: 0,
+          modifier: null,
+          bypassPacing: false,
+
+          // Hazard setup (always trimmed cleanly by Section 2 hazard budget!)
+          asteroidCount: 3,
+          mineCount: 1,
+          mineSpeed: Math.min(6.4, SETTINGS.obstacles.mineSpeed + L * 0.34),
+          botCount: 0,
+          spreadBotCount: 0,
+          sweeperCount: 0,
+          debrisCount: 0,
+          gravityCount: 0,
+          cometEnabled: false,
+          cometInterval: Math.max(2.2, 5.8 - L * 0.28),
+          cometMinR: SETTINGS.obstacles.cometMinRadius,
+          cometMaxR: Math.min(SETTINGS.obstacles.cometMaxRadius, 2.6 + L * 0.24),
+          cometWarnBonus: Math.max(0.0, 0.45 - L * 0.05),
+          cometWaveActive: lvl >= 3,
+          solarFlareActive: false,
+          solarFlareInterval: Math.max(4.6, TUNING.solarFlareInterval - L * 0.14),
+
+          botOrbitSpeed: Math.min(0.82, SETTINGS.obstacles.botOrbitSpeed + L * 0.04),
+          botFireInterval: Math.max(1.45, SETTINGS.obstacles.botFireInterval - L * 0.18),
+          botShotSpeed: Math.min(13.8, SETTINGS.obstacles.botShotSpeed + L * 0.52),
+          damageScale: 1.0 + Math.min(0.60, L * 0.06),
+          invulnTime: Math.max(1.1, SETTINGS.obstacles.invulnDuration - L * 0.04),
+          shuffleTime: Math.max(12.0, SETTINGS.levels.shuffleInterval - L * 0.7)
         };
+
+        if (lvl === 1) {
+          base.objective = 'collect';
+          base.quota = 220;
+          base.durationSec = 45;
+          base.asteroidCount = 4;
+          base.mineCount = 1;
+          base.botCount = 0;
+          base.cometEnabled = false;
+        } else if (lvl === 2) {
+          base.objective = 'collect';
+          base.quota = 320;
+          base.durationSec = 45;
+          base.asteroidCount = 4;
+          base.mineCount = 2;
+          base.cometEnabled = true;
+          base.cometInterval = 5.0;
+          base.cometMaxR = 3.0;
+        } else if (lvl === 3) {
+          base.objective = 'collect';
+          base.quota = 420;
+          base.durationSec = 45;
+          base.asteroidCount = 3;
+          base.mineCount = 1;
+          base.sweeperCount = 1;
+          base.cometEnabled = true;
+          base.cometInterval = 5.2;
+        } else if (lvl === 4) {
+          base.objective = 'survive';
+          base.durationSec = 30;
+          base.asteroidCount = 3;
+          base.mineCount = 1;
+          base.botCount = 1;
+          base.sweeperCount = 1;
+          base.cometEnabled = true;
+          base.cometInterval = 4.8;
+        } else if (lvl === 5) {
+          base.objective = 'survive';
+          base.setPieceTitle = 'COMET STORM';
+          base.isRareReward = true;
+          base.bypassPacing = true;
+          base.durationSec = 20;
+          base.asteroidCount = 2;
+          base.mineCount = 0;
+          base.botCount = 0;
+          base.cometEnabled = true;
+          base.cometInterval = 1.05;
+          base.cometMinR = 1.45;
+          base.cometMaxR = 2.45;
+          base.cometWaveActive = false;
+        } else if (lvl === 6) {
+          base.objective = 'collect';
+          base.quota = 520;
+          base.durationSec = 46;
+          base.asteroidCount = 3;
+          base.mineCount = 1;
+          base.botCount = 1;
+          base.gravityCount = 1;
+          base.cometEnabled = true;
+          base.cometInterval = 4.6;
+        } else if (lvl === 7) {
+          base.objective = 'collect';
+          base.quota = 600;
+          base.durationSec = 46;
+          base.asteroidCount = 3;
+          base.mineCount = 1;
+          base.botCount = 2;
+          base.spreadBotCount = 1;
+          base.gravityCount = 1;
+          base.cometEnabled = true;
+          if (Math.random() < TUNING.midGameModifierChance) base.modifier = pickRandomModifier(false);
+        } else if (lvl === 8) {
+          base.objective = 'relay';
+          base.beaconsTotal = 4;
+          base.durationSec = 34;
+          base.asteroidCount = 3;
+          base.mineCount = 2;
+          base.botCount = 1;
+          base.sweeperCount = 1;
+          base.cometEnabled = true;
+          if (Math.random() < TUNING.midGameModifierChance) base.modifier = pickRandomModifier(false);
+        } else if (lvl === 9) {
+          base.objective = 'collect';
+          base.quota = 680;
+          base.durationSec = 46;
+          base.asteroidCount = 2;
+          base.mineCount = 1;
+          base.botCount = 2;
+          base.spreadBotCount = 1;
+          base.gravityCount = 1;
+          base.cometEnabled = true;
+          base.solarFlareActive = true;
+          base.solarFlareInterval = 6.0;
+          if (Math.random() < TUNING.midGameModifierChance) base.modifier = pickRandomModifier(false);
+        } else if (lvl === 10) {
+          base.objective = 'survive';
+          base.setPieceTitle = 'FLARE RUN';
+          base.isRareReward = true;
+          base.bypassPacing = true;
+          base.durationSec = 20;
+          base.asteroidCount = 0;
+          base.mineCount = 0;
+          base.botCount = 0;
+          base.debrisCount = 3;
+          base.cometEnabled = false;
+          base.solarFlareActive = true;
+          base.solarFlareInterval = 2.4;
+        } else if (lvl === 15) {
+          base.objective = 'survive';
+          base.setPieceTitle = 'MOTHERSHIP RUN';
+          base.durationSec = TUNING.finaleDurationSec;
+          base.asteroidCount = 2;
+          base.mineCount = 1;
+          base.botCount = 2;
+          base.spreadBotCount = 1;
+          base.sweeperCount = 1;
+          base.debrisCount = 1;
+          base.gravityCount = 1;
+          base.cometEnabled = true;
+          base.cometInterval = 3.8;
+          base.solarFlareActive = true;
+          base.solarFlareInterval = 6.2;
+        } else {
+          // L11-14 (Sector 3 Void Belt) & L16+ (Endless): random remix from unlocked hazards + random objective + 1 modifier!
+          const objs = ['collect', 'survive', 'relay'];
+          base.objective = objs[Math.floor(Math.random() * objs.length)];
+          base.modifier = pickRandomModifier(false);
+          if (base.objective === 'collect') {
+            base.quota = 640 + Math.min(8, lvl - 11) * 75;
+            base.durationSec = 46;
+          } else if (base.objective === 'survive') {
+            base.durationSec = lvl >= 16 ? 32 : 28;
+          } else {
+            base.beaconsTotal = lvl >= 14 ? 5 : 4;
+            base.durationSec = 34;
+          }
+          // Pick a balanced mix of unlocked hazards (strictly capped by Section 2 hazard budget!)
+          base.asteroidCount = 2 + Math.floor(Math.random() * 2);
+          base.mineCount = Math.random() < 0.65 ? 1 + Math.floor(Math.random() * 2) : 0;
+          base.botCount = 1 + Math.floor(Math.random() * 2);
+          base.spreadBotCount = Math.random() < 0.65 ? 1 : 0;
+          base.sweeperCount = Math.random() < 0.55 ? 1 : 0;
+          base.debrisCount = Math.random() < 0.60 ? 1 + Math.floor(Math.random() * 2) : 0;
+          base.gravityCount = Math.random() < 0.55 ? 1 : 0;
+          base.cometEnabled = true;
+          base.cometInterval = Math.max(2.3, 4.2 - Math.min(10, lvl - 10) * 0.16);
+          base.solarFlareActive = Math.random() < 0.55;
+          base.solarFlareInterval = Math.max(4.4, 6.4 - Math.min(8, lvl - 10) * 0.18);
+        }
+
+        // Fast Comets modifier always guarantees active swifter comets!
+        if (base.modifier === 'fastComets') {
+          base.cometEnabled = true;
+          base.cometInterval = Math.max(1.8, base.cometInterval * 0.78);
+        }
+        return base;
+      }
+
+      // Active level spec accessor (used by spawners, HUD, and hazards)
+      function getDifficulty(lvl) {
+        if (gameState && gameState.currentSpec && gameState.currentSpec.level === lvl) {
+          return gameState.currentSpec;
+        }
+        return buildLevelSpec(lvl);
       }
 
       // Random-Radius Comets with Gradual Size & Speed Scaling + Incoming Warning & Crash SFX!
       const cometGeo = new THREE.DodecahedronGeometry(1.0, 0);
 
-      function spawnRandomRadiusComet() {
+      function spawnRandomRadiusComet(forceSmall) {
         const diff = getDifficulty(gameState.level);
-        // Random radius bounded smoothly by current level's max comet size (small/med on Lvl 1 -> MEGA on Lvl 4+!)
-        const minR = SETTINGS.obstacles.cometMinRadius;
-        const maxR = Math.max(minR + 0.6, diff.cometMaxR);
+        const minR = forceSmall ? 1.45 : (diff.cometMinR || SETTINGS.obstacles.cometMinRadius);
+        const maxR = forceSmall ? 2.45 : Math.max(minR + 0.5, diff.cometMaxR);
         const radius = randomRange(minR, maxR);
 
         const isMega = radius >= 4.4;
@@ -2746,7 +3565,8 @@
         laneMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), laneVec.clone().normalize());
         scene.add(laneMesh);
 
-        const warnTime = Math.max(1.05, 1.2 + radius * 0.15 + diff.cometWarnBonus);
+        let warnTime = Math.max(0.92, 1.2 + radius * 0.15 + (diff.cometWarnBonus || 0));
+        if (gameState.activeModifier === 'fastComets') warnTime = Math.max(0.82, warnTime / TUNING.modFastCometsMult);
         SFX.cometIncoming(isMega);
 
         activeComets.push({
@@ -2983,7 +3803,8 @@
 
       // Hidden Comeback Assist state sync (100% invisible — never displays any message!)
       function syncComebackAssist() {
-        const hpRatio = gameState.hp / SETTINGS.gameplay.maxHealth;
+        const maxHp = getMaxHealth();
+        const hpRatio = gameState.hp / maxHp;
         if (!gameState.comebackActive && hpRatio < TUNING.comebackTriggerHpRatio && gameState.hp > 0) {
           gameState.comebackActive = true;
           for (let i = 0; i < orbs.length; i++) {
@@ -3002,13 +3823,32 @@
 
       function damagePlayer(baseAmount, hitX, hitY, hitZ) {
         if (player.invulnTimer > 0 || gameState.phase !== 'playing') return;
+
+        // Shield absorption (from Shield Orb field powerup or Starting Shield / Aegis Core!)
+        if (player.shieldCharges > 0) {
+          player.shieldCharges -= 1;
+          player.invulnTimer = TUNING.shieldBreakInvulnSec;
+          SFX.shieldBreak();
+          emitPixelBurst(hitX, hitY, hitZ, ['#4ce8ff', '#e0fbff', '#a78bfa'], 26, 7.6, 0.65);
+          spawnShockwave(hitX, hitZ, '#4ce8ff', 4.4, 0.36, false);
+          showWorldPopup(player.x, SETTINGS.player.hoverBaseY + player.y + 1.4, player.z, 'SHIELDED!', 'dodge');
+          return;
+        }
+
         const diff = getDifficulty(gameState.level);
         const amount = Math.round(baseAmount * diff.damageScale);
+        const maxHp = getMaxHealth();
         const prevHp = gameState.hp;
         const nextHp = prevHp - amount;
 
         SFX.hit();
         gameState.combo = 1; gameState.comboTimer = 0;
+
+        // Quick Recovery upgrade: speed burst right after taking a hit!
+        const recStack = getUpgradeStack('quickRecovery');
+        if (recStack > 0) {
+          player.recoveryBoostTimer = TUNING.upgradeRecoveryDurSec[Math.min(recStack, TUNING.upgradeRecoveryDurSec.length) - 1];
+        }
 
         // 6e. Toggleable Hit-Stop (~60ms) with cooldown (prevents chained freezes) & Light Screen Shake
         const nowMs = performance.now();
@@ -3024,7 +3864,7 @@
         if (
           nextHp <= 0 &&
           !gameState.lastChanceUsedThisLevel &&
-          prevHp > SETTINGS.gameplay.maxHealth * TUNING.lastChanceThresholdRatio
+          prevHp > maxHp * TUNING.lastChanceThresholdRatio
         ) {
           gameState.lastChanceUsedThisLevel = true;
           const savedHp = TUNING.lastChanceMinHp + Math.floor(Math.random() * (TUNING.lastChanceMaxHp - TUNING.lastChanceMinHp + 1));
@@ -3054,10 +3894,12 @@
         // Anti-farming per-level cap: stop awarding points/combo once cap is reached
         if (gameState.nearMissCountThisLevel >= TUNING.nearMissMaxPerLevel) return;
         gameState.nearMissCountThisLevel += 1;
+        gameState.totalNearMisses += 1;
         SFX.nearMiss();
         if (gameState.comboTimer > 0) gameState.combo = Math.min(SETTINGS.gameplay.maxCombo, gameState.combo + 1);
+        gameState.bestCombo = Math.max(gameState.bestCombo, gameState.combo);
         const grace = gameState.comebackActive ? TUNING.comebackComboGraceSec : 0;
-        gameState.comboTimer = SETTINGS.gameplay.comboWindow + grace;
+        gameState.comboTimer = SETTINGS.gameplay.comboWindow + grace + getUpgradeComboWindowAdd();
         const pts = TUNING.nearMissComboPoints;
         gameState.score += pts;
         gameState.levelScore += pts;
@@ -3115,42 +3957,248 @@
         SFX.levelStart();
       }
 
+      // Upgrade Pick Overlay helpers (NEVER shown in in-game HUD — only on pick & end screens!)
+      const upgradeScreenEl = document.getElementById('upgrade-screen');
+      const upgradeTitleEl = document.getElementById('upgrade-title');
+      const upgradeSubtitleEl = document.getElementById('upgrade-subtitle');
+      const upgradeGridEl = document.getElementById('upgrade-grid');
+      const upgradeOwnedRowEl = document.getElementById('upgrade-owned-row');
+
+      function renderUpgradeChips(containerEl) {
+        containerEl.innerHTML = '';
+        const ids = Object.keys(gameState.upgrades);
+        for (let i = 0; i < ids.length; i++) {
+          const id = ids[i];
+          const count = gameState.upgrades[id];
+          if (!count) continue;
+          const def = ALL_UPGRADE_MAP[id];
+          if (!def) continue;
+          const chip = document.createElement('span');
+          chip.className = 'upg-chip' + (def.rare ? ' rare' : '');
+          chip.textContent = def.icon + ' ' + def.short + (count > 1 ? ' x' + count : '');
+          containerEl.appendChild(chip);
+        }
+      }
+
+      function applyUpgradeEffect(id) {
+        const cur = gameState.upgrades[id] || 0;
+        gameState.upgrades[id] = cur + 1;
+        if (id === 'hullPlating') {
+          const idx = Math.min(cur, TUNING.upgradeHullPlatingStep.length - 1);
+          const gain = TUNING.upgradeHullPlatingStep[idx];
+          gameState.hp = Math.min(getMaxHealth(), gameState.hp + gain);
+        } else if (id === 'rareAegis') {
+          gameState.hp = getMaxHealth();
+          player.shieldCharges = Math.min(3, player.shieldCharges + 1);
+        } else if (id === 'startingShield') {
+          player.shieldCharges = Math.min(3, Math.max(player.shieldCharges, getUpgradeStartingShields()));
+        }
+      }
+
+      function pickUpgradeCandidates(isRare) {
+        const source = isRare ? RARE_UPGRADES : STANDARD_UPGRADES.filter(function (u) {
+          return (gameState.upgrades[u.id] || 0) < TUNING.upgradeMaxStacks;
+        });
+        const pool = source.length >= 3 ? source.slice() : STANDARD_UPGRADES.slice();
+        const chosen = [];
+        while (chosen.length < 3 && pool.length > 0) {
+          const idx = Math.floor(Math.random() * pool.length);
+          chosen.push(pool.splice(idx, 1)[0]);
+        }
+        return chosen;
+      }
+
+      function openUpgradePick(isRare, clearedLvl) {
+        gameState.phase = 'upgradePick';
+        gameState.pendingUpgradeRare = !!isRare;
+        gameState.pendingClearedLevel = clearedLvl;
+        gameState.upgradeOptions = pickUpgradeCandidates(isRare);
+
+        player.jumpHeld = false;
+        for (const k in keys) keys[k] = false;
+        levelToastEl.classList.remove('visible');
+        pauseBtnEl.classList.remove('visible');
+
+        upgradeTitleEl.textContent = isRare ? '★ RARE UPGRADE ★' : 'CHOOSE UPGRADE';
+        upgradeSubtitleEl.textContent = isRare
+          ? ('LVL ' + clearedLvl + ' SET-PIECE REWARD · KEYS 1 / 2 / 3')
+          : ('LVL ' + clearedLvl + ' CLEAR · PICK 1 OF 3 · KEYS 1 / 2 / 3');
+
+        upgradeGridEl.innerHTML = '';
+        for (let i = 0; i < gameState.upgradeOptions.length; i++) {
+          const opt = gameState.upgradeOptions[i];
+          const curStack = gameState.upgrades[opt.id] || 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'upgrade-card' + (opt.rare ? ' rare' : '');
+          btn.dataset.idx = String(i);
+          const stackLabel = opt.rare ? '★ RARE' : ('STACK ' + (curStack + 1) + '/' + TUNING.upgradeMaxStacks);
+          btn.innerHTML =
+            '<div class="upg-key">[' + (i + 1) + ']</div>' +
+            '<div class="upg-icon">' + opt.icon + '</div>' +
+            '<div class="upg-name">' + opt.name + '</div>' +
+            '<div class="upg-desc">' + opt.desc + '</div>' +
+            '<div class="upg-stacks">' + stackLabel + '</div>';
+          btn.addEventListener('click', function () {
+            if (!isUiLocked()) chooseUpgrade(i);
+          });
+          upgradeGridEl.appendChild(btn);
+        }
+        renderUpgradeChips(upgradeOwnedRowEl);
+        upgradeScreenEl.classList.add('visible');
+        lockUiInput();
+      }
+
+      function chooseUpgrade(idx) {
+        if (gameState.phase !== 'upgradePick' || isUiLocked()) return;
+        const opt = gameState.upgradeOptions[idx];
+        if (!opt) return;
+        SFX.upgradePick();
+        applyUpgradeEffect(opt.id);
+        upgradeScreenEl.classList.remove('visible');
+        pauseBtnEl.classList.add('visible');
+        const nextLvl = gameState.pendingClearedLevel + 1;
+        launchLevel(nextLvl, gameState.pendingClearedLevel);
+      }
+
+      function configureActiveOrbsForLevel() {
+        const richVein = gameState.activeModifier === 'richVein';
+        let groundShown = 0;
+        let skyShown = 0;
+        const maxGround = richVein ? Math.max(2, Math.round(SETTINGS.gameplay.groundOrbCount * TUNING.modRichVeinOrbRatio)) : SETTINGS.gameplay.groundOrbCount;
+        const maxSky = richVein ? Math.max(1, Math.round(SETTINGS.gameplay.skyOrbCount * TUNING.modRichVeinOrbRatio)) : SETTINGS.gameplay.skyOrbCount;
+        for (let i = 0; i < orbs.length; i++) {
+          const o = orbs[i];
+          if (o.isComebackBonus) {
+            setOrbActive(o, gameState.comebackActive);
+            if (gameState.comebackActive) respawnOrb(o, true);
+          } else if (o.isSkyOrb) {
+            const on = skyShown < maxSky;
+            if (on) skyShown++;
+            setOrbActive(o, on);
+            if (on) respawnOrb(o, false);
+          } else {
+            const on = groundShown < maxGround;
+            if (on) groundShown++;
+            setOrbActive(o, on);
+            if (on) respawnOrb(o, false);
+          }
+        }
+      }
+
+      function launchLevel(lvl, clearedLvl) {
+        const spec = buildLevelSpec(lvl);
+        gameState.level = lvl;
+        gameState.currentSpec = spec;
+        gameState.activeModifier = spec.modifier || null;
+        gameState.levelScore = 0;
+        gameState.lastChanceUsedThisLevel = false;
+        gameState.nearMissCountThisLevel = 0;
+        gameState.relaysCompleted = 0;
+        gameState.relaysTotal = spec.beaconsTotal || 0;
+        gameState.finaleMidTriggered = false;
+        gameState.finaleStormTimer = 0;
+        gameState.pacingPhase = 'pressure';
+        gameState.pacingTimer = TUNING.pressurePhaseSec;
+        hudDisplay.levelScore = 0;
+        resetMusicTempo();
+
+        // Persist max Sector reached for Sector Checkpoints (S2 at L6, S3 at L11)
+        if (gameState.mode === 'campaign') {
+          const sec = getSectorForLevel(lvl);
+          if (sec > persistentData.maxSectorReached) {
+            persistentData.maxSectorReached = sec;
+            savePersistentData();
+          }
+        }
+
+        // Level clock: Survive uses exact duration; Collect/Relay adds Time Bank upgrade!
+        const timeBank = (spec.objective === 'survive') ? 0 : getUpgradeTimeBankAdd();
+        gameState.levelDuration = spec.durationSec + timeBank;
+        gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime + 15, gameState.levelDuration);
+
+        // Heal between levels (not on initial level 1 start) + grant Starting Shield charges
+        if (clearedLvl > 0) {
+          gameState.hp = Math.min(getMaxHealth(), gameState.hp + SETTINGS.levels.levelHealBonus);
+        }
+        const startShields = getUpgradeStartingShields();
+        if (startShields > 0) player.shieldCharges = Math.max(player.shieldCharges, startShields);
+        syncComebackAssist();
+
+        stadiumShuffleTimer = spec.shuffleTime;
+        cometSpawnTimer = spec.setPieceTitle === 'COMET STORM' ? 0.9 : Math.max(2.0, spec.cometInterval * 0.7);
+        solarFlareSpawnTimer = spec.setPieceTitle === 'FLARE RUN' ? 1.1 : Math.max(2.6, spec.solarFlareInterval * 0.65);
+
+        clearBotProjectiles();
+        clearComets();
+        clearSolarFlares();
+        hideRelayBeacon();
+        resetShieldOrb(lvl === TUNING.shieldOrbMinLevel ? 6.0 : undefined);
+        configureActiveOrbsForLevel();
+        shuffleStadiumObstacles(false);
+        if (spec.objective === 'relay') spawnNextRelayBeacon();
+
+        // Sector Title Card at L1, L6, L11 (and Endless sector shifts)
+        const isSectorStart = (lvl === 1 || lvl === 6 || lvl === 11 || (lvl >= 16 && (lvl - 1) % 5 === 0));
+        const secNum = getSectorForLevel(lvl);
+        const secName = SECTOR_NAMES[secNum] || 'DEEP SPACE';
+        if (isSectorStart) SFX.sectorCard();
+
+        const badge = isSectorStart
+          ? ('SECTOR ' + secNum + ' · ' + secName)
+          : (clearedLvl > 0 ? ('LVL ' + clearedLvl + ' CLEAR!') : ('SECTOR ' + secNum + ' · ' + secName));
+
+        const title = spec.setPieceTitle
+          ? ('LVL ' + lvl + ': ' + spec.setPieceTitle)
+          : ('LEVEL ' + lvl + ' STARTING');
+
+        let meta = '';
+        if (spec.objective === 'collect') meta = 'GOAL ' + spec.quota + ' PTS';
+        else if (spec.objective === 'survive') meta = 'SURVIVE ' + Math.round(spec.durationSec) + 's';
+        else if (spec.objective === 'relay') meta = 'RELAY: ' + spec.beaconsTotal + ' BEACONS (+' + TUNING.relayBeaconTimeBonus + 's)';
+
+        if (spec.modifier && MODIFIERS[spec.modifier]) {
+          meta += ' · MOD: ' + MODIFIERS[spec.modifier].name;
+        }
+
+        beginLevelNotice(badge, title, meta, isSectorStart ? 2.4 : (clearedLvl > 0 ? SETTINGS.levels.transitionSec : SETTINGS.levels.firstReadySec));
+        updateHud();
+      }
+
+      function completeCurrentLevel() {
+        if (gameState.phase !== 'playing' && gameState.phase !== 'levelTransition') return;
+        const clearedLvl = gameState.level;
+        const spec = getDifficulty(clearedLvl);
+
+        clearBotProjectiles();
+        clearComets();
+        clearSolarFlares();
+        hideRelayBeacon();
+        emitPixelBurst(player.x, SETTINGS.player.hoverBaseY + player.y, player.z, ['#ffd166', '#c4e0ec', '#4ce8ff', '#5ce1a6'], 50, 9.8, 1.0);
+        spawnShockwave(player.x, player.z, '#ffd166', 9.2, 0.58, false);
+
+        // Completing L15 in Campaign mode triggers the ENDING (Victory Screen + Endless Unlock)!
+        if (gameState.mode === 'campaign' && clearedLvl >= TUNING.campaignMaxLevel) {
+          triggerVictory();
+          return;
+        }
+
+        SFX.levelUp();
+
+        // First upgrade pick is AFTER Level 2; set-pieces (L5, L10) offer 3 RARE upgrades; Endless offers every level!
+        const shouldOfferUpgrade = (gameState.mode === 'endless') || (clearedLvl >= 2);
+        if (shouldOfferUpgrade) {
+          openUpgradePick(!!spec.isRareReward, clearedLvl);
+        } else {
+          launchLevel(clearedLvl + 1, clearedLvl);
+        }
+      }
+
       function checkLevelAdvance() {
         if (gameState.phase !== 'playing') return;
-        const quota = getLevelQuota(gameState.level);
-        if (gameState.levelScore >= quota) {
-          const clearedLvl = gameState.level;
-          gameState.level += 1;
-          gameState.levelScore = 0; // Fresh per-level score criteria for the new level!
-          gameState.lastChanceUsedThisLevel = false; // Reset once-per-level Last-Chance HP!
-          gameState.nearMissCountThisLevel = 0; // Reset per-level near-miss cap!
-          resetMusicTempo();
-          hudDisplay.levelScore = 0;
-          const diff = getDifficulty(gameState.level);
-          const nextQuota = getLevelQuota(gameState.level);
-
-          SFX.levelUp();
-          gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime, gameState.timeLeft + SETTINGS.levels.levelTimeBonus);
-          gameState.hp = Math.min(SETTINGS.gameplay.maxHealth, gameState.hp + SETTINGS.levels.levelHealBonus);
-          syncComebackAssist();
-          stadiumShuffleTimer = diff.shuffleTime;
-          cometSpawnTimer = Math.max(2.6, diff.cometInterval * 0.72);
-          solarFlareSpawnTimer = Math.max(3.5, TUNING.solarFlareInterval * 0.65);
-          clearBotProjectiles();
-          clearComets();
-          clearSolarFlares();
-          shuffleStadiumObstacles(false);
-          for (let i = 0; i < orbs.length; i++) respawnOrb(orbs[i], false);
-
-          emitPixelBurst(player.x, SETTINGS.player.hoverBaseY + player.y, player.z, ['#ffd166', '#c4e0ec', '#cf3452', '#5ce1a6'], 50, 9.8, 1.0);
-          spawnShockwave(player.x, player.z, '#ffd166', 9.2, 0.58, false);
-          beginLevelNotice(
-            'LVL ' + clearedLvl + ' CLEAR!',
-            'LEVEL ' + gameState.level + ' STARTING',
-            'GOAL ' + nextQuota + ' · +' + SETTINGS.levels.levelTimeBonus + 's · +' + SETTINGS.levels.levelHealBonus + ' HP',
-            SETTINGS.levels.transitionSec
-          );
-          updateHud();
+        const spec = getDifficulty(gameState.level);
+        if (spec.objective === 'collect' && gameState.levelScore >= spec.quota) {
+          completeCurrentLevel();
         }
       }
 
@@ -3158,6 +4206,8 @@
         const maxMineR = R - 2.0;
         const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
         const diff = getDifficulty(gameState.level);
+        const sprintMult = (gameState.activeModifier === 'sprint') ? TUNING.modSprintMult : 1.0;
+        const hDt = dt * sprintMult;
 
         if (gameState.phase === 'playing') {
           stadiumShuffleTimer -= dt;
@@ -3215,7 +4265,7 @@
             sw.groundStripeMat.opacity = blink ? 0.34 : 0.14;
             sw.dropBeamMat.opacity = 0.25;
           } else {
-            sw.angle += TUNING.laserSweeperRotSpeed * sw.dir * dt;
+            sw.angle += TUNING.laserSweeperRotSpeed * sw.dir * hDt;
             sw.beamPivot.rotation.y = -sw.angle;
             sw.beamMat.opacity = 0.85 + 0.12 * (Math.floor(elapsed * 18) % 2);
             sw.beamCoreMat.opacity = 0.90;
@@ -3250,7 +4300,7 @@
           const db = driftingDebris[i]; if (!db.active) continue;
           if (db.dodgeCooldown > 0) db.dodgeCooldown -= dt;
           if (db.telegraphTimer > 0) db.telegraphTimer -= dt;
-          db.x += db.vx * dt; db.z += db.vz * dt;
+          db.x += db.vx * hDt; db.z += db.vz * hDt;
           const dist = Math.hypot(db.x, db.z);
           if (dist > maxDebrisR) {
             const nx = db.x / dist, nz = db.z / dist;
@@ -3395,7 +4445,7 @@
         for (let i = 0; i < spikeMines.length; i++) {
           const m = spikeMines[i]; if (!m.active) continue;
           if (m.jumpCooldown > 0) m.jumpCooldown -= dt;
-          m.x += m.vx * dt; m.z += m.vz * dt;
+          m.x += m.vx * hDt; m.z += m.vz * hDt;
           const dist = Math.hypot(m.x, m.z);
           if (dist > maxMineR) {
             const nx = m.x / dist, nz = m.z / dist; m.x = nx * maxMineR; m.z = nz * maxMineR;
@@ -3417,7 +4467,7 @@
         for (let i = 0; i < shooterBots.length; i++) {
           const bot = shooterBots[i]; if (!bot.active) continue;
           if (bot.jumpCooldown > 0) bot.jumpCooldown -= dt;
-          bot.angle += diff.botOrbitSpeed * bot.dir * dt;
+          bot.angle += diff.botOrbitSpeed * bot.dir * hDt;
           bot.x = Math.cos(bot.angle) * bot.orbitRadius; bot.z = Math.sin(bot.angle) * bot.orbitRadius;
           bot.group.position.set(bot.x, 1.22 + Math.cos(stepT * 3.5 + i) * 0.15, bot.z);
           bot.base.rotation.y = stepT * 2.2 * bot.dir; bot.shieldRing.rotation.y = -stepT * 4.8;
@@ -3466,7 +4516,7 @@
 
         // Bot Projectiles (tight fair hitbox!)
         for (let i = botProjectiles.length - 1; i >= 0; i--) {
-          const pr = botProjectiles[i]; pr.age += dt; pr.x += pr.vx * dt; pr.z += pr.vz * dt;
+          const pr = botProjectiles[i]; pr.age += dt; pr.x += pr.vx * hDt; pr.z += pr.vz * hDt;
           pr.mesh.position.set(pr.x, 1.25, pr.z); pr.mesh.rotation.x += 8 * dt; pr.mesh.rotation.y += 8 * dt;
           pr.shadow.position.set(pr.x, 0.09, pr.z);
           if (Math.random() < dt * 20) spawnParticle(pr.x, 1.25, pr.z, randomRange(-0.4, 0.4), randomRange(-0.2, 0.3), randomRange(-0.4, 0.4), '#cf3452', 0.24, 0);
@@ -3483,16 +4533,18 @@
           }
         }
 
-        // Random-Radius Comets (respects per-level hazard budget & calm breathing room!)
-        if (gameState.phase === 'playing' && diff.cometEnabled !== false && !isCalmPhase) {
+        // Random-Radius Comets (respects per-level hazard budget & calm breathing room; L5/L15 storm bursts!)
+        const inFinaleStorm = gameState.finaleStormTimer > 0;
+        if (gameState.phase === 'playing' && (diff.cometEnabled !== false || inFinaleStorm) && (!isCalmPhase || inFinaleStorm)) {
           cometSpawnTimer -= dt;
           if (cometSpawnTimer <= 0) {
             const usage = getHazardBudgetUsage();
-            if (usage.used + TUNING.hazardCosts.comet <= usage.limit + 0.001) {
-              cometSpawnTimer = diff.cometInterval;
-              spawnRandomRadiusComet();
+            const allowStorm = inFinaleStorm || (diff.setPieceTitle === 'COMET STORM');
+            if (usage.used + TUNING.hazardCosts.comet <= usage.limit + (allowStorm ? 1.5 : 0.001)) {
+              cometSpawnTimer = inFinaleStorm ? 1.05 : diff.cometInterval;
+              spawnRandomRadiusComet(allowStorm);
             } else {
-              cometSpawnTimer = 0.7; // Retry once budget frees up
+              cometSpawnTimer = 0.65;
             }
           }
         }
@@ -3577,23 +4629,25 @@
         const bgAct = Math.max(0, Math.min(1, TUNING.bgActivity));
         const bgSat = Math.max(0.2, Math.min(1, TUNING.bgSaturationScale));
 
-        // 1. Twinkle Image 2 pixel cross-stars (scaled by TUNING.bgActivity & desaturated for readability)
-        starMat.opacity = (0.34 + 0.36 * bgAct) * bgSat;
-        const twinkleAmp = 0.14 + 0.28 * bgAct;
+        // 1. Twinkle pixel cross-stars (scaled by TUNING.bgActivity; calmer in Sector 3 Void Belt!)
+        const voidCalm = 1.0 - currentVoidIntensity * 0.45;
+        starMat.opacity = (0.34 + 0.36 * bgAct) * bgSat * (1.0 - currentVoidIntensity * 0.18);
+        const twinkleAmp = (0.14 + 0.28 * bgAct) * voidCalm;
         const sArr = starGeo.attributes.color.array;
         for (let i = 0; i < starCount; i++) {
-          const tw = (1.0 - twinkleAmp) + twinkleAmp * Math.sin(stepT * (1.8 + 1.6 * bgAct) + starPhases[i]);
+          const tw = (1.0 - twinkleAmp) + twinkleAmp * Math.sin(stepT * (1.8 + 1.6 * bgAct) * voidCalm + starPhases[i]);
           const bc = starBaseCols[i];
-          const redShift = currentStormIntensity * 0.32 * bgSat;
+          const redShift = currentStormIntensity * 0.32 * bgSat * (1 - currentVoidIntensity);
           const lum = (bc.r + bc.g + bc.b) / 3;
           const r = lum + (bc.r - lum) * bgSat;
           const g = lum + (bc.g - lum) * bgSat;
           const b = lum + (bc.b - lum) * bgSat;
-          sArr[i * 3]     = Math.min(1, r + redShift) * tw;
+          sArr[i * 3]     = Math.min(1, r + redShift) * (1 - currentVoidIntensity * 0.25) * tw;
           sArr[i * 3 + 1] = g * (1 - redShift * 0.45) * tw;
-          sArr[i * 3 + 2] = b * (1 - redShift * 0.55) * tw;
+          sArr[i * 3 + 2] = Math.min(1, b * (1 - redShift * 0.55) + currentVoidIntensity * 0.18) * tw;
         }
         starGeo.attributes.color.needsUpdate = true;
+        skyVoidBelt.rotation.y += 0.006 * dt;
 
         // 2. Rotate Image 3 3D Pixel Planets & Space Satellite!
         for (let i = 0; i < rotatingPlanets.length; i++) {
@@ -3885,7 +4939,9 @@
 
       function executeJump() {
         SFX.jump();
-        player.vy = SETTINGS.player.jumpForce; player.onGround = false; player.jumpBuffer = 0; player.coyoteTimer = 0;
+        const lowGravJump = (gameState.activeModifier === 'lowGravity') ? TUNING.modLowGravityJumpMult : 1.0;
+        player.vy = SETTINGS.player.jumpForce * lowGravJump;
+        player.onGround = false; player.jumpBuffer = 0; player.coyoteTimer = 0;
         player.scaleX = 0.76; player.scaleY = 1.34;
         emitPixelBurst(player.x, 0.7, player.z, ['#fff2c6', '#ffd166', '#c4e0ec'], 14, 4.8, 0.45);
         spawnShockwave(player.x, player.z, '#ffd166', 3.0, 0.3, false);
@@ -3902,6 +4958,40 @@
         const code = e.code;
         if (code === 'KeyM') { toggleMute(); return; }
         if (code === 'KeyP') { pixelModeIdx = (pixelModeIdx + 1) % pixelModes.length; applyPixelResolution(); return; }
+
+        // Debug-only hotkeys (?debug=1): N = next level, U = random upgrade, K = log hazard budget usage
+        if (IS_DEBUG) {
+          if (code === 'KeyK') {
+            const u = getHazardBudgetUsage();
+            console.log('[ORB DRIFT DEBUG] Budget:', u.used + '/' + u.limit, u.breakdown, {
+              level: gameState.level,
+              sector: getSectorForLevel(gameState.level),
+              objective: gameState.currentSpec && gameState.currentSpec.objective,
+              modifier: gameState.activeModifier,
+              pacingPhase: gameState.pacingPhase
+            });
+            return;
+          }
+          if (code === 'KeyN' && (gameState.phase === 'playing' || gameState.phase === 'levelTransition')) {
+            e.preventDefault();
+            completeCurrentLevel();
+            return;
+          }
+          if (code === 'KeyU' && (gameState.phase === 'playing' || gameState.phase === 'levelTransition')) {
+            e.preventDefault();
+            const cands = STANDARD_UPGRADES.filter(function (u) { return (gameState.upgrades[u.id] || 0) < TUNING.upgradeMaxStacks; });
+            if (cands.length > 0) {
+              const pick = cands[Math.floor(Math.random() * cands.length)];
+              applyUpgradeEffect(pick.id);
+              SFX.upgradePick();
+              showWorldPopup(player.x, SETTINGS.player.hoverBaseY + player.y + 1.5, player.z, '+ ' + pick.short, 'sky');
+              console.log('[ORB DRIFT DEBUG] Granted upgrade:', pick.id, 'stack=', gameState.upgrades[pick.id]);
+              updateHud();
+            }
+            return;
+          }
+        }
+
         if (code === 'Escape') {
           e.preventDefault();
           if (gameState.phase === 'playing' || gameState.phase === 'levelTransition') pauseGame();
@@ -3909,9 +4999,30 @@
           return;
         }
         if (gameState.phase === 'paused') return;
-        if ((gameState.phase === 'start' || gameState.phase === 'gameover') && (code === 'Space' || code === 'Enter')) {
+
+        // Upgrade Pick Screen keyboard selection (keys 1 / 2 / 3)
+        if (gameState.phase === 'upgradePick') {
+          if (!isUiLocked()) {
+            if (code === 'Digit1' || code === 'Numpad1') { e.preventDefault(); chooseUpgrade(0); }
+            else if (code === 'Digit2' || code === 'Numpad2') { e.preventDefault(); chooseUpgrade(1); }
+            else if (code === 'Digit3' || code === 'Numpad3') { e.preventDefault(); chooseUpgrade(2); }
+          }
+          return;
+        }
+
+        if (gameState.phase === 'start' && (code === 'Space' || code === 'Enter')) {
           e.preventDefault();
-          if (!isUiLocked()) startGame();
+          if (!isUiLocked()) startGame('campaign', DEBUG_START_LEVEL, false);
+          return;
+        }
+        if (gameState.phase === 'gameover' && (code === 'Space' || code === 'Enter')) {
+          e.preventDefault();
+          if (!isUiLocked()) startGame(gameState.mode, gameState.mode === 'endless' ? 16 : 1, false);
+          return;
+        }
+        if (gameState.phase === 'victory' && (code === 'Space' || code === 'Enter')) {
+          e.preventDefault();
+          if (!isUiLocked()) startGame('endless', 16, false);
           return;
         }
         if (gameState.phase === 'levelTransition' && (code === 'Space' || code === 'Enter')) {
@@ -3992,9 +5103,28 @@
       const gameoverTitleEl = document.getElementById('gameover-title');
       const finalScoreEl = document.getElementById('final-score');
       const bestScoreEl = document.getElementById('best-score');
+      const bestScoreLabelEl = document.getElementById('best-score-label');
       const finalLevelEl = document.getElementById('final-level');
+      const finalComboEl = document.getElementById('final-combo');
+      const finalNearMissEl = document.getElementById('final-nearmiss');
+      const gameoverUpgradesEl = document.getElementById('gameover-upgrades');
+      const checkpointRowEl = document.getElementById('checkpoint-row');
+
+      const victoryScreenEl = document.getElementById('victory-screen');
+      const victoryBadgesEl = document.getElementById('victory-badges');
+      const victoryScoreEl = document.getElementById('victory-score');
+      const victoryTimeEl = document.getElementById('victory-time');
+      const victoryComboEl = document.getElementById('victory-combo');
+      const victoryNearMissEl = document.getElementById('victory-nearmiss');
+      const victoryBestEl = document.getElementById('victory-best');
+      const victoryUpgradesEl = document.getElementById('victory-upgrades');
+      const victoryEndlessBtnEl = document.getElementById('victory-endless-btn');
+      const victoryReplayBtnEl = document.getElementById('victory-replay-btn');
+
+      const dimArenaMaskEl = document.getElementById('dim-arena-mask');
 
       const playBtnEl = document.getElementById('play-btn');
+      const endlessBtnEl = document.getElementById('endless-btn');
       const replayBtnEl = document.getElementById('replay-btn');
       const pauseBtnEl = document.getElementById('pause-btn');
       const pauseScreenEl = document.getElementById('pause-screen');
@@ -4006,20 +5136,71 @@
       const timePipEls = [];
       for (let i = 0; i < 10; i++) { const p = document.createElement('div'); p.className = 'time-pip'; timePipsEl.appendChild(p); timePipEls.push(p); }
 
-      let storedBest = 0;
-      try { storedBest = parseInt(localStorage.getItem('orb_drift_space_best_v4') || '0', 10) || 0; } catch (err) {}
+      // Persistent Progression (strictly wrapped in try/catch — game works identically if storage fails!)
+      const persistentData = {
+        campaignBest: 0,
+        endlessBest: 0,
+        endlessUnlocked: false,
+        maxSectorReached: 1
+      };
+      try {
+        persistentData.campaignBest = parseInt(localStorage.getItem('orb_drift_space_best_v4') || '0', 10) || 0;
+        persistentData.endlessBest = parseInt(localStorage.getItem('orb_drift_endless_best_v1') || '0', 10) || 0;
+        persistentData.endlessUnlocked = localStorage.getItem('orb_drift_endless_unlocked_v1') === '1';
+        persistentData.maxSectorReached = Math.max(1, parseInt(localStorage.getItem('orb_drift_max_sector_v1') || '1', 10) || 1);
+      } catch (err) {}
+
+      function savePersistentData() {
+        try {
+          localStorage.setItem('orb_drift_space_best_v4', String(persistentData.campaignBest));
+          localStorage.setItem('orb_drift_endless_best_v1', String(persistentData.endlessBest));
+          localStorage.setItem('orb_drift_endless_unlocked_v1', persistentData.endlessUnlocked ? '1' : '0');
+          localStorage.setItem('orb_drift_max_sector_v1', String(persistentData.maxSectorReached));
+        } catch (err) {}
+      }
+
+      function refreshStartScreenButtons() {
+        if (persistentData.endlessUnlocked) {
+          endlessBtnEl.disabled = false;
+          endlessBtnEl.classList.remove('btn-locked');
+          endlessBtnEl.textContent = '► ENDLESS (LVL 16+)';
+        } else {
+          endlessBtnEl.disabled = true;
+          endlessBtnEl.classList.add('btn-locked');
+          endlessBtnEl.textContent = '🔒 ENDLESS (CLEAR L15)';
+        }
+      }
+      refreshStartScreenButtons();
 
       const gameState = {
         phase: 'start', phaseBeforePause: 'playing', pausedAtMs: 0,
-        hp: SETTINGS.gameplay.maxHealth, level: 1, score: 0, levelScore: 0, bestScore: storedBest,
-        timeLeft: SETTINGS.gameplay.startTime, combo: 1, comboTimer: 0, comboPopTimeout: null, scorePopTimeout: null,
+        mode: 'campaign', // 'campaign' | 'endless'
+        isCheckpointRun: false,
+        checkpointSector: 1,
+        hp: SETTINGS.gameplay.maxHealth, level: 1, score: 0, levelScore: 0,
+        bestScore: persistentData.campaignBest,
+        timeLeft: SETTINGS.gameplay.startTime, levelDuration: SETTINGS.gameplay.startTime,
+        runTimeSec: 0,
+        combo: 1, bestCombo: 1, comboTimer: 0, comboPopTimeout: null, scorePopTimeout: null,
         transitionLeft: 0, transitionTotal: 1,
         lastChanceUsedThisLevel: false,
         nearMissCountThisLevel: 0,
+        totalNearMisses: 0,
         comebackActive: false,
         sinceGoodPickupSec: 0,
         pacingPhase: 'pressure',
         pacingTimer: TUNING.pressurePhaseSec,
+        currentSpec: null,
+        activeModifier: null,
+        relaysCompleted: 0,
+        relaysTotal: 0,
+        finaleMidTriggered: false,
+        finaleStormTimer: 0,
+        upgrades: {},
+        upgradeOptions: [],
+        pendingUpgradeRare: false,
+        pendingClearedLevel: 0,
+        victoryFireworkTimer: 0,
         uiLockUntil: 0
       };
 
@@ -4040,10 +5221,21 @@
       function updateUiLockVisual() {
         const locked = isUiLocked();
         playBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'start');
+        endlessBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'start' && persistentData.endlessUnlocked);
         replayBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'gameover');
         levelToastEl.classList.toggle('ui-locked', locked && gameState.phase === 'levelTransition');
         resumeBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'paused');
         pauseRestartBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'paused');
+        victoryEndlessBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'victory');
+        victoryReplayBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'victory');
+        const upgCards = upgradeGridEl.querySelectorAll('.upgrade-card');
+        for (let i = 0; i < upgCards.length; i++) {
+          upgCards[i].classList.toggle('ui-locked', locked && gameState.phase === 'upgradePick');
+        }
+        const cpBtns = checkpointRowEl.querySelectorAll('.btn-pixel');
+        for (let i = 0; i < cpBtns.length; i++) {
+          cpBtns[i].classList.toggle('ui-locked', locked && gameState.phase === 'gameover');
+        }
       }
 
       // 8. Pause & Resume (freezes loop + timers + music with zero drift/jump)
@@ -4053,7 +5245,6 @@
         gameState.phase = 'paused';
         gameState.pausedAtMs = performance.now();
 
-        // Clear held controls so unpausing never inherits stale keys or touch drags
         player.jumpHeld = false;
         for (const k in keys) keys[k] = false;
         if (touchInput.active) {
@@ -4081,7 +5272,7 @@
         if (gameState.phase === 'levelTransition') {
           levelToastEl.classList.add('visible');
         }
-        clock.getDelta(); // Discard any accumulated delta before resuming!
+        clock.getDelta();
 
         if (musicState.audio && !musicState.failed && musicState.started && !musicState.muted && !document.hidden) {
           const p = musicState.audio.play();
@@ -4089,23 +5280,44 @@
         }
       }
 
+      function formatRunTime(sec) {
+        const total = Math.max(0, Math.floor(sec));
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
       function updateHud() {
+        const maxHp = getMaxHealth();
         hudHpNumEl.textContent = String(Math.ceil(gameState.hp));
-        const hpRatio = gameState.hp / SETTINGS.gameplay.maxHealth, hpFilled = Math.ceil(hpRatio * 10);
+        const hpRatio = gameState.hp / Math.max(1, maxHp), hpFilled = Math.ceil(hpRatio * 10);
         const hpCls = hpRatio > 0.6 ? 'good' : (hpRatio > 0.3 ? 'mid' : 'danger');
         for (let i = 0; i < 10; i++) hpPipEls[i].className = i < hpFilled ? ('hp-pip ' + hpCls) : 'hp-pip';
 
-        const quota = getLevelQuota(gameState.level);
-        hudLevelEl.textContent = 'LVL ' + gameState.level;
-        const shownLvlScore = Math.round(hudDisplay.levelScore);
-        hudScoreEl.textContent = shownLvlScore + '/' + quota;
-        lvlBarFillEl.style.width = Math.max(0, Math.min(100, (hudDisplay.levelScore / Math.max(1, quota)) * 100)) + '%';
+        const spec = getDifficulty(gameState.level);
+        if (spec.objective === 'survive') {
+          hudLevelEl.textContent = 'LVL ' + gameState.level + ' · SURVIVE';
+          hudScoreEl.textContent = String(Math.round(gameState.score));
+          const survProg = 1 - Math.max(0, Math.min(1, gameState.timeLeft / Math.max(1, gameState.levelDuration)));
+          lvlBarFillEl.style.width = (survProg * 100) + '%';
+        } else if (spec.objective === 'relay') {
+          hudLevelEl.textContent = 'LVL ' + gameState.level + ' · RELAY';
+          hudScoreEl.textContent = gameState.relaysCompleted + '/' + Math.max(1, gameState.relaysTotal);
+          lvlBarFillEl.style.width = Math.max(0, Math.min(100, (gameState.relaysCompleted / Math.max(1, gameState.relaysTotal)) * 100)) + '%';
+        } else {
+          const quota = spec.quota || getLevelQuota(gameState.level);
+          hudLevelEl.textContent = 'LVL ' + gameState.level;
+          const shownLvlScore = Math.round(hudDisplay.levelScore);
+          hudScoreEl.textContent = shownLvlScore + '/' + quota;
+          lvlBarFillEl.style.width = Math.max(0, Math.min(100, (hudDisplay.levelScore / Math.max(1, quota)) * 100)) + '%';
+        }
 
         hudTimeEl.textContent = Math.max(0, gameState.timeLeft).toFixed(1);
         hudComboEl.textContent = 'x' + Math.max(1, Math.round(hudDisplay.combo));
-        const isLow = gameState.timeLeft <= SETTINGS.gameplay.lowTimeWarning;
+        const isLow = (spec.objective !== 'survive') && (gameState.timeLeft <= SETTINGS.gameplay.lowTimeWarning);
         hudTimeEl.classList.toggle('low-time', isLow);
-        const tFilled = Math.ceil((gameState.timeLeft / SETTINGS.gameplay.maxTime) * 10);
+        const timeDenom = Math.max(1, spec.objective === 'survive' ? gameState.levelDuration : SETTINGS.gameplay.maxTime);
+        const tFilled = Math.ceil((gameState.timeLeft / timeDenom) * 10);
         for (let i = 0; i < 10; i++) timePipEls[i].className = i < tFilled ? (isLow ? 'time-pip danger' : 'time-pip filled') : 'time-pip';
       }
 
@@ -4127,46 +5339,121 @@
         clearTimeout(gameState.comboPopTimeout); gameState.comboPopTimeout = setTimeout(function () { hudComboEl.classList.remove('pop'); }, 180);
       }
 
-      function startGame() {
+      // Fixed starter kits for Sector Checkpoints (S2 = L6, S3 = L11) & Endless fresh starts
+      function applyStarterKitForStart(startLvl, isCheckpoint) {
+        if (isCheckpoint && startLvl === 6) {
+          applyUpgradeEffect('hullPlating');
+          applyUpgradeEffect('magnetPlus');
+        } else if (isCheckpoint && startLvl === 11) {
+          applyUpgradeEffect('startingShield');
+          applyUpgradeEffect('longGlide');
+        } else if (startLvl >= 16) {
+          // Endless fresh launch starts with a balanced starter kit
+          applyUpgradeEffect('startingShield');
+          applyUpgradeEffect('magnetPlus');
+          applyUpgradeEffect('hullPlating');
+        }
+      }
+
+      function startGame(mode, startLevel, isCheckpoint) {
         startAudioIfNeeded();
         resetMusicTempo();
         hitStopTimer = 0; hitStopCooldownUntil = 0;
-        gameState.hp = SETTINGS.gameplay.maxHealth; gameState.level = 1; gameState.score = 0; gameState.levelScore = 0;
-        gameState.timeLeft = SETTINGS.gameplay.startTime; gameState.combo = 1; gameState.comboTimer = 0;
-        gameState.lastChanceUsedThisLevel = false;
-        gameState.nearMissCountThisLevel = 0;
+
+        const chosenMode = mode || (startLevel >= 16 ? 'endless' : 'campaign');
+        const chosenLvl = Math.max(1, startLevel || (chosenMode === 'endless' ? 16 : 1));
+        gameState.mode = chosenMode;
+        gameState.isCheckpointRun = !!isCheckpoint;
+        gameState.checkpointSector = getSectorForLevel(chosenLvl);
+        gameState.upgrades = {};
+        gameState.hp = SETTINGS.gameplay.maxHealth;
+        gameState.score = 0;
+        gameState.levelScore = 0;
+        gameState.runTimeSec = 0;
+        gameState.combo = 1;
+        gameState.bestCombo = 1;
+        gameState.comboTimer = 0;
+        gameState.totalNearMisses = 0;
         gameState.comebackActive = false;
         gameState.sinceGoodPickupSec = 0;
-        gameState.pacingPhase = 'pressure';
-        gameState.pacingTimer = TUNING.pressurePhaseSec;
         hudDisplay.levelScore = 0; hudDisplay.combo = 1;
-        stadiumShuffleTimer = SETTINGS.levels.shuffleInterval;
 
         player.x = 0; player.z = 0; player.y = 0; player.vx = 0; player.vz = 0; player.vy = 0;
         player.onGround = true; player.jumpBuffer = 0; player.coyoteTimer = 0; player.jumpHeld = false; player.isGliding = false;
         player.facingDir = 'up'; player.facingVecX = 0; player.facingVecZ = -1;
-        player.scaleX = 1; player.scaleY = 1; player.invulnTimer = 1.0; setShipFrame('up');
+        player.scaleX = 1; player.scaleY = 1; player.invulnTimer = 1.0;
+        player.shieldCharges = 0; player.recoveryBoostTimer = 0;
+        setShipFrame('up');
 
-        clearBotProjectiles(); clearComets(); clearSolarFlares();
-        for (let i = 0; i < orbs.length; i++) {
-          setOrbActive(orbs[i], !orbs[i].isComebackBonus);
-          respawnOrb(orbs[i], false);
-        }
-        shuffleStadiumObstacles(false);
-        cometSpawnTimer = 5.2; // Calm 5.2s head-start before the first Level 1 comet!
-        solarFlareSpawnTimer = 5.0;
+        applyStarterKitForStart(chosenLvl, !!isCheckpoint);
+        gameState.hp = getMaxHealth();
 
         emitPixelBurst(0, 1.5, 0, ['#fff2c6', '#ffd166', '#c4e0ec'], 28, 7.5, 0.75);
         spawnShockwave(0, 0, '#ffd166', 6.2, 0.45, false);
 
-        startScreenEl.classList.remove('visible'); gameoverScreenEl.classList.remove('visible'); pauseScreenEl.classList.remove('visible');
-        hudEl.classList.add('visible'); pauseBtnEl.classList.add('visible');
+        startScreenEl.classList.remove('visible');
+        gameoverScreenEl.classList.remove('visible');
+        pauseScreenEl.classList.remove('visible');
+        upgradeScreenEl.classList.remove('visible');
+        victoryScreenEl.classList.remove('visible');
+        hudEl.classList.add('visible');
+        pauseBtnEl.classList.add('visible');
+
         if (musicState.audio && !musicState.failed && musicState.started && !musicState.muted && !document.hidden) {
           const p = musicState.audio.play();
           if (p && p.catch) p.catch(function () {});
         }
-        beginLevelNotice('GET READY', 'LEVEL 1 STARTING', 'GOAL ' + getLevelQuota(1) + ' PTS', SETTINGS.levels.firstReadySec);
-        updateHud();
+        launchLevel(chosenLvl, 0);
+      }
+
+      function triggerVictory() {
+        SFX.victory();
+        resetMusicTempo();
+        hitStopTimer = 0; hitStopCooldownUntil = 0;
+        gameState.phase = 'victory';
+        gameState.victoryFireworkTimer = 0;
+        lockUiInput();
+
+        dimArenaMaskEl.classList.remove('active');
+        levelToastEl.classList.remove('visible');
+        pauseScreenEl.classList.remove('visible');
+        upgradeScreenEl.classList.remove('visible');
+        pauseBtnEl.classList.remove('visible');
+        cometWarnEl.classList.remove('visible', 'mega');
+        hudEl.classList.remove('visible');
+
+        const isNewBest = gameState.score > persistentData.campaignBest;
+        if (isNewBest) persistentData.campaignBest = gameState.score;
+        persistentData.endlessUnlocked = true;
+        persistentData.maxSectorReached = 3;
+        savePersistentData();
+        refreshStartScreenButtons();
+
+        victoryBadgesEl.innerHTML = '';
+        if (isNewBest) {
+          const b = document.createElement('span');
+          b.className = 'stat-badge';
+          b.textContent = '★ NEW BEST';
+          victoryBadgesEl.appendChild(b);
+        }
+        if (gameState.isCheckpointRun) {
+          const cb = document.createElement('span');
+          cb.className = 'stat-badge checkpoint';
+          cb.textContent = 'CHECKPOINT RUN (S' + gameState.checkpointSector + ')';
+          victoryBadgesEl.appendChild(cb);
+        }
+        const ub = document.createElement('span');
+        ub.className = 'stat-badge checkpoint';
+        ub.textContent = 'ENDLESS UNLOCKED!';
+        victoryBadgesEl.appendChild(ub);
+
+        victoryScoreEl.textContent = String(gameState.score);
+        victoryTimeEl.textContent = formatRunTime(gameState.runTimeSec);
+        victoryComboEl.textContent = 'x' + gameState.bestCombo;
+        victoryNearMissEl.textContent = String(gameState.totalNearMisses);
+        victoryBestEl.textContent = String(persistentData.campaignBest);
+        renderUpgradeChips(victoryUpgradesEl);
+        victoryScreenEl.classList.add('visible');
       }
 
       function endGame(reason) {
@@ -4175,26 +5462,78 @@
         hitStopTimer = 0; hitStopCooldownUntil = 0;
         gameState.phase = 'gameover';
         lockUiInput();
+        dimArenaMaskEl.classList.remove('active');
         levelToastEl.classList.remove('visible');
         pauseScreenEl.classList.remove('visible');
+        upgradeScreenEl.classList.remove('visible');
         pauseBtnEl.classList.remove('visible');
         cometWarnEl.classList.remove('visible', 'mega');
-        if (gameState.score > gameState.bestScore) {
-          gameState.bestScore = gameState.score;
-          try { localStorage.setItem('orb_drift_space_best_v4', String(gameState.bestScore)); } catch (err) {}
+        hideRelayBeacon();
+
+        const isEndless = gameState.mode === 'endless';
+        if (isEndless) {
+          if (gameState.score > persistentData.endlessBest) {
+            persistentData.endlessBest = gameState.score;
+            savePersistentData();
+          }
+          bestScoreLabelEl.textContent = 'ENDLESS BEST';
+          bestScoreEl.textContent = String(persistentData.endlessBest);
+        } else {
+          if (gameState.score > persistentData.campaignBest) {
+            persistentData.campaignBest = gameState.score;
+            savePersistentData();
+          }
+          bestScoreLabelEl.textContent = 'CAMPAIGN BEST';
+          bestScoreEl.textContent = String(persistentData.campaignBest);
         }
+
         gameoverTitleEl.textContent = reason === 'hp' ? 'GAME OVER' : 'TIME UP';
         finalScoreEl.textContent = String(gameState.score);
-        bestScoreEl.textContent = String(gameState.bestScore);
         finalLevelEl.textContent = String(gameState.level);
-        hudEl.classList.remove('visible'); gameoverScreenEl.classList.add('visible');
+        finalComboEl.textContent = 'x' + gameState.bestCombo;
+        finalNearMissEl.textContent = String(gameState.totalNearMisses);
+        renderUpgradeChips(gameoverUpgradesEl);
+
+        // Sector Checkpoints (offered on Campaign Game Over once player reached S2 or S3)
+        checkpointRowEl.innerHTML = '';
+        if (!isEndless) {
+          if (persistentData.maxSectorReached >= 2) {
+            const b2 = document.createElement('button');
+            b2.type = 'button';
+            b2.className = 'btn-pixel btn-secondary btn-sm';
+            b2.textContent = '► CONTINUE S2 (L6)';
+            b2.addEventListener('click', function () { if (!isUiLocked()) startGame('campaign', 6, true); });
+            checkpointRowEl.appendChild(b2);
+          }
+          if (persistentData.maxSectorReached >= 3) {
+            const b3 = document.createElement('button');
+            b3.type = 'button';
+            b3.className = 'btn-pixel btn-secondary btn-sm';
+            b3.textContent = '► CONTINUE S3 (L11)';
+            b3.addEventListener('click', function () { if (!isUiLocked()) startGame('campaign', 11, true); });
+            checkpointRowEl.appendChild(b3);
+          }
+        }
+
+        hudEl.classList.remove('visible');
+        gameoverScreenEl.classList.add('visible');
       }
 
-      playBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame(); });
-      replayBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame(); });
+      playBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame('campaign', DEBUG_START_LEVEL, false); });
+      endlessBtnEl.addEventListener('click', function () {
+        if (!isUiLocked() && persistentData.endlessUnlocked) startGame('endless', Math.max(16, DEBUG_START_LEVEL), false);
+      });
+      replayBtnEl.addEventListener('click', function () {
+        if (!isUiLocked()) startGame(gameState.mode, gameState.mode === 'endless' ? 16 : 1, false);
+      });
+      victoryEndlessBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame('endless', 16, false); });
+      victoryReplayBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame('campaign', 1, false); });
       pauseBtnEl.addEventListener('click', function (e) { e.stopPropagation(); pauseGame(); });
       resumeBtnEl.addEventListener('click', function (e) { e.stopPropagation(); if (!isUiLocked()) resumeGame(); });
-      pauseRestartBtnEl.addEventListener('click', function (e) { e.stopPropagation(); if (!isUiLocked()) startGame(); });
+      pauseRestartBtnEl.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!isUiLocked()) startGame(gameState.mode, gameState.mode === 'endless' ? 16 : 1, false);
+      });
 
       const clock = new THREE.Clock();
       let elapsed = 0;
@@ -4211,13 +5550,24 @@
           if (touchInput.active) { moveX += touchInput.dx; moveZ += touchInput.dy; }
           const mag = Math.hypot(moveX, moveZ); if (mag > 1) { moveX /= mag; moveZ /= mag; }
         }
-        // Joyful combo flow boost + Rocket Glide air-speed boost + 1.3x READY transition boost!
+        // Speed multipliers: combo flow + Rocket Glide (+Long Glide / Solar Wings) + Ready + Sprint + Quick Recovery!
         const comboBoost = 1 + (gameState.combo - 1) * 0.04;
-        const glideBoost = player.isGliding ? SETTINGS.player.glideSpeedMult : 1.0;
+        const lgStack = getUpgradeStack('longGlide');
+        const lgSpeedMult = lgStack > 0 ? TUNING.upgradeLongGlideSpeed[Math.min(lgStack, TUNING.upgradeLongGlideSpeed.length) - 1] : 1.0;
+        const solarWingsMult = getUpgradeStack('rareSolarWings') > 0 ? 1.12 : 1.0;
+        const glideBoost = player.isGliding ? (SETTINGS.player.glideSpeedMult * lgSpeedMult) : 1.0;
         const readyBoost = gameState.phase === 'levelTransition' ? TUNING.readyTransitionSpeedMult : 1.0;
+        const sprintBoost = (gameState.activeModifier === 'sprint') ? TUNING.modSprintMult : 1.0;
+        let recoveryBoost = 1.0;
+        if (player.recoveryBoostTimer > 0) {
+          player.recoveryBoostTimer -= dt;
+          const rSt = getUpgradeStack('quickRecovery');
+          if (rSt > 0) recoveryBoost = TUNING.upgradeRecoverySpeed[Math.min(rSt, TUNING.upgradeRecoverySpeed.length) - 1];
+        }
+        const totalSpeed = SETTINGS.player.moveSpeed * comboBoost * glideBoost * readyBoost * sprintBoost * solarWingsMult * recoveryBoost;
         const blend = 1 - Math.exp(-SETTINGS.player.accel * dt);
-        player.vx += (moveX * SETTINGS.player.moveSpeed * comboBoost * glideBoost * readyBoost - player.vx) * blend;
-        player.vz += (moveZ * SETTINGS.player.moveSpeed * comboBoost * glideBoost * readyBoost - player.vz) * blend;
+        player.vx += (moveX * totalSpeed - player.vx) * blend;
+        player.vz += (moveZ * totalSpeed - player.vz) * blend;
         player.x += player.vx * dt; player.z += player.vz * dt;
 
         const maxR = SETTINGS.world.islandRadius - SETTINGS.player.boundaryMargin;
@@ -4237,16 +5587,21 @@
           if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
           // Hold Space (or mobile JUMP) while airborne near apex/descending to GLIDE smoothly across the stadium!
           player.isGliding = (gameState.phase === 'playing') && player.jumpHeld && player.vy <= 1.6;
+          const lowGravMult = (gameState.activeModifier === 'lowGravity') ? TUNING.modLowGravityMult : 1.0;
           if (player.isGliding) {
-            player.vy -= SETTINGS.player.glideGravity * dt;
-            if (player.vy < SETTINGS.player.glideMaxFall) player.vy = SETTINGS.player.glideMaxFall;
+            const lgSt = getUpgradeStack('longGlide');
+            let fallMult = lgSt > 0 ? TUNING.upgradeLongGlideFall[Math.min(lgSt, TUNING.upgradeLongGlideFall.length) - 1] : 1.0;
+            if (getUpgradeStack('rareSolarWings') > 0) fallMult *= 0.65;
+            player.vy -= SETTINGS.player.glideGravity * lowGravMult * fallMult * dt;
+            const maxFall = SETTINGS.player.glideMaxFall * fallMult;
+            if (player.vy < maxFall) player.vy = maxFall;
             player.glideSoundTimer -= dt;
             if (player.glideSoundTimer <= 0) {
               player.glideSoundTimer = 0.16;
               SFX.glideTick();
             }
           } else {
-            player.vy -= SETTINGS.player.gravity * dt;
+            player.vy -= SETTINGS.player.gravity * lowGravMult * dt;
           }
 
           player.y += player.vy * dt;
@@ -4278,6 +5633,15 @@
 
         if (player.invulnTimer > 0) { player.invulnTimer -= dt; playerGroup.visible = Math.floor(elapsed * 20) % 2 === 0; }
         else playerGroup.visible = true;
+
+        // Show orbiting cyan shield ring around ship whenever shielded!
+        playerShieldGroup.visible = player.shieldCharges > 0;
+        if (player.shieldCharges > 0) {
+          playerShieldTorus.rotation.z = stepT * 3.2;
+          playerShieldOuter.rotation.z = -stepT * 2.2;
+          const sPulse = 0.96 + Math.sin(elapsed * 6.5) * 0.06;
+          playerShieldGroup.scale.setScalar(sPulse);
+        }
 
         if (shipSprite) shipSprite.material.rotation = Math.sin(stepT * 2.0) * SETTINGS.ship.tiltAmount - player.vx * 0.008;
         if (usingFallbackBall && fallbackBallMesh) { fallbackBallMesh.rotation.y += (1.5 + speed * 0.4) * dt; fallbackRingMesh.rotation.z += 2.5 * dt; }
@@ -4311,7 +5675,10 @@
       function updateOrbs(dt) {
         const collectR2 = SETTINGS.gameplay.collectRadius * SETTINGS.gameplay.collectRadius;
         const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
-        const magnetMult = gameState.comebackActive ? TUNING.comebackMagnetMult : 1.0;
+        const magnetMult = (gameState.comebackActive ? TUNING.comebackMagnetMult : 1.0) * getUpgradeMagnetMult();
+        const spec = getDifficulty(gameState.level);
+        const orbScoreMult = getUpgradeOrbScoreMult();
+        const maxHp = getMaxHealth();
 
         // 6f. Pity timer: if no good pickup (Sky Orb) collected for N seconds, bias a Sky Orb near the player!
         if (gameState.phase === 'playing') {
@@ -4356,18 +5723,23 @@
             if (horizDist2 < collectR2 && canReach) {
               if (gameState.comboTimer > 0) gameState.combo = Math.min(SETTINGS.gameplay.maxCombo, gameState.combo + 1);
               else gameState.combo = 1;
-              // Hidden comeback assist adds combo-drop grace window while low HP
-              const grace = gameState.comebackActive ? TUNING.comebackComboGraceSec : 0;
+              gameState.bestCombo = Math.max(gameState.bestCombo, gameState.combo);
+              // Hidden comeback assist + Combo Window+ / Chrono Core upgrade grace
+              const grace = (gameState.comebackActive ? TUNING.comebackComboGraceSec : 0) + getUpgradeComboWindowAdd();
               gameState.comboTimer = SETTINGS.gameplay.comboWindow + grace;
-              const pts = (orb.isSkyOrb ? SETTINGS.gameplay.pointsPerSkyOrb : SETTINGS.gameplay.pointsPerOrb) * gameState.combo;
+              const basePts = (orb.isSkyOrb ? SETTINGS.gameplay.pointsPerSkyOrb : SETTINGS.gameplay.pointsPerOrb) * gameState.combo;
+              const pts = Math.round(basePts * orbScoreMult);
               gameState.score += pts;
               gameState.levelScore += pts;
-              gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime, gameState.timeLeft + (orb.isSkyOrb ? SETTINGS.gameplay.skyOrbTimeBonus : SETTINGS.gameplay.orbTimeBonus));
+              // On Survive levels, orbs award bonus score (+HP for Sky Orbs) without extending the countdown!
+              if (spec.objective !== 'survive') {
+                gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime + 15, gameState.timeLeft + (orb.isSkyOrb ? SETTINGS.gameplay.skyOrbTimeBonus : SETTINGS.gameplay.orbTimeBonus));
+              }
 
               if (orb.isSkyOrb) {
                 SFX.skyOrb();
                 gameState.sinceGoodPickupSec = 0;
-                gameState.hp = Math.min(SETTINGS.gameplay.maxHealth, gameState.hp + SETTINGS.gameplay.skyOrbHeal);
+                gameState.hp = Math.min(maxHp, gameState.hp + SETTINGS.gameplay.skyOrbHeal);
                 syncComebackAssist();
                 emitPixelBurst(orb.x, orb.group.position.y, orb.z, ['#ffe566', '#fff8d6', '#5ce1a6'], 38, 8.2, 0.95);
                 spawnShockwave(orb.x, orb.z, '#ffe566', 4.6, 0.36, false);
@@ -4408,6 +5780,19 @@
         if (damageFlashTimer > 0) { damageFlashTimer -= dt; if (damageFlashTimer <= 0) damageFlashEl.classList.remove('active'); }
         if (nearMissFlashTimer > 0) { nearMissFlashTimer -= dt; if (nearMissFlashTimer <= 0) nearMissFlashEl.classList.remove('active'); }
         if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) eventBannerEl.classList.remove('visible'); }
+
+        // Dim Arena modifier: soft visibility ring centered on shuttle (hazards & telegraphs still read clearly!)
+        const showDim = (gameState.phase === 'playing' || gameState.phase === 'levelTransition') && gameState.activeModifier === 'dimArena';
+        dimArenaMaskEl.classList.toggle('active', showDim);
+        if (showDim) {
+          projVec.set(player.x, SETTINGS.player.hoverBaseY + player.y, player.z);
+          projVec.project(camera);
+          const sx = Math.round((projVec.x * 0.5 + 0.5) * window.innerWidth);
+          const sy = Math.round((-projVec.y * 0.5 + 0.5) * window.innerHeight);
+          const rad = TUNING.modDimArenaRadiusPx;
+          dimArenaMaskEl.style.background =
+            'radial-gradient(circle at ' + sx + 'px ' + sy + 'px, rgba(4,8,20,0.0) ' + Math.round(rad * 0.58) + 'px, rgba(4,8,20,0.52) ' + rad + 'px, rgba(4,8,20,0.82) ' + Math.round(rad * 1.65) + 'px)';
+        }
       }
 
       function animate() {
@@ -4415,14 +5800,13 @@
         const rawDt = Math.min(clock.getDelta(), 0.05);
         updateUiLockVisual();
 
-        // 8. Full game-loop freeze while paused (timers, combo, comets, hazards, hit-stop, music ramp all frozen!)
-        if (gameState.phase === 'paused') {
+        // 8. Full game-loop freeze while paused OR choosing an upgrade!
+        if (gameState.phase === 'paused' || gameState.phase === 'upgradePick') {
           renderer.render(scene, camera);
           return;
         }
 
         // 3. Hit-stop freeze-frame (~60ms): pauses ALL gameplay timers consistently
-        //    (level timer, combo window, invuln blink, pity timer, music ramp) while keeping camera shake alive
         if (hitStopTimer > 0) {
           hitStopTimer = Math.max(0, hitStopTimer - rawDt);
           updateCamera(rawDt);
@@ -4434,7 +5818,16 @@
         elapsed += dt;
         updateMusicTempo(dt);
 
-        if (gameState.phase === 'levelTransition') {
+        if (gameState.phase === 'victory') {
+          // Sector-clear celebration fireworks animation!
+          gameState.victoryFireworkTimer -= dt;
+          if (gameState.victoryFireworkTimer <= 0) {
+            gameState.victoryFireworkTimer = 0.55;
+            const fx = randomRange(-12, 12), fz = randomRange(-10, 10);
+            emitPixelBurst(fx, randomRange(3.0, 7.5), fz, ['#ffd166', '#4ce8ff', '#a78bfa', '#5ce1a6'], 26, 8.5, 1.0);
+            spawnShockwave(fx, fz, '#4ce8ff', 6.5, 0.55, false);
+          }
+        } else if (gameState.phase === 'levelTransition') {
           gameState.transitionLeft -= dt;
           const pct = Math.max(0, (gameState.transitionLeft / Math.max(0.1, gameState.transitionTotal)) * 100);
           toastBarFillEl.style.width = pct + '%';
@@ -4444,8 +5837,24 @@
             finishLevelTransition();
           }
         } else if (gameState.phase === 'playing') {
+          gameState.runTimeSec += dt;
           gameState.timeLeft -= dt;
           if (gameState.comboTimer > 0) { gameState.comboTimer -= dt; if (gameState.comboTimer <= 0) { gameState.comboTimer = 0; gameState.combo = 1; } }
+
+          // L15 Finale "Mothership Run" mid-run event at 30s: short comet storm + extra HP heal!
+          const spec = getDifficulty(gameState.level);
+          if (gameState.level === TUNING.campaignMaxLevel && !gameState.finaleMidTriggered && gameState.timeLeft <= TUNING.finaleMidEventSec) {
+            gameState.finaleMidTriggered = true;
+            gameState.finaleStormTimer = TUNING.finaleCometStormSec;
+            gameState.hp = Math.min(getMaxHealth(), gameState.hp + TUNING.finaleMidHealHp);
+            syncComebackAssist();
+            SFX.skyOrb();
+            emitPixelBurst(player.x, SETTINGS.player.hoverBaseY + player.y, player.z, ['#5ce1a6', '#4ce8ff', '#ffd166'], 36, 8.2, 0.9);
+            showWorldPopup(player.x, SETTINGS.player.hoverBaseY + player.y + 1.5, player.z, '+' + TUNING.finaleMidHealHp + ' HP REPAIR!', 'sky');
+            showEventBanner('30s: COMET STORM!', 2.0);
+          }
+          if (gameState.finaleStormTimer > 0) gameState.finaleStormTimer = Math.max(0, gameState.finaleStormTimer - dt);
+
           // Breathing room pacing: alternate ~10s dense pressure and ~4s calm pickup phases
           gameState.pacingTimer -= dt;
           if (gameState.pacingTimer <= 0) {
@@ -4458,14 +5867,22 @@
             }
           }
           animateHudDisplay(dt);
-          if (gameState.timeLeft <= 0) { gameState.timeLeft = 0; updateHud(); endGame('time'); }
-          else updateHud();
+          if (gameState.timeLeft <= 0) {
+            gameState.timeLeft = 0;
+            updateHud();
+            if (spec.objective === 'survive') completeCurrentLevel();
+            else endGame('time');
+          } else {
+            updateHud();
+          }
         }
 
         updateLevelAtmosphere(dt);
         updatePlayer(dt);
         updatePixelGhosts(dt);
         updateOrbs(dt);
+        updateShieldOrb(dt);
+        updateRelayBeacon(dt);
         updateObstacles(dt);
         updateSpaceBackdrop(dt);
         updateShockwaves(dt);
@@ -4482,6 +5899,9 @@
 
       shuffleStadiumObstacles(false);
       renderLaunchpadBanner(0);
+      if (IS_DEBUG && DEBUG_START_LEVEL > 1) {
+        startGame(DEBUG_START_LEVEL >= 16 ? 'endless' : 'campaign', DEBUG_START_LEVEL, false);
+      }
       animate();
     })();
   </script>
