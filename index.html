@@ -705,8 +705,15 @@
           // Hazards = contrasting crimson/magenta-red only
           hazardCore:      '#cf3452',
           hazardSpike:     '#6b0f1a',
-          hurdleBeam:      '#ff3b6b',
-          hurdlePost:      '#163e7a',
+          asteroidRock:    '#2c1828',
+          asteroidRim:     '#cf3452',
+          sweeperBody:     '#1b335c',
+          sweeperBeam:     '#ff2e5b',
+          debrisHull:      '#3b2838',
+          gravityCore:     '#12061c',
+          gravityRing:     '#d9265a',
+          flareWarn:       '#ff6b4a',
+          flareBurst:      '#ff2e5b',
           botBody:         '#163e7a',
           botTurret:       '#c4e0ec',
           botShot:         '#ff3b6b',
@@ -753,12 +760,7 @@
           mineSpeed:         2.4,  // Gentle Level 1 drift (+0.7 speed per level)
           mineHitRadius:     1.02, // Tight fair hitbox!
           mineDamage:        14,   // Gentle early damage (scales with level)
-
-          maxHurdleCount:    5,    // Level 1 starts with 2 hurdles -> scales up to 5
-          hurdleLength:      4.4,
-          hurdleThickness:   0.56, // Tight fair barrier depth!
-          hurdleClearJumpY:  1.12,
-          hurdleDamage:      10,
+          mineClearJumpY:    1.12,
 
           baseBotCount:      1,    // Level 1 starts with 1 slow shooter bot -> +1 per level up to 5
           maxBotCount:       5,
@@ -896,7 +898,53 @@
         pitySpawnMaxDist:         11.0, // Friendly max distance from player for pity spawn
 
         // 6g. Movement Speed Boost During "READY" / "LEVEL N STARTING" Transition
-        readyTransitionSpeedMult: 1.30  // 1.3x movement speed while repositioning during level transition
+        readyTransitionSpeedMult: 1.30, // 1.3x movement speed while repositioning during level transition
+
+        // Section 1: Tumbling Asteroids (replaces fence ridges — loose organic clusters)
+        asteroidMaxCount:         8,    // Pool size for tumbling asteroid clusters
+        asteroidSmallHitRadius:   0.88, // Tight hitbox for small jumpable rocks
+        asteroidBigHitRadius:     1.52, // Steer-around hitbox for big jagged spire rocks
+        asteroidSmallClearJumpY:  1.08, // Jump/glide height to clear small rocks for DODGE +15
+        asteroidDamage:           12,   // Base damage on rock collision
+        asteroidClusterSpread:    4.2,  // Organic radial jitter around cluster centers (never lines)
+
+        // Section 1a: Laser Sweeper (hovering satellite with single rotating ground beam)
+        laserSweeperMaxCount:     2,    // Max concurrent laser sweeper satellites
+        laserSweeperWarmupSec:    1.0,  // Faint preview beam warm-up before damaging
+        laserSweeperRotSpeed:     0.62, // Base angular sweep speed (rad/s)
+        laserSweeperLength:       11.5, // Ground beam reach from satellite center
+        laserSweeperBeamHalfWidth:0.52, // Fair ground beam hit half-width
+        laserSweeperClearJumpY:   1.05, // Jump/glide over ground beam for DODGE +15
+        laserSweeperDamage:       13,   // Base damage from active laser beam
+
+        // Section 1b: Drifting Debris (tumbling hull chunks bouncing off rim with trail)
+        debrisMaxCount:           4,    // Pool size for drifting hull debris
+        debrisSpeed:              3.2,  // Base drift velocity across arena
+        debrisHitRadius:          1.05, // Tight fair hitbox for debris hull
+        debrisClearJumpY:         1.15, // Jump/glide height over drifting hull
+        debrisDamage:             13,   // Base damage on hull collision
+        debrisTelegraphSec:       0.85, // Spawn-in warning pulse before hitbox activates
+
+        // Section 1c: Gravity Well (swirling dark void orb with gentle pull ring + damaging core)
+        gravityWellMaxCount:      2,    // Pool size for gravity wells
+        gravityWellPullRadius:    6.4,  // Visible translucent pull ring radius
+        gravityWellCoreRadius:    1.15, // Inner damaging core radius
+        gravityWellPullStrength:  5.2,  // Gentle inward acceleration (never pins shuttle!)
+        gravityWellDamage:        15,   // Base damage from touching dark core
+        gravityWellTelegraphSec:  1.0,  // Formation telegraph before pull & damage activate
+
+        // Section 1d: Solar Flare Lane (floor warning stripe -> brief plasma burst)
+        solarFlareWarnSec:        1.5,  // Warning stripe glow duration before burst
+        solarFlareBurstSec:       0.6,  // Active damaging plasma burst duration
+        solarFlareWidth:          3.2,  // Full width of the flare lane across arena
+        solarFlareInterval:       6.8,  // Seconds between solar flare lanes when active
+        solarFlareDamage:         16,   // Base damage inside active flare burst
+        solarFlareClearJumpY:     1.85, // High jump/glide height to clear flare burst
+
+        // Section 1e: Spread-Shot Bot Variant (3-bolt fan with longer muzzle telegraph)
+        spreadBotTelegraphSec:    0.95, // Longer readable charge telegraph before 3-bolt fan
+        spreadBotFanAngle:        0.28, // Fan angle offset (+/- rad) for outer plasma bolts
+        spreadBotFireIntervalMult:1.22  // Slightly slower cadence to balance 3-bolt spread
       };
       const TUNING = IS_DEBUG ? _TUNING_DEFAULTS : Object.freeze(_TUNING_DEFAULTS);
       if (IS_DEBUG) window.TUNING = TUNING;
@@ -998,6 +1046,48 @@
           },
           botShoot: function () {
             tone('sawtooth', 760, 210, 0.10, 0.10);
+          },
+          spreadShoot: function () {
+            tone('sawtooth', 640, 170, 0.14, 0.13);
+            tone('square', 920, 310, 0.11, 0.09, 0.03);
+          },
+          sweeperWarmup: function () {
+            tone('sine', 260, 680, 0.45, 0.12);
+            tone('triangle', 520, 880, 0.25, 0.08, 0.15);
+          },
+          flareWarn: function () {
+            tone('square', 420, 560, 0.12, 0.11, 0.0);
+            tone('square', 420, 560, 0.12, 0.11, 0.24);
+          },
+          flareBurst: function () {
+            tone('sawtooth', 220, 68, 0.36, 0.24);
+            noise(0.42, 2200, 240, 0.28);
+          },
+          shieldPickup: function () {
+            tone('sine', 523, 784, 0.10, 0.18, 0.0);
+            tone('triangle', 784, 1175, 0.16, 0.20, 0.07);
+          },
+          shieldBreak: function () {
+            tone('triangle', 880, 220, 0.18, 0.22);
+            noise(0.16, 2600, 500, 0.18);
+          },
+          beaconTouch: function () {
+            tone('square', 659, 988, 0.09, 0.18, 0.0);
+            tone('triangle', 988, 1318, 0.14, 0.20, 0.06);
+          },
+          upgradePick: function () {
+            tone('square', 523, 659, 0.08, 0.18, 0.0);
+            tone('square', 784, 1046, 0.14, 0.20, 0.07);
+          },
+          sectorCard: function () {
+            tone('triangle', 262, 523, 0.18, 0.18, 0.0);
+            tone('sine', 523, 784, 0.28, 0.18, 0.12);
+          },
+          victory: function () {
+            const notes = [523, 659, 784, 1046, 988, 1318, 1568];
+            for (let i = 0; i < notes.length; i++) {
+              tone('square', notes[i], notes[i], i === notes.length - 1 ? 0.42 : 0.10, 0.22, i * 0.09);
+            }
           },
           cometIncoming: function (isMega) {
             // Radar warning beep + whistling falling comet drop!
@@ -2136,41 +2226,323 @@
       for (let i = 0; i < comebackBonusSky; i++)    orbs.push(createOrb(true, true));
 
       /* =====================================================================
-         11. OBSTACLES: HURDLES, SPIKE MINES, ROTATING SHOOTER BOTS & COMETS
+         11. OBSTACLES: TUMBLING ASTEROIDS, LASER SWEEPER, DRIFTING DEBRIS,
+             GRAVITY WELL, SOLAR FLARE LANES, SPIKE MINES, BOTS & COMETS
+             (HARD RULE: ZERO two-post + tether/beam fence obstacles!)
          ===================================================================== */
-      const hurdles = [], spikeMines = [], shooterBots = [], botProjectiles = [], activeComets = [];
+      const tumblingAsteroids = [], laserSweepers = [], driftingDebris = [], gravityWells = [], solarFlares = [];
+      const spikeMines = [], shooterBots = [], botProjectiles = [], activeComets = [];
       let cometSpawnTimer = 2.4;
+      let solarFlareSpawnTimer = 5.5;
       let stadiumShuffleTimer = SETTINGS.levels.shuffleInterval;
 
-      // Space Asteroid Plasma Ridges (replaces fences — 3 tumbling space rocks linked by a crackling plasma arc! Jump or Glide over!)
-      const astRockGeo = new THREE.DodecahedronGeometry(0.68, 0);
-      const astCoreGeo = new THREE.OctahedronGeometry(0.42, 0);
-      const plasmaArcGeo = new THREE.CylinderGeometry(0.11, 0.11, SETTINGS.obstacles.hurdleLength, 6);
-      plasmaArcGeo.rotateZ(Math.PI / 2);
+      // Irregular displaced low-poly tumbling rock geometry with recessed craters (small & big variants)
+      function buildCrateredRockGeo(baseRadius, seed, isBig) {
+        const geo = new THREE.IcosahedronGeometry(baseRadius, 1);
+        const pos = geo.attributes.position;
+        const craters = isBig
+          ? [[0.7, 0.5, 0.5, 0.55], [-0.8, 0.2, -0.4, 0.50], [0.1, -0.6, 0.8, 0.48], [0.0, 0.9, -0.2, 0.42]]
+          : [[0.8, 0.4, 0.3, 0.52], [-0.6, -0.3, 0.7, 0.48]];
+        const v = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i);
+          const dir = v.clone().normalize();
+          const n = Math.sin(dir.x * 4.3 + seed) * Math.cos(dir.y * 5.1 - seed * 0.7) * 0.18
+                  + Math.sin(dir.z * 6.7 + seed * 1.3) * 0.10;
+          let r = baseRadius * (1.0 + n);
+          if (isBig) r *= (1.0 + Math.max(0, dir.y) * 0.24); // Taller craggy steer-around spire silhouette
+          // Carve crisp low-poly crater depressions
+          for (let c = 0; c < craters.length; c++) {
+            const cr = craters[c];
+            const cDir = new THREE.Vector3(cr[0], cr[1], cr[2]).normalize();
+            const d = dir.distanceTo(cDir);
+            if (d < cr[3]) {
+              const depth = (1 - d / cr[3]);
+              r -= baseRadius * (depth * 0.24);
+            } else if (d < cr[3] * 1.25) {
+              r += baseRadius * 0.05; // Raised crater rim
+            }
+          }
+          pos.setXYZ(i, dir.x * r, dir.y * r, dir.z * r);
+        }
+        const nonIdx = geo.toNonIndexed();
+        nonIdx.computeVertexNormals();
+        return nonIdx;
+      }
 
-      for (let i = 0; i < SETTINGS.obstacles.maxHurdleCount; i++) {
+      const smallAstGeos = [buildCrateredRockGeo(0.76, 1.2, false), buildCrateredRockGeo(0.80, 4.7, false)];
+      const bigAstGeos = [buildCrateredRockGeo(1.36, 2.5, true), buildCrateredRockGeo(1.42, 7.1, true)];
+      const astRimRingGeo = new THREE.TorusGeometry(0.95, 0.06, 5, 14);
+
+      for (let i = 0; i < TUNING.asteroidMaxCount; i++) {
+        const isBig = (i % 3 === 1); // Mix of jumpable small rocks and steer-around big rocks
         const group = new THREE.Group();
-        const astMat = new THREE.MeshStandardMaterial({ color: '#3b1529', emissive: '#6b0f1a', emissiveIntensity: 0.45, roughness: 0.85, flatShading: true });
-        const veinMat = new THREE.MeshBasicMaterial({ color: '#cf3452' });
-        const arcMat = new THREE.MeshBasicMaterial({ color: '#ff4268', transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending });
-        const hl = SETTINGS.obstacles.hurdleLength / 2;
+        const rockMat = new THREE.MeshStandardMaterial({
+          color: SETTINGS.colors.asteroidRock,
+          emissive: SETTINGS.colors.asteroidRim,
+          emissiveIntensity: isBig ? 0.42 : 0.34,
+          roughness: 0.88,
+          flatShading: true
+        });
+        const rockMesh = new THREE.Mesh(
+          isBig ? bigAstGeos[i % bigAstGeos.length] : smallAstGeos[i % smallAstGeos.length],
+          rockMat
+        );
+        group.add(rockMesh);
 
-        // 3 jagged space asteroids along the ridge (left, center, right)
-        const rL = new THREE.Mesh(astRockGeo, astMat); rL.position.set(-hl, 0.78, 0); rL.scale.set(1.05, 0.95, 0.9); group.add(rL);
-        const rM = new THREE.Mesh(astRockGeo, astMat); rM.position.set(0, 0.68, 0); rM.scale.set(0.82, 0.78, 0.82); group.add(rM);
-        const rR = new THREE.Mesh(astRockGeo, astMat); rR.position.set( hl, 0.78, 0); rR.scale.set(0.95, 1.05, 0.9); group.add(rR);
+        // Crimson jagged hazard rim / crystal spikes so rocks clearly read as hazards (colorblind + contrast)
+        const rimSpikeMat = new THREE.MeshBasicMaterial({ color: '#ff3b6b' });
+        const spikeCount = isBig ? 4 : 2;
+        for (let s = 0; s < spikeCount; s++) {
+          const ang = (s / spikeCount) * Math.PI * 2 + i;
+          const sp = new THREE.Mesh(new THREE.ConeGeometry(isBig ? 0.22 : 0.16, isBig ? 0.65 : 0.42, 4), rimSpikeMat);
+          const sr = isBig ? 1.25 : 0.72;
+          sp.position.set(Math.cos(ang) * sr, (s % 2 === 0 ? 0.3 : -0.15), Math.sin(ang) * sr);
+          sp.rotation.set(Math.sin(ang) * 0.8, 0, -Math.cos(ang) * 0.8);
+          group.add(sp);
+        }
 
-        // Glowing crimson crystal cores embedded in the asteroids
-        const cL = new THREE.Mesh(astCoreGeo, veinMat); cL.position.set(-hl, 0.85, 0); group.add(cL);
-        const cR = new THREE.Mesh(astCoreGeo, veinMat); cR.position.set( hl, 0.85, 0); group.add(cR);
+        const groundRing = new THREE.Mesh(
+          new THREE.PlaneGeometry(isBig ? 3.5 : 2.1, isBig ? 3.5 : 2.1),
+          new THREE.MeshBasicMaterial({
+            map: isBig ? pixelRingTex : pixelDashRingTex,
+            color: isBig ? '#ff335c' : '#cf3452',
+            transparent: true,
+            opacity: isBig ? 0.68 : 0.48,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        groundRing.rotation.x = -Math.PI / 2;
+        groundRing.position.y = 0.08;
+        group.visible = false; groundRing.visible = false;
+        scene.add(group); scene.add(groundRing);
 
-        // Crackling plasma tether connecting the space asteroids!
-        const b1 = new THREE.Mesh(plasmaArcGeo, arcMat); b1.position.y = 0.78; group.add(b1);
-        const b2 = new THREE.Mesh(plasmaArcGeo, new THREE.MeshBasicMaterial({ color: '#c4e0ec', transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending }));
-        b2.position.y = 0.78; b2.scale.set(1, 0.45, 0.45); group.add(b2);
+        tumblingAsteroids.push({
+          group: group, rockMesh: rockMesh, ring: groundRing,
+          isBig: isBig, active: false,
+          x: 0, z: 0,
+          rx: randomRange(0.28, 0.58) * (i % 2 === 0 ? 1 : -1),
+          ry: randomRange(0.32, 0.66) * (i % 3 === 0 ? -1 : 1),
+          rz: randomRange(-0.35, 0.35),
+          baseY: isBig ? 1.38 : 0.76,
+          dodgeCooldown: 0,
+          telegraphTimer: 0
+        });
+      }
+
+      // (a) Laser Sweeper: hovering satellite with single rotating ground beam (1s faint preview telegraph!)
+      for (let i = 0; i < TUNING.laserSweeperMaxCount; i++) {
+        const satGroup = new THREE.Group();
+        const hub = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.72, 0),
+          new THREE.MeshStandardMaterial({ color: SETTINGS.colors.sweeperBody, emissive: '#cf3452', emissiveIntensity: 0.45, flatShading: true })
+        );
+        satGroup.add(hub);
+        // 4 distinct solar-fin wings on hovering satellite
+        const finMat = new THREE.MeshStandardMaterial({ color: '#1b335c', emissive: '#3b82f6', emissiveIntensity: 0.3, flatShading: true });
+        for (let f = 0; f < 4; f++) {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.38), finMat);
+          const fa = (f / 4) * Math.PI * 2;
+          fin.position.set(Math.cos(fa) * 1.15, 0, Math.sin(fa) * 1.15);
+          fin.rotation.y = -fa;
+          satGroup.add(fin);
+        }
+        // Downward crimson emitter cone + glowing lens
+        const emitter = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.7, 6), new THREE.MeshBasicMaterial({ color: '#ff3b6b' }));
+        emitter.rotation.x = Math.PI; emitter.position.y = -0.68;
+        satGroup.add(emitter);
+
+        // Single rotating ground laser beam (anchored at satellite ground projection, extending outward)
+        const beamPivot = new THREE.Group();
+        const beamLen = TUNING.laserSweeperLength;
+        const beamMat = new THREE.MeshBasicMaterial({
+          color: SETTINGS.colors.sweeperBeam, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const beamCoreMat = new THREE.MeshBasicMaterial({
+          color: '#fff2c6', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const beamOuter = new THREE.Mesh(new THREE.BoxGeometry(beamLen, 0.32, 0.56), beamMat);
+        beamOuter.position.set(beamLen * 0.5, 0.52, 0);
+        const beamCore = new THREE.Mesh(new THREE.BoxGeometry(beamLen, 0.14, 0.22), beamCoreMat);
+        beamCore.position.set(beamLen * 0.5, 0.52, 0);
+        const groundStripeMat = new THREE.MeshBasicMaterial({
+          color: '#ff2e5b', transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const groundStripe = new THREE.Mesh(new THREE.PlaneGeometry(beamLen, 0.92), groundStripeMat);
+        groundStripe.rotation.x = -Math.PI / 2;
+        groundStripe.position.set(beamLen * 0.5, 0.10, 0);
+        beamPivot.add(beamOuter, beamCore, groundStripe);
+
+        // Vertical drop-beam from hovering satellite to ground emitter pivot
+        const dropBeamMat = new THREE.MeshBasicMaterial({
+          color: '#ff2e5b', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const dropBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.16, 2.3, 6), dropBeamMat);
+        dropBeam.position.y = 1.6;
+        beamPivot.add(dropBeam);
+
+        const pivotRing = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.4, 2.4),
+          new THREE.MeshBasicMaterial({ map: pixelRingTex, color: '#ff3b6b', transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        pivotRing.rotation.x = -Math.PI / 2; pivotRing.position.y = 0.09;
+
+        satGroup.visible = false; beamPivot.visible = false; pivotRing.visible = false;
+        scene.add(satGroup); scene.add(beamPivot); scene.add(pivotRing);
+        laserSweepers.push({
+          satGroup: satGroup, beamPivot: beamPivot, pivotRing: pivotRing,
+          beamMat: beamMat, beamCoreMat: beamCoreMat, groundStripeMat: groundStripeMat, dropBeamMat: dropBeamMat,
+          active: false, x: 0, z: 0, angle: 0, dir: 1,
+          warmupTimer: 0, dodgeCooldown: 0
+        });
+      }
+
+      // (b) Drifting Debris: tumbling satellite/hull chunks drifting & bouncing off arena rim with motion trail
+      for (let i = 0; i < TUNING.debrisMaxCount; i++) {
+        const group = new THREE.Group();
+        const hullMat = new THREE.MeshStandardMaterial({ color: SETTINGS.colors.debrisHull, emissive: '#6b0f1a', emissiveIntensity: 0.35, roughness: 0.7, flatShading: true });
+        const mainPlate = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.42, 0.92), hullMat);
+        group.add(mainPlate);
+        const snappedWing = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.14, 0.65), new THREE.MeshStandardMaterial({ color: '#1b335c', emissive: '#cf3452', emissiveIntensity: 0.3, flatShading: true }));
+        snappedWing.position.set(0.68, 0.18, 0.25); snappedWing.rotation.z = 0.48;
+        group.add(snappedWing);
+        const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), new THREE.MeshBasicMaterial({ color: '#ff3b6b' }));
+        beacon.position.set(-0.35, 0.34, -0.15);
+        group.add(beacon);
+
+        const groundRing = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.3, 2.3),
+          new THREE.MeshBasicMaterial({ map: pixelDashRingTex, color: '#ff3b6b', transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        groundRing.rotation.x = -Math.PI / 2; groundRing.position.y = 0.08;
+
+        // Visible 4-segment motion trail behind drifting debris
+        const trail = [];
+        for (let t = 0; t < 4; t++) {
+          const dot = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: pixelSqTex, color: t === 0 ? '#ff6b8a' : '#cf3452', transparent: true, opacity: 0.55 - t * 0.12, blending: THREE.AdditiveBlending, depthWrite: false
+          }));
+          const s = 0.72 - t * 0.12;
+          dot.scale.set(s, s, 1); dot.visible = false;
+          scene.add(dot);
+          trail.push(dot);
+        }
+
+        group.visible = false; groundRing.visible = false;
+        scene.add(group); scene.add(groundRing);
+        driftingDebris.push({
+          group: group, ring: groundRing, trail: trail, beacon: beacon,
+          active: false, x: 0, z: 0, vx: 0, vz: 0,
+          rx: randomRange(0.7, 1.3), ry: randomRange(0.6, 1.2),
+          telegraphTimer: 0, dodgeCooldown: 0
+        });
+      }
+
+      // (c) Gravity Well: swirling dark orb with visible pull ring (gentle pull, small damaging core)
+      for (let i = 0; i < TUNING.gravityWellMaxCount; i++) {
+        const group = new THREE.Group();
+        const darkCore = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.86, 1),
+          new THREE.MeshStandardMaterial({ color: SETTINGS.colors.gravityCore, emissive: '#450723', emissiveIntensity: 0.8, flatShading: true })
+        );
+        group.add(darkCore);
+        const eventHorizon = new THREE.Mesh(
+          new THREE.TorusGeometry(1.05, 0.11, 6, 18),
+          new THREE.MeshBasicMaterial({ color: '#ff2e5b' })
+        );
+        eventHorizon.rotation.x = Math.PI * 0.42;
+        group.add(eventHorizon);
+        const swirlRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.42, 0.06, 5, 18),
+          new THREE.MeshBasicMaterial({ color: '#c026d3', transparent: true, opacity: 0.72 })
+        );
+        swirlRing.rotation.x = -Math.PI * 0.34;
+        group.add(swirlRing);
+
+        // Large visible pull-field ring on the stadium deck
+        const pullR = TUNING.gravityWellPullRadius;
+        const pullRingMat = new THREE.MeshBasicMaterial({
+          map: pixelDashRingTex, color: SETTINGS.colors.gravityRing, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const pullRing = new THREE.Mesh(new THREE.PlaneGeometry(pullR * 2, pullR * 2), pullRingMat);
+        pullRing.rotation.x = -Math.PI / 2; pullRing.position.y = 0.09;
+
+        const innerPullRing = new THREE.Mesh(
+          new THREE.PlaneGeometry(pullR * 1.15, pullR * 1.15),
+          new THREE.MeshBasicMaterial({ map: pixelRingTex, color: '#ff3b6b', transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        innerPullRing.rotation.x = -Math.PI / 2; innerPullRing.position.y = 0.10;
+
+        group.visible = false; pullRing.visible = false; innerPullRing.visible = false;
+        scene.add(group); scene.add(pullRing); scene.add(innerPullRing);
+        gravityWells.push({
+          group: group, eventHorizon: eventHorizon, swirlRing: swirlRing,
+          pullRing: pullRing, pullRingMat: pullRingMat, innerPullRing: innerPullRing,
+          active: false, x: 0, z: 0, telegraphTimer: 0
+        });
+      }
+
+      // (d) Solar Flare Lanes: floor warning stripe (1.5s) -> plasma damage burst (0.6s)
+      function spawnSolarFlareLane() {
+        const angle = randomRange(0, Math.PI);
+        // Offset chord so lane crosses near the arena interior (sometimes near player, always fair to sidestep)
+        const playerProj = -player.x * Math.sin(angle) + player.z * Math.cos(angle);
+        const offset = Math.max(-(R - 6), Math.min(R - 6, playerProj + randomRange(-5.5, 5.5)));
+        const cx = -Math.sin(angle) * offset;
+        const cz = Math.cos(angle) * offset;
+        const laneLen = Math.max(18, Math.sqrt(Math.max(4, R * R - offset * offset)) * 2 - 1.5);
+        const w = TUNING.solarFlareWidth;
+
+        const group = new THREE.Group();
+        group.position.set(cx, 0, cz);
+        group.rotation.y = -angle;
+
+        const floorMat = new THREE.MeshBasicMaterial({
+          color: SETTINGS.colors.flareWarn, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(laneLen, w), floorMat);
+        floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.y = 0.11;
+        group.add(floorMesh);
+
+        // Two crisp side boundary warning rails on the floor (strictly flat floor stripes, NOT posts!)
+        const edgeMat = new THREE.MeshBasicMaterial({
+          color: '#ffd166', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const edgeA = new THREE.Mesh(new THREE.PlaneGeometry(laneLen, 0.22), edgeMat);
+        edgeA.rotation.x = -Math.PI / 2; edgeA.position.set(0, 0.13, w * 0.5);
+        const edgeB = new THREE.Mesh(new THREE.PlaneGeometry(laneLen, 0.22), edgeMat);
+        edgeB.rotation.x = -Math.PI / 2; edgeB.position.set(0, 0.13, -w * 0.5);
+        group.add(edgeA, edgeB);
+
+        // Blazing plasma burst volume (only visible during the 0.6s active burst)
+        const burstMat = new THREE.MeshBasicMaterial({
+          color: SETTINGS.colors.flareBurst, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const burstMesh = new THREE.Mesh(new THREE.BoxGeometry(laneLen, 1.55, w * 0.92), burstMat);
+        burstMesh.position.y = 0.82; burstMesh.visible = false;
+        group.add(burstMesh);
 
         scene.add(group);
-        hurdles.push({ group: group, rL: rL, rM: rM, rR: rR, b1: b1, b2: b2, active: false, x: 0, z: 0, rotY: 0, vaultCooldown: 0 });
+        SFX.flareWarn();
+
+        solarFlares.push({
+          group: group, floorMat: floorMat, edgeMat: edgeMat, burstMesh: burstMesh, burstMat: burstMat,
+          cx: cx, cz: cz, angle: angle, laneLen: laneLen, width: w,
+          age: 0, burstTriggered: false, wasInside: false, dodgeAwarded: false
+        });
+      }
+
+      function clearSolarFlares() {
+        for (let i = 0; i < solarFlares.length; i++) {
+          const sf = solarFlares[i];
+          scene.remove(sf.group);
+          sf.group.traverse(function (obj) {
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) obj.material.dispose();
+          });
+        }
+        solarFlares.length = 0;
       }
 
       // Void Spike Mines (pre-allocate max pool; activate gradually level by level!)
@@ -2192,7 +2564,7 @@
         spikeMines.push({ group: group, ring: ring, active: false, x: 0, z: 0, vx: 0, vz: 0, phase: i * 1.4, jumpCooldown: 0 });
       }
 
-      // Rotating Shooter Bots
+      // Rotating Shooter Bots (+ Spread-Shot Bot variant with distinct twin-wing 3-barrel silhouette!)
       const botBaseGeo = new THREE.CylinderGeometry(0.72, 0.88, 0.72, 6);
       const botTurretGeo = new THREE.BoxGeometry(0.82, 0.52, 0.82);
       const botBarrelGeo = new THREE.BoxGeometry(0.26, 0.22, 1.12);
@@ -2209,6 +2581,33 @@
         barrel.position.set(0, 0, 0.70); turret.add(barrel);
         const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), new THREE.MeshBasicMaterial({ color: '#ff4268' }));
         muzzle.position.set(0, 0, 1.30); muzzle.visible = false; turret.add(muzzle);
+
+        // Spread-Shot Bot visual kit (shown only when bot.isSpread === true)
+        const spreadKit = new THREE.Group();
+        const sideBarrelL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.18, 0.95), new THREE.MeshBasicMaterial({ color: '#ff6b8a' }));
+        sideBarrelL.position.set(-0.42, 0, 0.62); sideBarrelL.rotation.y = -TUNING.spreadBotFanAngle;
+        const sideBarrelR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.18, 0.95), new THREE.MeshBasicMaterial({ color: '#ff6b8a' }));
+        sideBarrelR.position.set( 0.42, 0, 0.62); sideBarrelR.rotation.y =  TUNING.spreadBotFanAngle;
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.68), new THREE.MeshStandardMaterial({ color: '#cf3452', emissive: '#6b0f1a', emissiveIntensity: 0.5, flatShading: true }));
+        wingL.position.set(-0.78, -0.05, -0.08);
+        const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.68), new THREE.MeshStandardMaterial({ color: '#cf3452', emissive: '#6b0f1a', emissiveIntensity: 0.5, flatShading: true }));
+        wingR.position.set( 0.78, -0.05, -0.08);
+        // Subtle aimed fan telegraph rays on the ground during long muzzle charge!
+        const fanTelegraph = new THREE.Group();
+        const fanMat = new THREE.MeshBasicMaterial({ color: '#ff3b6b', transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false });
+        const fanAngles = [-TUNING.spreadBotFanAngle, 0, TUNING.spreadBotFanAngle];
+        for (let fa = 0; fa < 3; fa++) {
+          const ray = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 5.2), fanMat);
+          ray.rotation.x = -Math.PI / 2;
+          ray.position.set(Math.sin(fanAngles[fa]) * 3.2, -1.05, Math.cos(fanAngles[fa]) * 3.2);
+          ray.rotation.z = -fanAngles[fa];
+          fanTelegraph.add(ray);
+        }
+        fanTelegraph.visible = false;
+        spreadKit.add(sideBarrelL, sideBarrelR, wingL, wingR, fanTelegraph);
+        spreadKit.visible = false;
+        turret.add(spreadKit);
+
         group.add(turret);
 
         const shieldRing = new THREE.Group();
@@ -2219,11 +2618,16 @@
         const groundRing = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: pixelRingTex, color: '#cf3452', transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false }));
         groundRing.rotation.x = -Math.PI / 2; groundRing.position.y = 0.08;
         scene.add(groundRing); scene.add(group);
-        shooterBots.push({ group: group, base: base, turret: turret, muzzle: muzzle, shieldRing: shieldRing, ring: groundRing, active: false, angle: i * 1.5, orbitRadius: 9 + (i % 3) * 4.5, dir: i % 2 === 0 ? 1 : -1, x: 0, z: 0, fireTimer: 1.5 + i * 0.7, jumpCooldown: 0 });
+        shooterBots.push({
+          group: group, base: base, turret: turret, muzzle: muzzle, spreadKit: spreadKit, fanTelegraph: fanTelegraph,
+          shieldRing: shieldRing, ring: groundRing,
+          active: false, isSpread: false, angle: i * 1.5, orbitRadius: 9 + (i % 3) * 4.5, dir: i % 2 === 0 ? 1 : -1,
+          x: 0, z: 0, fireTimer: 1.5 + i * 0.7, jumpCooldown: 0
+        });
       }
 
-      function spawnBotProjectile(x, z, vx, vz) {
-        SFX.botShoot();
+      function spawnBotProjectile(x, z, vx, vz, silent) {
+        if (!silent) SFX.botShoot();
         const mesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({ color: SETTINGS.colors.botShot }));
         mesh.position.set(x, 1.25, z); scene.add(mesh);
         const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: pixelSqTex, color: '#cf3452', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -2239,21 +2643,26 @@
         botProjectiles.length = 0;
       }
 
-      // Smooth level-by-level difficulty helper (easy Level 1 -> intense Level 5+)
+      // Smooth level-by-level difficulty helper (refined further by Section 2 budget & Section 3 campaign!)
       function getDifficulty(lvl) {
-        const L = Math.max(0, lvl - 1); // 0 on Level 1, 1 on Level 2, 2 on Level 3...
+        const L = Math.max(0, lvl - 1);
         return {
-          hurdleCount:     Math.min(SETTINGS.obstacles.maxHurdleCount, 2 + L),
+          asteroidCount:   Math.min(TUNING.asteroidMaxCount, 3 + L),
           mineCount:       Math.min(SETTINGS.obstacles.maxMineCount, 1 + L),
           mineSpeed:       SETTINGS.obstacles.mineSpeed + L * 0.72,
           botCount:        Math.min(SETTINGS.obstacles.maxBotCount, SETTINGS.obstacles.baseBotCount + L),
+          spreadBotCount:  lvl >= 4 ? Math.min(2, lvl - 3) : 0,
+          sweeperCount:    lvl >= 3 ? (lvl >= 7 ? 2 : 1) : 0,
+          debrisCount:     lvl >= 4 ? Math.min(TUNING.debrisMaxCount, 1 + Math.floor((lvl - 3) / 2)) : 0,
+          gravityCount:    lvl >= 5 ? (lvl >= 9 ? 2 : 1) : 0,
+          solarFlareActive:lvl >= 6,
           botOrbitSpeed:   SETTINGS.obstacles.botOrbitSpeed + L * 0.085,
           botFireInterval: Math.max(1.15, SETTINGS.obstacles.botFireInterval - L * 0.55),
           botShotSpeed:    SETTINGS.obstacles.botShotSpeed + L * 1.35,
           cometInterval:   Math.max(1.85, SETTINGS.obstacles.cometInterval - L * 1.15),
           cometMaxR:       Math.min(SETTINGS.obstacles.cometMaxRadius, 2.75 + L * 0.92),
           cometWarnBonus:  Math.max(0.0, 0.55 - L * 0.16),
-          cometWaveActive: lvl >= 2, // Level 1 comet waves are purely cosmetic so beginners settle in!
+          cometWaveActive: lvl >= 2,
           damageScale:     1.0 + Math.min(0.85, L * 0.22),
           invulnTime:      Math.max(1.1, SETTINGS.obstacles.invulnDuration - L * 0.1),
           shuffleTime:     Math.max(10.5, SETTINGS.levels.shuffleInterval - L * 2.6)
@@ -2344,15 +2753,109 @@
         if (announce) SFX.shuffle();
         const diff = getDifficulty(gameState.level);
 
-        for (let i = 0; i < hurdles.length; i++) {
-          const h = hurdles[i];
-          h.active = i < diff.hurdleCount;
-          h.group.visible = h.active;
-          if (h.active) {
-            const pos = pickSafeStadiumPos(7.0, R - 4.8);
-            h.x = pos.x; h.z = pos.z; h.rotY = randomRange(0, Math.PI); h.vaultCooldown = 0;
-            h.group.position.set(h.x, 0, h.z); h.group.rotation.y = h.rotY;
-            emitPixelBurst(h.x, 1.0, h.z, ['#c4e0ec', '#cf3452'], 8, 4.2, 0.4);
+        // Place Tumbling Asteroids in loose organic clusters (NEVER straight rows or lines!)
+        const clusterCenters = [];
+        const numClusters = Math.max(2, Math.min(3, Math.ceil(diff.asteroidCount / 2)));
+        for (let c = 0; c < numClusters; c++) {
+          clusterCenters.push(pickSafeStadiumPos(7.5, R - 5.5));
+        }
+        const placedRocks = [];
+        for (let i = 0; i < tumblingAsteroids.length; i++) {
+          const rock = tumblingAsteroids[i];
+          rock.active = i < diff.asteroidCount;
+          rock.group.visible = rock.active;
+          rock.ring.visible = rock.active;
+          if (rock.active) {
+            const center = clusterCenters[i % clusterCenters.length];
+            let rx = center.x, rz = center.z;
+            for (let tries = 0; tries < 24; tries++) {
+              const ang = randomRange(0, Math.PI * 2);
+              const dist = randomRange(1.4, TUNING.asteroidClusterSpread);
+              const tx = center.x + Math.cos(ang) * dist;
+              const tz = center.z + Math.sin(ang) * dist;
+              if (Math.hypot(tx, tz) > R - 3.6) continue;
+              if (Math.hypot(tx - player.x, tz - player.z) < 6.0) continue;
+              let tooClose = false;
+              for (let p = 0; p < placedRocks.length; p++) {
+                if (Math.hypot(tx - placedRocks[p].x, tz - placedRocks[p].z) < 3.4) { tooClose = true; break; }
+              }
+              if (!tooClose) { rx = tx; rz = tz; break; }
+            }
+            placedRocks.push({ x: rx, z: rz });
+            rock.x = rx; rock.z = rz;
+            rock.dodgeCooldown = 0;
+            rock.telegraphTimer = announce ? 0.65 : 0;
+            rock.group.position.set(rx, rock.baseY, rz);
+            rock.ring.position.set(rx, 0.08, rz);
+            emitPixelBurst(rx, 1.0, rz, ['#c4e0ec', '#cf3452'], 6, 3.8, 0.36);
+          }
+        }
+
+        // Laser Sweepers (hovering satellite with 1s faint beam warm-up telegraph)
+        for (let i = 0; i < laserSweepers.length; i++) {
+          const sw = laserSweepers[i];
+          sw.active = i < (diff.sweeperCount || 0);
+          sw.satGroup.visible = sw.active;
+          sw.beamPivot.visible = sw.active;
+          sw.pivotRing.visible = sw.active;
+          if (sw.active) {
+            if (i === 0 && (diff.sweeperCount || 0) === 1) {
+              // Hover near arena center or slightly offset so player never spawns on top of emitter
+              const offA = randomRange(0, Math.PI * 2);
+              const offR = Math.hypot(player.x, player.z) < 4.5 ? 6.5 : randomRange(0.0, 4.5);
+              sw.x = Math.cos(offA) * offR;
+              sw.z = Math.sin(offA) * offR;
+            } else {
+              const pos = pickSafeStadiumPos(7.0, R - 8.0);
+              sw.x = pos.x; sw.z = pos.z;
+            }
+            sw.angle = Math.atan2(player.z - sw.z, player.x - sw.x) + Math.PI * 0.65; // Start pointing away from player!
+            sw.dir = i % 2 === 0 ? 1 : -1;
+            sw.warmupTimer = TUNING.laserSweeperWarmupSec;
+            sw.dodgeCooldown = 0;
+            sw.satGroup.position.set(sw.x, 3.2, sw.z);
+            sw.beamPivot.position.set(sw.x, 0, sw.z);
+            sw.beamPivot.rotation.y = -sw.angle;
+            sw.pivotRing.position.set(sw.x, 0.09, sw.z);
+            if (gameState.phase === 'playing') SFX.sweeperWarmup();
+          }
+        }
+
+        // Drifting Debris (slow bouncing hull chunks with motion trail)
+        for (let i = 0; i < driftingDebris.length; i++) {
+          const db = driftingDebris[i];
+          db.active = i < (diff.debrisCount || 0);
+          db.group.visible = db.active;
+          db.ring.visible = db.active;
+          for (let t = 0; t < db.trail.length; t++) db.trail[t].visible = db.active;
+          if (db.active) {
+            const pos = pickSafeStadiumPos(8.2, R - 3.6);
+            const a = randomRange(0, Math.PI * 2);
+            const spd = TUNING.debrisSpeed * randomRange(0.85, 1.18);
+            db.x = pos.x; db.z = pos.z;
+            db.vx = Math.cos(a) * spd; db.vz = Math.sin(a) * spd;
+            db.telegraphTimer = TUNING.debrisTelegraphSec;
+            db.dodgeCooldown = 0;
+            db.group.position.set(db.x, 1.05, db.z);
+            db.ring.position.set(db.x, 0.08, db.z);
+            for (let t = 0; t < db.trail.length; t++) db.trail[t].position.set(db.x, 1.0, db.z);
+          }
+        }
+
+        // Gravity Wells (swirling dark void orb with gentle pull ring)
+        for (let i = 0; i < gravityWells.length; i++) {
+          const gw = gravityWells[i];
+          gw.active = i < (diff.gravityCount || 0);
+          gw.group.visible = gw.active;
+          gw.pullRing.visible = gw.active;
+          gw.innerPullRing.visible = gw.active;
+          if (gw.active) {
+            const pos = pickSafeStadiumPos(8.5, R - 5.5);
+            gw.x = pos.x; gw.z = pos.z;
+            gw.telegraphTimer = TUNING.gravityWellTelegraphSec;
+            gw.group.position.set(gw.x, 1.25, gw.z);
+            gw.pullRing.position.set(gw.x, 0.09, gw.z);
+            gw.innerPullRing.position.set(gw.x, 0.10, gw.z);
           }
         }
 
@@ -2369,10 +2872,14 @@
           }
         }
 
+        const spreadQuota = Math.min(diff.botCount, diff.spreadBotCount || 0);
         for (let i = 0; i < shooterBots.length; i++) {
           const bot = shooterBots[i];
           bot.active = i < diff.botCount;
+          bot.isSpread = bot.active && (i >= diff.botCount - spreadQuota);
           bot.group.visible = bot.active; bot.ring.visible = bot.active;
+          bot.spreadKit.visible = bot.isSpread;
+          bot.fanTelegraph.visible = false;
           if (bot.active) {
             bot.orbitRadius = randomRange(7.2, R - 3.8);
             bot.angle = randomRange(0, Math.PI * 2);
@@ -2381,7 +2888,8 @@
             if (Math.hypot(bot.x - player.x, bot.z - player.z) < 7.5) {
               bot.angle += Math.PI; bot.x = Math.cos(bot.angle) * bot.orbitRadius; bot.z = Math.sin(bot.angle) * bot.orbitRadius;
             }
-            bot.fireTimer = randomRange(diff.botFireInterval * 0.75, diff.botFireInterval * 1.15);
+            const baseInterval = diff.botFireInterval * (bot.isSpread ? TUNING.spreadBotFireIntervalMult : 1.0);
+            bot.fireTimer = randomRange(baseInterval * 0.75, baseInterval * 1.15);
             bot.group.position.set(bot.x, 1.22, bot.z); bot.ring.position.set(bot.x, 0.08, bot.z);
           }
         }
@@ -2549,8 +3057,10 @@
           syncComebackAssist();
           stadiumShuffleTimer = diff.shuffleTime;
           cometSpawnTimer = Math.max(2.6, diff.cometInterval * 0.72);
+          solarFlareSpawnTimer = Math.max(3.5, TUNING.solarFlareInterval * 0.65);
           clearBotProjectiles();
           clearComets();
+          clearSolarFlares();
           shuffleStadiumObstacles(false);
           for (let i = 0; i < orbs.length; i++) respawnOrb(orbs[i], false);
 
@@ -2579,31 +3089,221 @@
           }
         }
 
-        // Space Asteroid Plasma Ridges (tumble slowly & crackle — jump or glide right over!)
-        const halfLen = SETTINGS.obstacles.hurdleLength / 2 + 0.25;
-        for (let i = 0; i < hurdles.length; i++) {
-          const h = hurdles[i]; if (!h.active) continue;
-          if (h.vaultCooldown > 0) h.vaultCooldown -= dt;
-          const pulse = 0.65 + 0.35 * (Math.floor(elapsed * 14 + i) % 2);
-          h.b1.material.opacity = pulse;
-          h.b2.material.opacity = 0.45 + 0.45 * ((Math.floor(elapsed * 18 + i) + 1) % 2);
-          // Slow ominous space-rock tumble!
-          h.rL.rotation.x = stepT * 0.9 + i; h.rL.rotation.y = stepT * 1.1;
-          h.rM.rotation.y = -stepT * 1.4 + i; h.rM.rotation.z = stepT * 0.8;
-          h.rR.rotation.x = -stepT * 1.0; h.rR.rotation.y = stepT * 0.85 + i;
+        // Tumbling Asteroids (loose organic clusters: small = jump/glide over for DODGE +15, big = steer around)
+        for (let i = 0; i < tumblingAsteroids.length; i++) {
+          const rock = tumblingAsteroids[i]; if (!rock.active) continue;
+          if (rock.dodgeCooldown > 0) rock.dodgeCooldown -= dt;
+          if (rock.telegraphTimer > 0) rock.telegraphTimer -= dt;
+          rock.group.rotation.x += rock.rx * dt;
+          rock.group.rotation.y += rock.ry * dt;
+          rock.group.rotation.z += rock.rz * dt;
+          rock.group.position.y = rock.baseY + Math.sin(stepT * 2.2 + i) * 0.10;
+          rock.ring.rotation.z = stepT * (rock.isBig ? -1.4 : 1.8);
+          const ready = rock.telegraphTimer <= 0;
+          rock.ring.material.opacity = ready ? (rock.isBig ? 0.68 : 0.48) : (0.25 + 0.55 * (Math.floor(elapsed * 16) % 2));
 
-          if (gameState.phase === 'playing') {
-            const dx = player.x - h.x, dz = player.z - h.z, c = Math.cos(-h.rotY), s = Math.sin(-h.rotY);
-            const lx = dx * c - dz * s, lz = dx * s + dz * c;
-            if (Math.abs(lx) < halfLen && Math.abs(lz) < SETTINGS.obstacles.hurdleThickness) {
-              if (player.y >= SETTINGS.obstacles.hurdleClearJumpY) {
-                if (h.vaultCooldown <= 0) { h.vaultCooldown = 1.2; awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z); }
+          if (gameState.phase === 'playing' && ready) {
+            const dx = player.x - rock.x, dz = player.z - rock.z;
+            const dist = Math.hypot(dx, dz);
+            const hitR = (rock.isBig ? TUNING.asteroidBigHitRadius : TUNING.asteroidSmallHitRadius) * TUNING.playerHitboxScale;
+            if (dist < hitR) {
+              if (!rock.isBig && player.y >= TUNING.asteroidSmallClearJumpY) {
+                if (rock.dodgeCooldown <= 0) {
+                  rock.dodgeCooldown = 1.25;
+                  awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z);
+                }
               } else {
-                const push = lz >= 0 ? 1 : -1;
-                player.vx = -Math.sin(h.rotY) * push * 8.0; player.vz = Math.cos(h.rotY) * push * 8.0;
-                damagePlayer(SETTINGS.obstacles.hurdleDamage, player.x, 1.1, player.z);
+                const nx = dist > 0.01 ? dx / dist : 1, nz = dist > 0.01 ? dz / dist : 0;
+                player.vx = nx * 8.4; player.vz = nz * 8.4;
+                damagePlayer(TUNING.asteroidDamage, rock.x, 1.1, rock.z);
               }
             }
+          }
+        }
+
+        // (a) Laser Sweeper: hovering satellite + rotating ground beam (1s faint preview -> live sweep; jump/glide over!)
+        for (let i = 0; i < laserSweepers.length; i++) {
+          const sw = laserSweepers[i]; if (!sw.active) continue;
+          if (sw.dodgeCooldown > 0) sw.dodgeCooldown -= dt;
+          sw.satGroup.rotation.y = stepT * 1.8 * sw.dir;
+          sw.satGroup.position.y = 3.2 + Math.sin(stepT * 3.0 + i) * 0.16;
+          sw.pivotRing.rotation.z = -stepT * 2.0 * sw.dir;
+
+          if (sw.warmupTimer > 0) {
+            if (gameState.phase === 'playing') sw.warmupTimer -= dt;
+            const blink = Math.floor(elapsed * 16) % 2 === 0;
+            sw.beamMat.opacity = blink ? 0.24 : 0.10;
+            sw.beamCoreMat.opacity = 0.0;
+            sw.groundStripeMat.opacity = blink ? 0.34 : 0.14;
+            sw.dropBeamMat.opacity = 0.25;
+          } else {
+            sw.angle += TUNING.laserSweeperRotSpeed * sw.dir * dt;
+            sw.beamPivot.rotation.y = -sw.angle;
+            sw.beamMat.opacity = 0.85 + 0.12 * (Math.floor(elapsed * 18) % 2);
+            sw.beamCoreMat.opacity = 0.90;
+            sw.groundStripeMat.opacity = 0.45;
+            sw.dropBeamMat.opacity = 0.65;
+
+            if (gameState.phase === 'playing') {
+              // Point-to-segment distance from player to ground beam (from (sw.x,sw.z) along (cos(angle), sin(angle)))
+              const bx = Math.cos(sw.angle), bz = Math.sin(sw.angle);
+              const px = player.x - sw.x, pz = player.z - sw.z;
+              const proj = px * bx + pz * bz;
+              if (proj >= 0.4 && proj <= TUNING.laserSweeperLength) {
+                const perp = Math.abs(-px * bz + pz * bx);
+                if (perp < TUNING.laserSweeperBeamHalfWidth) {
+                  if (player.y >= TUNING.laserSweeperClearJumpY) {
+                    if (sw.dodgeCooldown <= 0) {
+                      sw.dodgeCooldown = 1.25;
+                      awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z);
+                    }
+                  } else {
+                    damagePlayer(TUNING.laserSweeperDamage, player.x, 1.0, player.z);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // (b) Drifting Debris: tumbling hull chunks drifting across & bouncing off arena rim with visible motion trail
+        const maxDebrisR = R - 2.2;
+        for (let i = 0; i < driftingDebris.length; i++) {
+          const db = driftingDebris[i]; if (!db.active) continue;
+          if (db.dodgeCooldown > 0) db.dodgeCooldown -= dt;
+          if (db.telegraphTimer > 0) db.telegraphTimer -= dt;
+          db.x += db.vx * dt; db.z += db.vz * dt;
+          const dist = Math.hypot(db.x, db.z);
+          if (dist > maxDebrisR) {
+            const nx = db.x / dist, nz = db.z / dist;
+            db.x = nx * maxDebrisR; db.z = nz * maxDebrisR;
+            const dot = db.vx * nx + db.vz * nz;
+            if (dot > 0) { db.vx -= 2 * dot * nx; db.vz -= 2 * dot * nz; }
+          }
+          db.group.position.set(db.x, 1.08 + Math.sin(stepT * 3.0 + i) * 0.14, db.z);
+          db.group.rotation.x += db.rx * dt; db.group.rotation.y += db.ry * dt;
+          db.ring.position.set(db.x, 0.08, db.z); db.ring.rotation.z = stepT * 2.0;
+          db.beacon.visible = Math.floor(elapsed * 10 + i) % 2 === 0;
+          // Update visible motion trail behind velocity vector
+          for (let t = 0; t < db.trail.length; t++) {
+            const lag = (t + 1) * 0.22;
+            db.trail[t].position.set(db.x - db.vx * lag, 1.05, db.z - db.vz * lag);
+          }
+          const ready = db.telegraphTimer <= 0;
+          db.ring.material.opacity = ready ? 0.52 : (0.2 + 0.6 * (Math.floor(elapsed * 16) % 2));
+
+          if (gameState.phase === 'playing' && ready) {
+            if (Math.hypot(player.x - db.x, player.z - db.z) < TUNING.debrisHitRadius * TUNING.playerHitboxScale) {
+              if (player.y >= TUNING.debrisClearJumpY) {
+                if (db.dodgeCooldown <= 0) {
+                  db.dodgeCooldown = 1.3;
+                  awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z);
+                }
+              } else {
+                damagePlayer(TUNING.debrisDamage, db.x, 1.1, db.z);
+              }
+            }
+          }
+        }
+
+        // (c) Gravity Wells: swirling dark orb with visible gentle pull ring + damaging core
+        for (let i = 0; i < gravityWells.length; i++) {
+          const gw = gravityWells[i]; if (!gw.active) continue;
+          if (gw.telegraphTimer > 0) gw.telegraphTimer -= dt;
+          gw.group.rotation.y += 1.9 * dt;
+          gw.eventHorizon.rotation.z -= 3.2 * dt;
+          gw.swirlRing.rotation.z += 2.6 * dt;
+          gw.pullRing.rotation.z = -stepT * 1.6;
+          gw.innerPullRing.rotation.z = stepT * 2.8;
+          const pulse = 0.85 + 0.15 * Math.sin(elapsed * 5.0 + i);
+          gw.innerPullRing.scale.set(pulse, pulse, 1);
+
+          const ready = gw.telegraphTimer <= 0;
+          gw.pullRingMat.opacity = ready ? 0.42 : (0.15 + 0.35 * (Math.floor(elapsed * 14) % 2));
+          if (ready && Math.random() < dt * 10) {
+            const pa = Math.random() * Math.PI * 2;
+            const pr = randomRange(2.2, TUNING.gravityWellPullRadius * 0.92);
+            spawnParticle(
+              gw.x + Math.cos(pa) * pr, 0.35, gw.z + Math.sin(pa) * pr,
+              -Math.cos(pa) * 3.4, 0.4, -Math.sin(pa) * 3.4,
+              '#d9265a', 0.45, 0
+            );
+          }
+
+          if (gameState.phase === 'playing' && ready) {
+            const dx = gw.x - player.x, dz = gw.z - player.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist < TUNING.gravityWellPullRadius && dist > 0.25) {
+              // Gentle inward pull (always weaker than player thrust so it NEVER pins the shuttle!)
+              const falloff = 0.45 + 0.55 * (1 - dist / TUNING.gravityWellPullRadius);
+              const pullAccel = TUNING.gravityWellPullStrength * falloff;
+              player.vx += (dx / dist) * pullAccel * dt;
+              player.vz += (dz / dist) * pullAccel * dt;
+            }
+            if (dist < TUNING.gravityWellCoreRadius * TUNING.playerHitboxScale && player.y < 2.15) {
+              damagePlayer(TUNING.gravityWellDamage, gw.x, 1.2, gw.z);
+            }
+          }
+        }
+
+        // (d) Solar Flare Lanes: 1.5s warning floor stripe -> 0.6s plasma burst
+        if (gameState.phase === 'playing' && diff.solarFlareActive) {
+          solarFlareSpawnTimer -= dt;
+          if (solarFlareSpawnTimer <= 0) {
+            solarFlareSpawnTimer = diff.solarFlareInterval || TUNING.solarFlareInterval;
+            spawnSolarFlareLane();
+          }
+        }
+        for (let i = solarFlares.length - 1; i >= 0; i--) {
+          const sf = solarFlares[i];
+          sf.age += dt;
+          const warnT = TUNING.solarFlareWarnSec;
+          const totalT = warnT + TUNING.solarFlareBurstSec;
+
+          // Compute player's perpendicular & longitudinal distance inside this lane
+          const dx = player.x - sf.cx, dz = player.z - sf.cz;
+          const c = Math.cos(sf.angle), s = Math.sin(sf.angle);
+          const lx = dx * c + dz * s;
+          const lz = -dx * s + dz * c;
+          const insideLane = Math.abs(lx) <= sf.laneLen * 0.5 && Math.abs(lz) <= (sf.width * 0.5) * TUNING.playerHitboxScale;
+
+          if (sf.age < warnT) {
+            const p = sf.age / warnT;
+            const blink = Math.floor(sf.age * (8 + p * 14)) % 2 === 0;
+            sf.floorMat.opacity = blink ? (0.34 + p * 0.28) : 0.14;
+            sf.edgeMat.opacity = blink ? 0.92 : 0.45;
+            if (insideLane) sf.wasInside = true;
+          } else if (sf.age < totalT) {
+            if (!sf.burstTriggered) {
+              sf.burstTriggered = true;
+              sf.burstMesh.visible = true;
+              SFX.flareBurst();
+              if (TUNING.enableDamageShake) screenShake = Math.max(screenShake, 0.20);
+            }
+            const bp = (sf.age - warnT) / TUNING.solarFlareBurstSec;
+            sf.floorMat.color.set('#ff2e5b');
+            sf.floorMat.opacity = 0.78 * (1 - bp * 0.4);
+            sf.burstMat.opacity = 0.72 * (1 - bp * 0.35);
+            if (Math.random() < dt * 28) {
+              const along = randomRange(-sf.laneLen * 0.45, sf.laneLen * 0.45);
+              const px = sf.cx + along * c, pz = sf.cz + along * s;
+              spawnParticle(px, 0.5, pz, randomRange(-0.8, 0.8), randomRange(3.5, 6.5), randomRange(-0.8, 0.8), '#ffd166', 0.32, 2.0);
+            }
+            if (gameState.phase === 'playing') {
+              if (insideLane && player.y < TUNING.solarFlareClearJumpY) {
+                damagePlayer(TUNING.solarFlareDamage, player.x, 1.0, player.z);
+              } else if (sf.wasInside && !sf.dodgeAwarded && (!insideLane || player.y >= TUNING.solarFlareClearJumpY)) {
+                sf.dodgeAwarded = true;
+                awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z);
+              }
+            }
+          } else {
+            scene.remove(sf.group);
+            sf.group.traverse(function (obj) {
+              if (obj.geometry) obj.geometry.dispose();
+              if (obj.material) obj.material.dispose();
+            });
+            solarFlares.splice(i, 1);
           }
         }
 
@@ -2623,13 +3323,13 @@
           m.ring.position.set(m.x, 0.08, m.z); m.ring.rotation.z = -stepT * 2.2;
 
           if (gameState.phase === 'playing' && Math.hypot(player.x - m.x, player.z - m.z) < SETTINGS.obstacles.mineHitRadius) {
-            if (player.y >= SETTINGS.obstacles.hurdleClearJumpY) {
+            if (player.y >= SETTINGS.obstacles.mineClearJumpY) {
               if (m.jumpCooldown <= 0) { m.jumpCooldown = 1.4; awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z); }
             } else damagePlayer(SETTINGS.obstacles.mineDamage, m.x, 1.2, m.z);
           }
         }
 
-        // Rotating Shooter Bots (gradually faster & more frequent each level!)
+        // Rotating Shooter Bots (+ Spread-Shot Bot variant with longer muzzle telegraph & 3-bolt fan!)
         for (let i = 0; i < shooterBots.length; i++) {
           const bot = shooterBots[i]; if (!bot.active) continue;
           if (bot.jumpCooldown > 0) bot.jumpCooldown -= dt;
@@ -2644,19 +3344,36 @@
 
           if (gameState.phase === 'playing') {
             bot.fireTimer -= dt;
-            if (bot.fireTimer <= SETTINGS.obstacles.botTelegraphTime && bot.fireTimer > 0) {
+            const telegraphDur = bot.isSpread ? TUNING.spreadBotTelegraphSec : SETTINGS.obstacles.botTelegraphTime;
+            if (bot.fireTimer <= telegraphDur && bot.fireTimer > 0) {
               bot.muzzle.visible = Math.floor(elapsed * 22) % 2 === 0;
-              bot.muzzle.material.color.set(bot.fireTimer < 0.15 ? '#ffffff' : '#ff4268');
-            } else bot.muzzle.visible = false;
+              bot.muzzle.material.color.set(bot.fireTimer < 0.2 ? '#ffffff' : '#ff4268');
+              if (bot.isSpread) bot.fanTelegraph.visible = true;
+            } else {
+              bot.muzzle.visible = false;
+              bot.fanTelegraph.visible = false;
+            }
 
             if (bot.fireTimer <= 0) {
-              bot.fireTimer = diff.botFireInterval * randomRange(0.86, 1.15);
-              const dx = Math.sin(aimAngle), dz = Math.cos(aimAngle);
-              spawnBotProjectile(bot.x + dx * 1.25, bot.z + dz * 1.25, dx * diff.botShotSpeed, dz * diff.botShotSpeed);
-              emitPixelBurst(bot.x + dx * 1.25, 1.32, bot.z + dz * 1.25, ['#ff4268', '#c4e0ec'], 5, 3.2, 0.22);
+              const cadence = diff.botFireInterval * (bot.isSpread ? TUNING.spreadBotFireIntervalMult : 1.0);
+              bot.fireTimer = cadence * randomRange(0.86, 1.15);
+              if (bot.isSpread) {
+                SFX.spreadShoot();
+                const offsets = [-TUNING.spreadBotFanAngle, 0, TUNING.spreadBotFanAngle];
+                for (let f = 0; f < offsets.length; f++) {
+                  const a = aimAngle + offsets[f];
+                  const dx = Math.sin(a), dz = Math.cos(a);
+                  spawnBotProjectile(bot.x + dx * 1.25, bot.z + dz * 1.25, dx * diff.botShotSpeed, dz * diff.botShotSpeed, true);
+                }
+                emitPixelBurst(bot.x + Math.sin(aimAngle) * 1.25, 1.32, bot.z + Math.cos(aimAngle) * 1.25, ['#ff4268', '#ffd166', '#c4e0ec'], 9, 4.0, 0.26);
+              } else {
+                const dx = Math.sin(aimAngle), dz = Math.cos(aimAngle);
+                spawnBotProjectile(bot.x + dx * 1.25, bot.z + dz * 1.25, dx * diff.botShotSpeed, dz * diff.botShotSpeed, false);
+                emitPixelBurst(bot.x + dx * 1.25, 1.32, bot.z + dz * 1.25, ['#ff4268', '#c4e0ec'], 5, 3.2, 0.22);
+              }
             }
             if (Math.hypot(player.x - bot.x, player.z - bot.z) < SETTINGS.obstacles.botHitRadius) {
-              if (player.y >= SETTINGS.obstacles.hurdleClearJumpY) {
+              if (player.y >= SETTINGS.obstacles.mineClearJumpY) {
                 if (bot.jumpCooldown <= 0) { bot.jumpCooldown = 1.4; awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z); }
               } else damagePlayer(SETTINGS.obstacles.mineDamage, bot.x, 1.25, bot.z);
             }
@@ -3314,13 +4031,14 @@
         player.facingDir = 'up'; player.facingVecX = 0; player.facingVecZ = -1;
         player.scaleX = 1; player.scaleY = 1; player.invulnTimer = 1.0; setShipFrame('up');
 
-        clearBotProjectiles(); clearComets();
+        clearBotProjectiles(); clearComets(); clearSolarFlares();
         for (let i = 0; i < orbs.length; i++) {
           setOrbActive(orbs[i], !orbs[i].isComebackBonus);
           respawnOrb(orbs[i], false);
         }
         shuffleStadiumObstacles(false);
         cometSpawnTimer = 5.2; // Calm 5.2s head-start before the first Level 1 comet!
+        solarFlareSpawnTimer = 5.0;
 
         emitPixelBurst(0, 1.5, 0, ['#fff2c6', '#ffd166', '#c4e0ec'], 28, 7.5, 0.75);
         spawnShockwave(0, 0, '#ffd166', 6.2, 0.45, false);
