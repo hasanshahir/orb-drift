@@ -208,7 +208,8 @@
     }
 
     /* =====================================================================
-       CRISP BLACK & WHITE PIXELATED DIALOG BOXES (Intro #start-screen stays original!)
+       IMAGE-4 RETRO PIXEL OS WINDOW DIALOG BOXES (Intro #start-screen stays original!)
+       White window chrome, periwinkle body, thick black pixel outlines & - □ × bar!
        ===================================================================== */
     #upgrade-screen .pixel-panel,
     #pause-screen .pixel-panel,
@@ -216,11 +217,36 @@
     #victory-screen .pixel-panel,
     #level-toast,
     #event-banner {
-      background: #000000 !important;
-      border: 4px solid #ffffff !important;
-      box-shadow: 0 0 0 4px #000000, 6px 6px 0 0 #ffffff !important;
-      color: #ffffff !important;
+      background: #ffffff !important;
+      border: 3px solid #000000 !important;
+      box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.85), inset 0 -3px 0 0 #cbd5e1 !important;
+      color: #080914 !important;
       border-radius: 0 !important;
+      position: relative;
+    }
+
+    #upgrade-screen .pixel-panel,
+    #pause-screen .pixel-panel,
+    #gameover-screen .pixel-panel,
+    #victory-screen .pixel-panel {
+      padding-top: 44px !important;
+      background: linear-gradient(180deg, #ffffff 0px, #ffffff 28px, #000000 28px, #000000 31px, #c7d2fe 31px, #c7d2fe 100%) !important;
+    }
+
+    /* Pixel OS window control glyphs (- □ ×) in top-right of dialog titlebar */
+    #upgrade-screen .pixel-panel::after,
+    #pause-screen .pixel-panel::after,
+    #gameover-screen .pixel-panel::after,
+    #victory-screen .pixel-panel::after {
+      content: '─  □  ×';
+      position: absolute;
+      top: 7px;
+      right: 12px;
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      color: #000000;
+      letter-spacing: 0.08em;
+      pointer-events: none;
     }
 
     #upgrade-screen .card-title,
@@ -228,8 +254,8 @@
     #gameover-screen .card-title,
     #victory-screen .card-title,
     #toast-title {
-      color: #ffffff !important;
-      text-shadow: 3px 3px 0 #000000 !important;
+      color: #080914 !important;
+      text-shadow: 2px 2px 0 #ffffff !important;
     }
 
     #upgrade-screen .upgrade-subtitle,
@@ -237,36 +263,33 @@
     #toast-meta,
     #gameover-screen .score-box-label,
     #victory-screen .score-box-label {
-      color: #c8c8c8 !important;
+      color: #1e293b !important;
       text-shadow: none !important;
     }
 
     #upgrade-screen .upgrade-card {
-      background: #000000 !important;
-      border: 3px solid #ffffff !important;
-      box-shadow: 4px 4px 0 0 #ffffff !important;
-      color: #ffffff !important;
+      background: #ffffff !important;
+      border: 3px solid #000000 !important;
+      box-shadow: 4px 4px 0 0 #000000 !important;
+      color: #080914 !important;
     }
     #upgrade-screen .upgrade-card:hover {
-      background: #ffffff !important;
+      background: #fde047 !important;
       color: #000000 !important;
-      border-color: #ffffff !important;
+      border-color: #000000 !important;
       transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 0 #000000 !important;
     }
-    #upgrade-screen .upgrade-card:hover .upg-key,
-    #upgrade-screen .upgrade-card:hover .upg-name,
-    #upgrade-screen .upgrade-card:hover .upg-desc,
-    #upgrade-screen .upgrade-card:hover .upg-stacks {
-      color: #000000 !important;
+    #upgrade-screen .upgrade-card.rare {
+      background: #fef08a !important;
     }
     #upgrade-screen .upg-key,
     #upgrade-screen .upg-name,
-    #upgrade-screen .upg-desc,
     #upgrade-screen .upg-stacks {
-      color: #ffffff !important;
+      color: #080914 !important;
     }
-    #upgrade-screen .upg-desc { color: #cccccc !important; }
-    #upgrade-screen .upg-icon { filter: grayscale(1) contrast(1.4); }
+    #upgrade-screen .upg-desc { color: #334155 !important; }
+    #upgrade-screen .upg-icon { filter: none; }
 
     #upgrade-screen .upg-chip,
     #gameover-screen .upg-chip,
@@ -274,38 +297,80 @@
     #gameover-screen .score-box,
     #victory-screen .score-box,
     #victory-screen .stat-badge {
-      background: #000000 !important;
-      border: 2px solid #ffffff !important;
-      color: #ffffff !important;
-      box-shadow: none !important;
+      background: #ffffff !important;
+      border: 3px solid #000000 !important;
+      color: #080914 !important;
+      box-shadow: 3px 3px 0 0 #000000 !important;
     }
     #gameover-screen .score-box-value,
     #victory-screen .score-box-value {
-      color: #ffffff !important;
+      color: #080914 !important;
       text-shadow: none !important;
     }
 
     #pause-screen .btn-pixel,
     #gameover-screen .btn-pixel,
     #victory-screen .btn-pixel {
-      background: #ffffff !important;
-      color: #000000 !important;
-      border: 3px solid #ffffff !important;
-      box-shadow: 0 0 0 3px #000000, 4px 4px 0 0 #ffffff !important;
+      background: #4ade80 !important;
+      color: #080914 !important;
+      border: 3px solid #000000 !important;
+      box-shadow: 3px 3px 0 0 #000000 !important;
       text-shadow: none !important;
     }
     #pause-screen .btn-pixel.btn-secondary,
     #gameover-screen .btn-pixel.btn-secondary,
     #victory-screen .btn-pixel.btn-secondary {
-      background: #000000 !important;
-      color: #ffffff !important;
+      background: #f472b6 !important;
+      color: #080914 !important;
     }
     #toast-bar-outer {
-      background: #000000 !important;
-      border: 2px solid #ffffff !important;
+      background: #ffffff !important;
+      border: 2px solid #000000 !important;
     }
     #toast-bar-fill {
-      background: #ffffff !important;
+      background: #4ade80 !important;
+    }
+
+    /* Compact Active Powerup Duration Timers (top-left, non-intrusive!) */
+    #powerup-timers {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      left: max(12px, env(safe-area-inset-left, 12px));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .pwr-timer-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 112px;
+      padding: 5px 8px;
+      background: #ffffff;
+      border: 2px solid #000000;
+      box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.8);
+      color: #080914;
+      font-family: var(--pixel-font);
+      font-size: 7px;
+    }
+    .pwr-timer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .pwr-timer-bar {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border: 1px solid #000000;
+      overflow: hidden;
+    }
+    .pwr-timer-fill {
+      height: 100%;
+      background: #4ade80;
     }
 
     /* Compact Event Banner */
@@ -1081,6 +1146,7 @@
   <div id="damage-flash"></div>
   <div id="comet-warning">⚠ COMET</div>
   <div id="event-banner"></div>
+  <div id="powerup-timers"></div>
   <div id="level-toast">
     <div id="toast-badge">READY</div>
     <div id="toast-title">LEVEL 1 STARTING</div>
@@ -1912,118 +1978,277 @@
         return tex;
       }
 
-      // Deep-Black Colorful Space Nebula Sky Domes (inspired by uploaded nebula references!)
-      function createSpaceSkyTexture(isVibrantNebula) {
-        const w = 1024, h = 512;
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        const ctx = c.getContext('2d');
+      // =====================================================================
+      // HEAVY-DETAILED BAYER-DITHERED PIXEL-ART SPACE LANDSCAPES (IMAGES 2 & 3)
+      // =====================================================================
+      const BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 
-        // Pitch-black cosmic void base
-        ctx.fillStyle = isVibrantNebula ? '#020108' : '#020208';
-        ctx.fillRect(0, 0, w, h);
+      function paintPixelPlanet(ctx, cx, cy, r, pal, lx, ly, opts) {
+        opts = opts || {};
+        const lLen = Math.hypot(lx, ly, 0.55) || 1;
+        const ldx = lx / lLen, ldy = ly / lLen, ldz = 0.55 / lLen;
+        const craters = opts.craters || [];
 
-        function paintCloud(cx, cy, rx, ry, rot, innerCol, midCol) {
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(rot);
-          ctx.scale(1, ry / rx);
-          const g = ctx.createRadialGradient(0, 0, rx * 0.04, 0, 0, rx);
-          g.addColorStop(0.0, innerCol);
-          g.addColorStop(0.42, midCol);
-          g.addColorStop(1.0, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(0, 0, rx, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        ctx.globalCompositeOperation = 'screen';
-        if (!isVibrantNebula) {
-          // Base Sky (Level 1+): True pitch-black space with glowing royal-blue/indigo nebula band in camera view (ny = 0.50..0.84)!
-          paintCloud(w * 0.24, h * 0.62, 230, 95, -0.28, 'rgba(64, 96, 245, 0.42)', 'rgba(28, 36, 132, 0.16)');
-          paintCloud(w * 0.52, h * 0.66, 260, 105, -0.22, 'rgba(88, 92, 255, 0.48)', 'rgba(38, 32, 146, 0.18)');
-          paintCloud(w * 0.78, h * 0.60, 220, 95, -0.30, 'rgba(68, 72, 220, 0.38)', 'rgba(24, 22, 108, 0.14)');
-          paintCloud(w * 0.48, h * 0.64, 105, 58, -0.18, 'rgba(138, 168, 255, 0.44)', 'rgba(68, 86, 224, 0.14)');
-          paintCloud(w * 0.12, h * 0.72, 160, 78, -0.24, 'rgba(54, 72, 198, 0.28)', 'rgba(18, 24, 88, 0.10)');
-        } else {
-          // Progressive Colorful Nebula Overlay (pink, magenta, violet & electric blue clouds in camera view!)
-          paintCloud(w * 0.54, h * 0.62, 220, 95, -0.24, 'rgba(238, 86, 226, 0.62)', 'rgba(138, 32, 188, 0.20)');
-          paintCloud(w * 0.74, h * 0.58, 210, 100, 0.22, 'rgba(66, 136, 255, 0.58)', 'rgba(32, 54, 178, 0.18)');
-          paintCloud(w * 0.30, h * 0.70, 230, 95, -0.32, 'rgba(128, 56, 248, 0.52)', 'rgba(48, 18, 142, 0.18)');
-          paintCloud(w * 0.18, h * 0.58, 175, 82, 0.26, 'rgba(212, 48, 148, 0.46)', 'rgba(88, 14, 72, 0.15)');
-          paintCloud(w * 0.86, h * 0.68, 185, 88, -0.18, 'rgba(168, 72, 255, 0.48)', 'rgba(68, 24, 148, 0.15)');
-          paintCloud(w * 0.50, h * 0.64, 95, 55, -0.18, 'rgba(255, 146, 242, 0.54)', 'rgba(196, 68, 224, 0.15)');
-        }
-        ctx.globalCompositeOperation = 'source-over';
-
-        // Crisp multi-scale deep-space starfield!
-        let seed = isVibrantNebula ? 9001 : 4242;
-        function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-        const starCols = ['#ffffff', '#dbeafe', '#e9d5ff', '#fbcfe8', '#bae6fd', '#c4b5fd'];
-        const count = isVibrantNebula ? 420 : 620;
-        for (let i = 0; i < count; i++) {
-          const sx = rand() * w, sy = rand() * h;
-          const r = rand() < 0.06 ? 1.8 : (rand() < 0.25 ? 1.1 : 0.65);
-          ctx.globalAlpha = 0.45 + rand() * 0.55;
-          ctx.fillStyle = starCols[i % starCols.length];
-          ctx.beginPath();
-          ctx.arc(sx, sy, r, 0, Math.PI * 2);
-          ctx.fill();
-          if (r > 1.5) {
-            ctx.globalAlpha = 0.32;
-            ctx.beginPath();
-            ctx.arc(sx, sy, r * 2.8, 0, Math.PI * 2);
-            ctx.fill();
+        // Optional back-half tilted pixel ring
+        if (opts.ring) {
+          const rx = r * 2.15, ry = r * 0.48, tilt = opts.ringTilt || -0.34;
+          const ct = Math.cos(tilt), st = Math.sin(tilt);
+          for (let dy = -Math.ceil(rx); dy <= Math.ceil(rx); dy++) {
+            for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
+              const ux = dx * ct + dy * st;
+              const uy = -dx * st + dy * ct;
+              if (uy > 0) continue; // back half only
+              const d = Math.hypot(ux / rx, uy / ry);
+              if (d > 0.68 && d < 1.0 && Math.abs(d - 0.84) > 0.04) {
+                const px = Math.round(cx + dx), py = Math.round(cy + dy);
+                const b = BAYER4[(py & 3) < 0 ? 0 : (py & 3)][(px & 3) < 0 ? 0 : (px & 3)] / 16;
+                if (d > 0.86 || b < 0.72) {
+                  ctx.fillStyle = d > 0.86 ? opts.ringColA : opts.ringColB;
+                  ctx.fillRect(px, py, 1, 1);
+                }
+              }
+            }
           }
         }
-        ctx.globalAlpha = 1;
-        return makeSmoothTex(c);
+
+        // Sphere with 3D normal lighting + 4x4 Bayer dithering + optional bands/craters
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            const d2 = dx * dx + dy * dy;
+            if (d2 > r * r) continue;
+            const nx = dx / r, ny = dy / r;
+            const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+            let lit = nx * ldx + ny * ldy + nz * ldz;
+
+            if (opts.bands) {
+              const bandWave = Math.sin(ny * 18 + Math.sin(nx * 4) * 0.6);
+              lit += bandWave * 0.22;
+            }
+            if (craters.length) {
+              for (let c = 0; c < craters.length; c++) {
+                const cr = craters[c];
+                const cd = Math.hypot(nx - cr[0], ny - cr[1]);
+                if (cd < cr[2]) {
+                  lit -= (1 - cd / cr[2]) * 0.36;
+                  if (nx > cr[0]) lit += 0.14;
+                } else if (cd < cr[2] * 1.22) {
+                  lit += 0.10;
+                }
+              }
+            }
+
+            const px = Math.round(cx + dx), py = Math.round(cy + dy);
+            const th = (BAYER4[(py & 3) < 0 ? 0 : (py & 3)][(px & 3) < 0 ? 0 : (px & 3)] + 0.5) / 16;
+            const scaled = Math.max(0, Math.min(0.999, lit * 0.72 + 0.26)) * (pal.length - 1);
+            const idx = Math.min(pal.length - 1, Math.floor(scaled + (th - 0.5) * 0.85));
+            ctx.fillStyle = pal[Math.max(0, idx)];
+            ctx.fillRect(px, py, 1, 1);
+          }
+        }
+
+        // Optional front-half tilted pixel ring
+        if (opts.ring) {
+          const rx = r * 2.15, ry = r * 0.48, tilt = opts.ringTilt || -0.34;
+          const ct = Math.cos(tilt), st = Math.sin(tilt);
+          for (let dy = -Math.ceil(rx); dy <= Math.ceil(rx); dy++) {
+            for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
+              const ux = dx * ct + dy * st;
+              const uy = -dx * st + dy * ct;
+              if (uy <= 0) continue; // front half
+              const d = Math.hypot(ux / rx, uy / ry);
+              if (d > 0.68 && d < 1.0 && Math.abs(d - 0.84) > 0.04) {
+                const px = Math.round(cx + dx), py = Math.round(cy + dy);
+                const b = BAYER4[(py & 3) < 0 ? 0 : (py & 3)][(px & 3) < 0 ? 0 : (px & 3)] / 16;
+                if (d > 0.86 || b < 0.78) {
+                  ctx.fillStyle = d > 0.86 ? opts.ringColA : opts.ringColB;
+                  ctx.fillRect(px, py, 1, 1);
+                }
+              }
+            }
+          }
+        }
       }
 
-      // Sector 3 Deep Cosmic Prism Nebula (Teal, Ultraviolet & Magenta wisps on pure black!)
-      function createVoidBeltSkyTexture() {
-        const w = 1024, h = 512;
+      // Heavy-Detailed Pixel-Art Space Panoramas (NearestFilter crisp pixel art!)
+      function createSpaceSkyTexture(isMoltenNebula) {
+        const w = 480, h = 240;
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#010107';
+
+        // Pitch-black cosmic space base
+        ctx.fillStyle = '#03040b';
         ctx.fillRect(0, 0, w, h);
 
-        function paintCloud(cx, cy, rx, ry, rot, innerCol, midCol) {
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(rot);
-          ctx.scale(1, ry / rx);
-          const g = ctx.createRadialGradient(0, 0, rx * 0.04, 0, 0, rx);
-          g.addColorStop(0.0, innerCol);
-          g.addColorStop(0.45, midCol);
-          g.addColorStop(1.0, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(0, 0, rx, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-        ctx.globalCompositeOperation = 'screen';
-        paintCloud(w * 0.32, h * 0.44, 270, 130, -0.25, 'rgba(46, 212, 232, 0.54)', 'rgba(18, 92, 138, 0.22)');
-        paintCloud(w * 0.66, h * 0.48, 280, 140, 0.22, 'rgba(178, 72, 255, 0.56)', 'rgba(82, 24, 168, 0.24)');
-        paintCloud(w * 0.48, h * 0.58, 220, 110, -0.15, 'rgba(236, 72, 182, 0.46)', 'rgba(112, 22, 108, 0.18)');
-        ctx.globalCompositeOperation = 'source-over';
+        let seed = isMoltenNebula ? 9137 : 4242;
+        function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
 
+        if (!isMoltenNebula) {
+          // ===============================================================
+          // LANDSCAPE 1 (Image 2 Inspiration):
+          // Giant Luminous Curved Planetary Arc + Ringed Ice World + Banded Gas Giant + Space Canyon Horizon!
+          // ===============================================================
+          // 1. Stepped pixel nebula dust wisps in camera band (ny = 0.45..0.88)
+          for (let y = 90; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const nx = x / w, ny = y / h;
+              const th = (BAYER4[y & 3][x & 3] + 0.5) / 16;
+              // Giant curved sunlit planetary limb sweeping diagonally across the sky!
+              const limbDist = Math.hypot((nx - 0.68) * 1.45, (ny - 0.96) * 1.65);
+              if (limbDist < 0.62 && limbDist > 0.48) {
+                const t = (0.62 - limbDist) / 0.14;
+                if (t > 0.78 + th * 0.16) ctx.fillStyle = '#fff5cc';
+                else if (t > 0.52 + th * 0.22) ctx.fillStyle = '#7dd3fc';
+                else if (t > 0.26 + th * 0.25) ctx.fillStyle = '#1e4e6e';
+                else continue;
+                ctx.fillRect(x, y, 1, 1);
+              } else if (limbDist <= 0.48) {
+                // Dark shadowed interior of the giant planet with subtle dithered ridges
+                const band = Math.sin(limbDist * 70 + nx * 8) * 0.5 + 0.5;
+                ctx.fillStyle = band > 0.55 + th * 0.35 ? '#0f2238' : '#060c18';
+                ctx.fillRect(x, y, 1, 1);
+              } else {
+                // Subtle deep indigo cosmic dust
+                const dust = Math.sin(nx * 14 + Math.cos(ny * 10)) * Math.cos(ny * 12 - nx * 6);
+                if (dust > 0.58 + th * 0.34) {
+                  ctx.fillStyle = '#0c1836';
+                  ctx.fillRect(x, y, 1, 1);
+                }
+              }
+            }
+          }
+
+          // 2. Crisp Square Pixel Starfield
+          const starCols = ['#ffffff', '#bae6fd', '#fde68a', '#cbd5e1'];
+          for (let i = 0; i < 420; i++) {
+            const sx = Math.floor(rand() * w), sy = Math.floor(rand() * h);
+            ctx.fillStyle = starCols[i % starCols.length];
+            ctx.fillRect(sx, sy, 1, 1);
+            if (i % 24 === 0 && sx > 1 && sy > 1) {
+              ctx.fillRect(sx - 1, sy, 3, 1);
+              ctx.fillRect(sx, sy - 1, 1, 3);
+            }
+          }
+
+          // 3. Detailed Bayer-Dithered Pixel Planets (Image 2 composition in visible camera band!)
+          // Ringed ice-cream planet (upper-left)
+          paintPixelPlanet(ctx, 118, 138, 16, ['#0b1628', '#1e3a5f', '#60a5fa', '#bae6fd', '#fef9c3'], -0.7, -0.5, {
+            ring: true, ringTilt: -0.32, ringColA: '#cbd5e1', ringColB: '#475569',
+            craters: [[-0.25, -0.2, 0.25], [0.3, 0.15, 0.22]]
+          });
+          // Banded Jupiter-like amber gas giant (right)
+          paintPixelPlanet(ctx, 326, 152, 18, ['#1a0b0e', '#6b2c20', '#c26d3a', '#f5b062', '#fff1cc'], -0.65, -0.4, {
+            bands: true
+          });
+          // Cratered ember Mars moon (far right)
+          paintPixelPlanet(ctx, 386, 138, 11, ['#14080c', '#5c1f1a', '#b84a2a', '#f08a4b', '#fed7aa'], -0.75, -0.45, {
+            craters: [[-0.2, -0.15, 0.3], [0.25, 0.2, 0.25]]
+          });
+          // Small striped cyan moon
+          paintPixelPlanet(ctx, 274, 166, 7, ['#061c2c', '#0e5a78', '#38bdf8', '#a5f3fc'], -0.7, -0.4, {
+            bands: true
+          });
+
+          // 4. Distant Alto-style Jagged Space Canyon Horizon Silhouette along lower band (ny ~ 0.85..0.98)
+          for (let x = 0; x < w; x++) {
+            const ridge = Math.sin(x * 0.045) * 9 + Math.cos(x * 0.13) * 5 + Math.sin(x * 0.27) * 3;
+            const spire = (Math.abs((x % 120) - 22) < 9 || Math.abs((x % 120) - 96) < 7) ? 14 : 0;
+            const topY = Math.round(h - 18 - Math.max(0, ridge + spire));
+            ctx.fillStyle = '#07050c';
+            ctx.fillRect(x, topY, 1, h - topY);
+            // 1px warm amber canyon rim light!
+            ctx.fillStyle = '#d97736';
+            ctx.fillRect(x, topY, 1, 1);
+          }
+        } else {
+          // ===============================================================
+          // LANDSCAPE 2 (Image 3 Inspiration):
+          // Heavy Pixel-Dithered Indigo/Cobalt Nebula Clouds + Sunlit Golden-Orange Cratered Moons!
+          // ===============================================================
+          // 1. Stepped Bayer-dithered indigo/cobalt/violet pixel nebula clouds
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const nx = x / w, ny = y / h;
+              const th = (BAYER4[y & 3][x & 3] + 0.5) / 16;
+              const n1 = Math.sin(nx * 10 + Math.sin(ny * 7) * 1.4) * Math.cos(ny * 9 - Math.cos(nx * 8));
+              const n2 = Math.sin(nx * 20 - ny * 14) * 0.4;
+              const val = (n1 + n2) * 0.5 + 0.42;
+              if (val > 0.78 + th * 0.18) ctx.fillStyle = '#3b5998';
+              else if (val > 0.60 + th * 0.22) ctx.fillStyle = '#1e3268';
+              else if (val > 0.42 + th * 0.24) ctx.fillStyle = '#101a42';
+              else continue;
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+
+          // 2. Crisp Pixel Stars (white, warm gold, cyan — just like Image 3!)
+          const sCols = ['#ffffff', '#fde047', '#7dd3fc', '#f0abfc'];
+          for (let i = 0; i < 360; i++) {
+            const sx = Math.floor(rand() * w), sy = Math.floor(rand() * h);
+            ctx.fillStyle = sCols[i % sCols.length];
+            ctx.fillRect(sx, sy, i % 11 === 0 ? 2 : 1, i % 11 === 0 ? 2 : 1);
+          }
+
+          // 3. Signature Sunlit Golden-Orange Cratered Volcanic Moons (Image 3 centerpiece!)
+          paintPixelPlanet(ctx, 210, 148, 22, ['#091722', '#173042', '#7c3f2c', '#ea7a34', '#fde047', '#fffbeb'], -0.78, -0.58, {
+            craters: [[-0.35, -0.25, 0.26], [0.15, -0.35, 0.20], [0.28, 0.25, 0.30], [-0.15, 0.32, 0.22], [0.45, -0.05, 0.18]]
+          });
+          // Secondary icy-blue cratered planet (lower-right, Image 3!)
+          paintPixelPlanet(ctx, 355, 168, 26, ['#081524', '#1e3a52', '#477694', '#94c5d8', '#e0f2fe'], -0.72, -0.52, {
+            craters: [[-0.3, -0.2, 0.28], [0.2, 0.1, 0.26], [-0.1, 0.35, 0.24]]
+          });
+          // Small molten dwarf moon (lower-left)
+          paintPixelPlanet(ctx, 98, 166, 11, ['#0c1222', '#4c1d24', '#d97706', '#fef08a'], -0.75, -0.55, {
+            craters: [[-0.2, -0.15, 0.28]]
+          });
+          // Distant lavender ringed moon (upper-left)
+          paintPixelPlanet(ctx, 132, 126, 10, ['#13102b', '#3b2e78', '#818cf8', '#e0e7ff'], -0.7, -0.5, {
+            ring: true, ringTilt: 0.28, ringColA: '#c4b5fd', ringColB: '#4c1d95'
+          });
+        }
+        return makePixelTex(c);
+      }
+
+      // Landscape 3 (L8+): Heavy Pixel-Dithered Ultraviolet, Magenta & Teal Cosmic Rift!
+      function createVoidBeltSkyTexture() {
+        const w = 480, h = 240;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#03020a';
+        ctx.fillRect(0, 0, w, h);
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const nx = x / w, ny = y / h;
+            const th = (BAYER4[y & 3][x & 3] + 0.5) / 16;
+            const ribbon = Math.sin((nx * 1.8 - ny * 1.2) * Math.PI * 2);
+            const band = Math.exp(-Math.pow((ny - 0.64 + ribbon * 0.12) * 4.5, 2));
+            const swirl = 0.5 + 0.5 * Math.sin(nx * 16 + ny * 10);
+            const v = band * (0.45 + 0.55 * swirl);
+            if (v > 0.72 + th * 0.22) ctx.fillStyle = '#a855f7';
+            else if (v > 0.52 + th * 0.24) ctx.fillStyle = '#581c87';
+            else if (v > 0.34 + th * 0.26) ctx.fillStyle = '#155e75';
+            else if (v > 0.18 + th * 0.26) ctx.fillStyle = '#140c2e';
+            else continue;
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
         let seed = 7331;
         function rand3() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-        for (let i = 0; i < 460; i++) {
-          const sx = rand3() * w, sy = rand3() * h;
-          ctx.globalAlpha = 0.5 + rand3() * 0.5;
-          ctx.fillStyle = i % 3 === 0 ? '#a5f3fc' : (i % 3 === 1 ? '#e9d5ff' : '#ffffff');
-          ctx.beginPath();
-          ctx.arc(sx, sy, rand3() < 0.12 ? 1.4 : 0.75, 0, Math.PI * 2);
-          ctx.fill();
+        const cols = ['#ffffff', '#a5f3fc', '#f0abfc', '#fde047'];
+        for (let i = 0; i < 380; i++) {
+          ctx.fillStyle = cols[i % cols.length];
+          ctx.fillRect(Math.floor(rand3() * w), Math.floor(rand3() * h), 1, 1);
         }
-        ctx.globalAlpha = 1;
-        return makeSmoothTex(c);
+        paintPixelPlanet(ctx, 290, 148, 20, ['#0a061a', '#3b0764', '#9333ea', '#e879f9', '#fdf4ff'], -0.75, -0.5, {
+          ring: true, ringTilt: -0.28, ringColA: '#67e8f9', ringColB: '#4c1d95',
+          bands: true
+        });
+        paintPixelPlanet(ctx, 145, 160, 13, ['#041a24', '#0e7490', '#22d3ee', '#cffafe'], -0.7, -0.45, {
+          craters: [[-0.25, -0.2, 0.28], [0.22, 0.18, 0.25]]
+        });
+        return makePixelTex(c);
       }
 
       // Image 3 & 4 Pixel-Art Planet Surface Textures for Rotating 3D Planets!
@@ -2303,35 +2528,33 @@
             - IMAGE 3 ROTATING 3D PLANETS + IMAGE 4 LOOMING RED PLANETS & ASTEROIDS
             - SUBTLE BACKGROUND SPACESHIPS DODGING OR BLOWING UP FROM COMETS!
          ===================================================================== */
-      // Base Deep-Black Nebula Sky Dome (full crisp contrast!)
+      // Heavy-Detailed Pixel-Art Space Panoramas (subtle dimming so foreground arena pops!)
       const skyBaseMat = new THREE.MeshBasicMaterial({
-        map: createSpaceSkyTexture(false), color: '#ffffff', side: THREE.BackSide, fog: false, depthWrite: false
+        map: createSpaceSkyTexture(false), color: '#c4cede', side: THREE.BackSide, fog: false, depthWrite: false
       });
       const skyBase = new THREE.Mesh(new THREE.SphereGeometry(260, 28, 20), skyBaseMat);
       scene.add(skyBase);
 
-      // Vibrant Pink/Violet/Blue Nebula Overlay Dome (intensifies progressively with every level!)
+      // Landscape 2: Molten Crater Nebula Pixel-Art Panorama (crossfades smoothly L4+)
       const skyCrimsonMat = new THREE.MeshBasicMaterial({
         map: createSpaceSkyTexture(true),
-        color: '#ffffff',
+        color: '#ccd4e4',
         side: THREE.BackSide,
         transparent: true,
-        opacity: 0.12,
-        blending: THREE.AdditiveBlending,
+        opacity: 0.0,
         fog: false,
         depthWrite: false
       });
       const skyCrimson = new THREE.Mesh(new THREE.SphereGeometry(250, 28, 20), skyCrimsonMat);
       scene.add(skyCrimson);
 
-      // Sector 3 Cosmic Prism Nebula Overlay Dome
+      // Landscape 3: Ultraviolet & Teal Pixel-Art Cosmic Rift (crossfades L8+)
       const skyVoidBeltMat = new THREE.MeshBasicMaterial({
         map: createVoidBeltSkyTexture(),
-        color: '#ffffff',
+        color: '#ccd4e4',
         side: THREE.BackSide,
         transparent: true,
         opacity: 0.0,
-        blending: THREE.AdditiveBlending,
         fog: false,
         depthWrite: false
       });
@@ -3021,19 +3244,17 @@
           return;
         }
         const lvl = gameState.phase === 'start' ? 1 : gameState.level;
-        const sec = gameState.phase === 'start' ? 1 : getSectorForLevel(lvl);
-        // Progressively more colorful, vibrant nebula as levels rise (Level 1 -> Level 10+)!
-        const targetNebula = Math.min(1.0, 0.12 + (lvl - 1) * 0.14);
-        const targetVoid = Math.min(1.0, Math.max(0, (lvl - 6) * 0.16));
-        currentStormIntensity += (targetNebula - currentStormIntensity) * Math.min(1, dt * 1.4);
-        currentVoidIntensity += (targetVoid - currentVoidIntensity) * Math.min(1, dt * 1.4);
+        // 1. Alto-style Smooth Pixel-Art Space Landscape Crossfade (L1-3 -> L4-7 -> L8+)!
+        const targetLandscape2 = lvl >= 4 ? Math.min(1.0, (lvl - 3) * 0.45) : 0.0;
+        const targetLandscape3 = lvl >= 8 ? Math.min(1.0, (lvl - 7) * 0.45) : 0.0;
+        currentStormIntensity += (targetLandscape2 - currentStormIntensity) * Math.min(1, dt * 1.4);
+        currentVoidIntensity  += (targetLandscape3 - currentVoidIntensity)  * Math.min(1, dt * 1.4);
         const s = currentStormIntensity;
         const v = currentVoidIntensity;
 
-        // 1. Progressive Deep-Black Colorful Nebula Domes & Deep Dark Fog
-        skyCrimsonMat.opacity = s * 0.92;
+        skyCrimsonMat.opacity = s;
         skyCrimson.visible = skyCrimsonMat.opacity > 0.01;
-        skyVoidBeltMat.opacity = v * 0.78;
+        skyVoidBeltMat.opacity = v;
         skyVoidBelt.visible = skyVoidBeltMat.opacity > 0.01;
         tmpFogCol.copy(fogColorCalm).lerp(fogColorStorm, s * 0.8).lerp(fogColorVoidBelt, v * 0.7);
         scene.fog.color.copy(tmpFogCol);
@@ -4072,23 +4293,23 @@
         emitter.rotation.x = Math.PI; emitter.position.y = -0.68;
         satGroup.add(emitter);
 
-        // Single rotating ground laser beam (anchored at satellite ground projection, extending outward)
+        // Full-Height Rotating Laser Sweeper Curtain (scales with stage radius R & affects ship mid-air too!)
         const beamPivot = new THREE.Group();
         const beamLen = TUNING.laserSweeperLength;
         const beamMat = new THREE.MeshBasicMaterial({
-          color: SETTINGS.colors.sweeperBeam, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false
+          color: SETTINGS.colors.sweeperBeam, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false
         });
         const beamCoreMat = new THREE.MeshBasicMaterial({
-          color: '#fff2c6', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+          color: '#fff2c6', transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false
         });
-        const beamOuter = new THREE.Mesh(new THREE.BoxGeometry(beamLen, 0.32, 0.56), beamMat);
-        beamOuter.position.set(beamLen * 0.5, 0.52, 0);
-        const beamCore = new THREE.Mesh(new THREE.BoxGeometry(beamLen, 0.14, 0.22), beamCoreMat);
-        beamCore.position.set(beamLen * 0.5, 0.52, 0);
+        const beamOuter = new THREE.Mesh(new THREE.BoxGeometry(beamLen, 7.2, 0.54), beamMat);
+        beamOuter.position.set(beamLen * 0.5, 3.7, 0);
+        const beamCore = new THREE.Mesh(new THREE.BoxGeometry(beamLen, 7.0, 0.16), beamCoreMat);
+        beamCore.position.set(beamLen * 0.5, 3.7, 0);
         const groundStripeMat = new THREE.MeshBasicMaterial({
-          color: '#ff2e5b', transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false
+          color: '#ff2e5b', transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false
         });
-        const groundStripe = new THREE.Mesh(new THREE.PlaneGeometry(beamLen, 0.92), groundStripeMat);
+        const groundStripe = new THREE.Mesh(new THREE.PlaneGeometry(beamLen, 0.96), groundStripeMat);
         groundStripe.rotation.x = -Math.PI / 2;
         groundStripe.position.set(beamLen * 0.5, 0.10, 0);
         beamPivot.add(beamOuter, beamCore, groundStripe);
@@ -4345,20 +4566,33 @@
         });
       }
 
+      const rayColumnGeo = new THREE.CylinderGeometry(0.28, 0.28, 7.6, 6);
+      const rayCoreGeo = new THREE.CylinderGeometry(0.11, 0.11, 7.6, 6);
+
       function spawnBotProjectile(x, z, vx, vz, silent) {
         if (!silent) SFX.botShoot();
-        const aimY = player.y > 1.35 ? Math.min(4.2, SETTINGS.player.hoverBaseY + player.y * 0.78) : 1.25;
-        const mesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({ color: SETTINGS.colors.botShot }));
-        mesh.position.set(x, aimY, z); scene.add(mesh);
-        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: pixelSqTex, color: '#cf3452', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+        // Full-stage-height vertical plasma ray column — affects ship on ground AND mid-air!
+        const mesh = new THREE.Group();
+        const outer = new THREE.Mesh(rayColumnGeo, new THREE.MeshBasicMaterial({
+          color: SETTINGS.colors.botShot, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        const core = new THREE.Mesh(rayCoreGeo, new THREE.MeshBasicMaterial({
+          color: '#fff2c6', transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        mesh.add(outer, core);
+        mesh.position.set(x, 3.9, z);
+        scene.add(mesh);
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: pixelSqTex, color: '#ff3b6b', transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
         shadow.rotation.x = -Math.PI / 2; shadow.position.set(x, 0.09, z); scene.add(shadow);
-        botProjectiles.push({ mesh: mesh, shadow: shadow, x: x, y: aimY, z: z, vx: vx, vz: vz, age: 0, jumpedAwarded: false });
+        botProjectiles.push({ mesh: mesh, outer: outer, core: core, shadow: shadow, x: x, y: 3.9, z: z, vx: vx, vz: vz, age: 0, jumpedAwarded: false });
       }
 
       function clearBotProjectiles() {
         for (let i = 0; i < botProjectiles.length; i++) {
           scene.remove(botProjectiles[i].mesh); scene.remove(botProjectiles[i].shadow);
-          botProjectiles[i].mesh.material.dispose(); botProjectiles[i].shadow.material.dispose();
+          if (botProjectiles[i].outer) botProjectiles[i].outer.material.dispose();
+          if (botProjectiles[i].core) botProjectiles[i].core.material.dispose();
+          botProjectiles[i].shadow.material.dispose();
         }
         botProjectiles.length = 0;
       }
@@ -5419,45 +5653,40 @@
           }
         }
 
-        // (a) Laser Sweeper: hovering satellite + rotating ground beam (1s faint preview -> live sweep; jump/glide over!)
+        // (a) Laser Sweeper: full-height sweeping laser bar that scales with stage radius R!
+        const liveSweeperLen = Math.max(TUNING.laserSweeperLength, R - 1.2);
         for (let i = 0; i < laserSweepers.length; i++) {
           const sw = laserSweepers[i]; if (!sw.active) continue;
           if (sw.dodgeCooldown > 0) sw.dodgeCooldown -= dt;
           sw.satGroup.rotation.y = stepT * 1.8 * sw.dir;
-          sw.satGroup.position.y = 3.2 + Math.sin(stepT * 3.0 + i) * 0.16;
+          sw.satGroup.position.y = 7.4 + Math.sin(stepT * 3.0 + i) * 0.16;
           sw.pivotRing.rotation.z = -stepT * 2.0 * sw.dir;
+          sw.beamPivot.scale.x = liveSweeperLen / TUNING.laserSweeperLength;
 
           if (sw.warmupTimer > 0) {
             if (gameState.phase === 'playing') sw.warmupTimer -= dt;
             const blink = Math.floor(elapsed * 16) % 2 === 0;
-            sw.beamMat.opacity = blink ? 0.24 : 0.10;
+            sw.beamMat.opacity = blink ? 0.22 : 0.08;
             sw.beamCoreMat.opacity = 0.0;
-            sw.groundStripeMat.opacity = blink ? 0.34 : 0.14;
+            sw.groundStripeMat.opacity = blink ? 0.36 : 0.14;
             sw.dropBeamMat.opacity = 0.25;
           } else {
             sw.angle += TUNING.laserSweeperRotSpeed * sw.dir * hDt;
             sw.beamPivot.rotation.y = -sw.angle;
-            sw.beamMat.opacity = 0.85 + 0.12 * (Math.floor(elapsed * 18) % 2);
-            sw.beamCoreMat.opacity = 0.90;
-            sw.groundStripeMat.opacity = 0.45;
+            sw.beamMat.opacity = 0.48 + 0.14 * (Math.floor(elapsed * 18) % 2);
+            sw.beamCoreMat.opacity = 0.88;
+            sw.groundStripeMat.opacity = 0.55;
             sw.dropBeamMat.opacity = 0.65;
 
             if (gameState.phase === 'playing') {
-              // Point-to-segment distance from player to ground beam (from (sw.x,sw.z) along (cos(angle), sin(angle)))
+              // Full-height laser wall hits BOTH ground AND mid-air across the entire stage radius!
               const bx = Math.cos(sw.angle), bz = Math.sin(sw.angle);
               const px = player.x - sw.x, pz = player.z - sw.z;
               const proj = px * bx + pz * bz;
-              if (proj >= 0.4 && proj <= TUNING.laserSweeperLength) {
+              if (proj >= 0.4 && proj <= liveSweeperLen) {
                 const perp = Math.abs(-px * bz + pz * bx);
                 if (perp < TUNING.laserSweeperBeamHalfWidth) {
-                  if (player.y >= TUNING.laserSweeperClearJumpY) {
-                    if (sw.dodgeCooldown <= 0) {
-                      sw.dodgeCooldown = 1.25;
-                      awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z);
-                    }
-                  } else {
-                    damagePlayer(TUNING.laserSweeperDamage, player.x, 1.0, player.z);
-                  }
+                  damagePlayer(TUNING.laserSweeperDamage, player.x, SETTINGS.player.hoverBaseY + player.y, player.z);
                 }
               }
             }
@@ -5684,24 +5913,28 @@
           }
         }
 
-        // Bot Projectiles (altitude-aware so gliding high isn't a free exploit!)
+        // Bot Projectiles (full-height vertical ray columns — hit ship on ground AND mid-air!)
         for (let i = botProjectiles.length - 1; i >= 0; i--) {
           const pr = botProjectiles[i]; pr.age += dt; pr.x += pr.vx * hDt; pr.z += pr.vz * hDt;
-          const py = pr.y || 1.25;
-          pr.mesh.position.set(pr.x, py, pr.z); pr.mesh.rotation.x += 8 * dt; pr.mesh.rotation.y += 8 * dt;
+          pr.mesh.position.set(pr.x, 3.9, pr.z);
+          pr.mesh.rotation.y += 10 * dt;
           pr.shadow.position.set(pr.x, 0.09, pr.z);
-          if (Math.random() < dt * (IS_MOBILE ? 8 : 16)) spawnParticle(pr.x, py, pr.z, randomRange(-0.4, 0.4), randomRange(-0.2, 0.3), randomRange(-0.4, 0.4), '#cf3452', 0.24, 0);
+          if (Math.random() < dt * (IS_MOBILE ? 6 : 12)) spawnParticle(pr.x, randomRange(0.8, 5.8), pr.z, randomRange(-0.4, 0.4), randomRange(-0.2, 0.3), randomRange(-0.4, 0.4), '#ff3b6b', 0.22, 0);
           if (Math.hypot(pr.x, pr.z) > R + 1.5 || pr.age > 5.0) {
-            scene.remove(pr.mesh); scene.remove(pr.shadow); pr.mesh.material.dispose(); pr.shadow.material.dispose(); botProjectiles.splice(i, 1); continue;
+            scene.remove(pr.mesh); scene.remove(pr.shadow);
+            if (pr.outer) pr.outer.material.dispose();
+            if (pr.core) pr.core.material.dispose();
+            pr.shadow.material.dispose();
+            botProjectiles.splice(i, 1); continue;
           }
           if (gameState.phase === 'playing' && Math.hypot(player.x - pr.x, player.z - pr.z) < SETTINGS.obstacles.botShotHitRadius) {
             const playerWorldY = SETTINGS.player.hoverBaseY + player.y;
-            if (Math.abs(playerWorldY - py) >= 1.15) {
-              if (!pr.jumpedAwarded) { pr.jumpedAwarded = true; awardDodgeBonus(player.x, playerWorldY, player.z); }
-            } else {
-              damagePlayer(SETTINGS.obstacles.botShotDamage, pr.x, py, pr.z);
-              scene.remove(pr.mesh); scene.remove(pr.shadow); pr.mesh.material.dispose(); pr.shadow.material.dispose(); botProjectiles.splice(i, 1);
-            }
+            damagePlayer(SETTINGS.obstacles.botShotDamage, pr.x, playerWorldY, pr.z);
+            scene.remove(pr.mesh); scene.remove(pr.shadow);
+            if (pr.outer) pr.outer.material.dispose();
+            if (pr.core) pr.core.material.dispose();
+            pr.shadow.material.dispose();
+            botProjectiles.splice(i, 1);
           }
         }
 
@@ -6454,7 +6687,55 @@
         return m + ':' + (s < 10 ? '0' : '') + s;
       }
 
+      const powerupTimersEl = document.getElementById('powerup-timers');
+      let lastPowerupRenderKey = '';
+
+      function updatePowerupTimersUI() {
+        if (!powerupTimersEl) return;
+        if (gameState.phase !== 'playing') {
+          if (lastPowerupRenderKey !== '') {
+            powerupTimersEl.innerHTML = '';
+            lastPowerupRenderKey = '';
+          }
+          return;
+        }
+        const items = [];
+        if (bonusState.active) {
+          items.push({ label: '★ BONUS', val: bonusState.timeLeft.toFixed(1) + 's', pct: Math.min(100, (bonusState.timeLeft / 10.0) * 100), col: '#fde047' });
+        }
+        if (player.rainbowTrailTimer > 0) {
+          items.push({ label: '✦ PRISM', val: player.rainbowTrailTimer.toFixed(1) + 's', pct: Math.min(100, (player.rainbowTrailTimer / 7.0) * 100), col: '#f472b6' });
+        }
+        if (player.overdriveTimer > 0) {
+          items.push({ label: '⚡ BOOST', val: player.overdriveTimer.toFixed(1) + 's', pct: Math.min(100, (player.overdriveTimer / 6.5) * 100), col: '#a855f7' });
+        }
+        if (player.recoveryBoostTimer > 0) {
+          items.push({ label: '🚀 SURGE', val: player.recoveryBoostTimer.toFixed(1) + 's', pct: Math.min(100, (player.recoveryBoostTimer / 3.0) * 100), col: '#38bdf8' });
+        }
+        if (player.shieldCharges > 0) {
+          items.push({ label: '🛡 SHIELD', val: 'x' + player.shieldCharges, pct: Math.min(100, (player.shieldCharges / 3) * 100), col: '#4ade80' });
+        }
+        if (items.length === 0) {
+          if (lastPowerupRenderKey !== '') {
+            powerupTimersEl.innerHTML = '';
+            lastPowerupRenderKey = '';
+          }
+          return;
+        }
+        let html = '';
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          html += '<div class="pwr-timer-pill"><div class="pwr-timer-row"><span>' + it.label + '</span><span>' + it.val + '</span></div>' +
+            '<div class="pwr-timer-bar"><div class="pwr-timer-fill" style="width:' + Math.max(0, it.pct).toFixed(0) + '%;background:' + it.col + '"></div></div></div>';
+        }
+        if (html !== lastPowerupRenderKey) {
+          powerupTimersEl.innerHTML = html;
+          lastPowerupRenderKey = html;
+        }
+      }
+
       function updateHud() {
+        updatePowerupTimersUI();
         const maxHp = getMaxHealth();
         hudHpNumEl.textContent = String(Math.ceil(gameState.hp));
         const hpRatio = gameState.hp / Math.max(1, maxHp), hpFilled = Math.ceil(hpRatio * 10);
