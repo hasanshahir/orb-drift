@@ -1008,9 +1008,9 @@
           islandHeight:    1.25,
           rockDepth:       14,
           crystalCount:    IS_MOBILE ? 10 : 16,
-          bgCometCount:    IS_MOBILE ? 2 : 4,
-          bgShipCount:     0,
-          starCount:       IS_MOBILE ? 75 : 150,
+          bgCometCount:    IS_MOBILE ? 5 : 9,
+          bgShipCount:     IS_MOBILE ? 3 : 6,
+          starCount:       IS_MOBILE ? 120 : 240,
         },
 
         player: {
@@ -1509,113 +1509,127 @@
         return makePixelTex(c);
       }
 
-      // Image 1 & 2 Deep Space Galaxy Sky Dome (Midnight Navy + Diagonal Ice/Crimson Nebula + Pixel Stars!)
-      function createSpaceSkyTexture(isCrimsonStorm) {
-        const w = 320, h = 160;
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        const ctx = c.getContext('2d');
-        const bayer4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-
-        if (!isCrimsonStorm) {
-          // Level 1-2: Image 1 + Image 2 cosmic midnight navy with subtle galactic band & pixel stars!
-          for (let y = 0; y < h; y++) {
-            for (let x = 0; x < w; x++) {
-              const nx = x / w, ny = y / h;
-              // Swirling diagonal galaxy ribbon inspired by Image 1!
-              const diag = Math.sin((nx * 2.0 + ny * 1.4) * Math.PI * 2);
-              const cloud = Math.sin(nx * 14 + ny * 6) * Math.cos(ny * 10 - nx * 8);
-              const band = Math.exp(-Math.pow((ny - 0.42 + diag * 0.12) * 4.5, 2));
-              const crimsonWisp = Math.max(0, band * (0.5 + 0.5 * cloud));
-              const iceCore = Math.max(0, Math.exp(-Math.pow((ny - 0.42 + diag * 0.10) * 9.0, 2)) * (0.6 + 0.4 * Math.sin(nx * 12)));
-              const th = (bayer4[y & 3][x & 3] + 0.5) / 16.0;
-
-              let col = '#050b1a';
-              if (iceCore > 0.55 + th * 0.35)      col = '#4c88b8';
-              else if (crimsonWisp > 0.62 + th * 0.3) col = '#6b0f1a';
-              else if (band > 0.32 + th * 0.35)    col = '#163e7a';
-              else if (ny > 0.35 && ny < 0.72 && th < 0.45) col = '#0a1936';
-              ctx.fillStyle = col;
-              ctx.fillRect(x, y, 1, 1);
-            }
-          }
-          // Image 2 multi-color crisp pixel cross-stars!
-          let seed = 4242;
-          function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-          const starPalette = ['#c4e0ec', '#5ec8ff', '#cf3452', '#ffd166', '#9d6bff'];
-          for (let i = 0; i < 240; i++) {
-            const sx = Math.floor(rand() * w), sy = Math.floor(rand() * h);
-            const col = starPalette[i % starPalette.length];
-            ctx.fillStyle = col;
-            ctx.fillRect(sx, sy, 1, 1);
-            if (i % 9 === 0 && sx > 2 && sx < w - 3 && sy > 2 && sy < h - 3) {
-              ctx.fillStyle = col;
-              ctx.fillRect(sx - 1, sy, 3, 1); ctx.fillRect(sx, sy - 1, 1, 3);
-              ctx.fillStyle = '#ffffff'; ctx.fillRect(sx, sy, 1, 1);
-            }
-          }
-        } else {
-          // Image 4 Crimson Void Nebula Storm Dome (smoothly fades in on higher levels!)
-          for (let y = 0; y < h; y++) {
-            for (let x = 0; x < w; x++) {
-              const nx = x / w, ny = y / h;
-              const swirl = Math.sin(nx * 10 + Math.sin(ny * 8)) * Math.cos(ny * 9 + Math.cos(nx * 12));
-              const cloud = 0.5 + 0.5 * swirl;
-              const th = (bayer4[y & 3][x & 3] + 0.5) / 16.0;
-              let col = '#1b0210';
-              if (cloud > 0.72 + th * 0.22)      col = '#cf3452';
-              else if (cloud > 0.50 + th * 0.25) col = '#7a0c26';
-              else if (cloud > 0.28 + th * 0.25) col = '#420519';
-              ctx.fillStyle = col;
-              ctx.fillRect(x, y, 1, 1);
-            }
-          }
-          let seed = 9001;
-          function rand2() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-          for (let i = 0; i < 160; i++) {
-            const sx = Math.floor(rand2() * w), sy = Math.floor(rand2() * h);
-            ctx.fillStyle = i % 3 === 0 ? '#ff9aa8' : '#ff335c';
-            ctx.fillRect(sx, sy, 1, 1);
-            if (i % 10 === 0 && sx > 1 && sx < w - 2 && sy > 1 && sy < h - 2) {
-              ctx.fillStyle = '#ffffff'; ctx.fillRect(sx, sy, 1, 1);
-            }
-          }
-        }
-        return makePixelTex(c);
+      function makeSmoothTex(canvas) {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        tex.needsUpdate = true;
+        return tex;
       }
 
-      // Sector 3 "Void Belt" Cool Violet/Teal Deep-Space Sky Dome (ZERO crimson so hazards stay hyper-readable!)
-      function createVoidBeltSkyTexture() {
-        const w = 320, h = 160;
+      // Deep-Black Colorful Space Nebula Sky Domes (inspired by uploaded nebula references!)
+      function createSpaceSkyTexture(isVibrantNebula) {
+        const w = 1024, h = 512;
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
         const ctx = c.getContext('2d');
-        const bayer4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const nx = x / w, ny = y / h;
-            const ribbon = Math.sin((nx * 1.6 - ny * 1.1) * Math.PI * 2);
-            const swirl = Math.sin(nx * 9 + Math.cos(ny * 7)) * Math.cos(ny * 8 - nx * 6);
-            const band = Math.exp(-Math.pow((ny - 0.46 + ribbon * 0.14) * 3.8, 2));
-            const tealWisp = Math.max(0, band * (0.5 + 0.5 * swirl));
-            const th = (bayer4[y & 3][x & 3] + 0.5) / 16.0;
-            let col = '#070818';
-            if (tealWisp > 0.68 + th * 0.24)      col = '#22596e';
-            else if (band > 0.44 + th * 0.30)     col = '#281d52';
-            else if (band > 0.22 + th * 0.32)     col = '#161233';
-            ctx.fillStyle = col;
-            ctx.fillRect(x, y, 1, 1);
+
+        // Pitch-black cosmic void base
+        ctx.fillStyle = isVibrantNebula ? '#020108' : '#020208';
+        ctx.fillRect(0, 0, w, h);
+
+        function paintCloud(cx, cy, rx, ry, rot, innerCol, midCol) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.scale(1, ry / rx);
+          const g = ctx.createRadialGradient(0, 0, rx * 0.04, 0, 0, rx);
+          g.addColorStop(0.0, innerCol);
+          g.addColorStop(0.42, midCol);
+          g.addColorStop(1.0, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.globalCompositeOperation = 'screen';
+        if (!isVibrantNebula) {
+          // Base Sky (Level 1+): True pitch-black space with glowing royal-blue/indigo nebula band in camera view (ny = 0.50..0.84)!
+          paintCloud(w * 0.24, h * 0.62, 230, 95,  -0.28, 'rgba(64, 96, 245, 0.42)', 'rgba(28, 36, 132, 0.16)');
+          paintCloud(w * 0.52, h * 0.66, 260, 105, -0.22, 'rgba(88, 92, 255, 0.48)', 'rgba(38, 32, 146, 0.18)');
+          paintCloud(w * 0.78, h * 0.60, 220, 95,  -0.30, 'rgba(68, 72, 220, 0.38)', 'rgba(24, 22, 108, 0.14)');
+          paintCloud(w * 0.48, h * 0.64, 105, 58,  -0.18, 'rgba(138, 168, 255, 0.44)', 'rgba(68, 86, 224, 0.14)');
+          paintCloud(w * 0.12, h * 0.72, 160, 78,  -0.24, 'rgba(54, 72, 198, 0.28)', 'rgba(18, 24, 88, 0.10)');
+        } else {
+          // Progressive Colorful Nebula Overlay (pink, magenta, violet & electric blue clouds in camera view!)
+          paintCloud(w * 0.54, h * 0.62, 220, 95,  -0.24, 'rgba(238, 86, 226, 0.62)', 'rgba(138, 32, 188, 0.20)');
+          paintCloud(w * 0.74, h * 0.58, 210, 100,  0.22, 'rgba(66, 136, 255, 0.58)', 'rgba(32, 54, 178, 0.18)');
+          paintCloud(w * 0.30, h * 0.70, 230, 95,  -0.32, 'rgba(128, 56, 248, 0.52)', 'rgba(48, 18, 142, 0.18)');
+          paintCloud(w * 0.18, h * 0.58, 175, 82,   0.26, 'rgba(212, 48, 148, 0.46)', 'rgba(88, 14, 72, 0.15)');
+          paintCloud(w * 0.86, h * 0.68, 185, 88,  -0.18, 'rgba(168, 72, 255, 0.48)', 'rgba(68, 24, 148, 0.15)');
+          paintCloud(w * 0.50, h * 0.64, 95,  55,  -0.18, 'rgba(255, 146, 242, 0.54)', 'rgba(196, 68, 224, 0.15)');
+        }
+        ctx.globalCompositeOperation = 'source-over';
+
+        // Crisp multi-scale deep-space starfield!
+        let seed = isVibrantNebula ? 9001 : 4242;
+        function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+        const starCols = ['#ffffff', '#dbeafe', '#e9d5ff', '#fbcfe8', '#bae6fd', '#c4b5fd'];
+        const count = isVibrantNebula ? 420 : 620;
+        for (let i = 0; i < count; i++) {
+          const sx = rand() * w, sy = rand() * h;
+          const r = rand() < 0.06 ? 1.8 : (rand() < 0.25 ? 1.1 : 0.65);
+          ctx.globalAlpha = 0.45 + rand() * 0.55;
+          ctx.fillStyle = starCols[i % starCols.length];
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+          if (r > 1.5) {
+            ctx.globalAlpha = 0.32;
+            ctx.beginPath();
+            ctx.arc(sx, sy, r * 2.8, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
+        ctx.globalAlpha = 1;
+        return makeSmoothTex(c);
+      }
+
+      // Sector 3 Deep Cosmic Prism Nebula (Teal, Ultraviolet & Magenta wisps on pure black!)
+      function createVoidBeltSkyTexture() {
+        const w = 1024, h = 512;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#010107';
+        ctx.fillRect(0, 0, w, h);
+
+        function paintCloud(cx, cy, rx, ry, rot, innerCol, midCol) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.scale(1, ry / rx);
+          const g = ctx.createRadialGradient(0, 0, rx * 0.04, 0, 0, rx);
+          g.addColorStop(0.0, innerCol);
+          g.addColorStop(0.45, midCol);
+          g.addColorStop(1.0, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.globalCompositeOperation = 'screen';
+        paintCloud(w * 0.32, h * 0.44, 270, 130, -0.25, 'rgba(46, 212, 232, 0.54)', 'rgba(18, 92, 138, 0.22)');
+        paintCloud(w * 0.66, h * 0.48, 280, 140,  0.22, 'rgba(178, 72, 255, 0.56)', 'rgba(82, 24, 168, 0.24)');
+        paintCloud(w * 0.48, h * 0.58, 220, 110, -0.15, 'rgba(236, 72, 182, 0.46)', 'rgba(112, 22, 108, 0.18)');
+        ctx.globalCompositeOperation = 'source-over';
+
         let seed = 7331;
         function rand3() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-        const voidStars = ['#a8e3f0', '#94b8d4', '#a78bfa', '#7dd3fc'];
-        for (let i = 0; i < 150; i++) {
-          const sx = Math.floor(rand3() * w), sy = Math.floor(rand3() * h);
-          ctx.fillStyle = voidStars[i % voidStars.length];
-          ctx.fillRect(sx, sy, 1, 1);
+        for (let i = 0; i < 460; i++) {
+          const sx = rand3() * w, sy = rand3() * h;
+          ctx.globalAlpha = 0.5 + rand3() * 0.5;
+          ctx.fillStyle = i % 3 === 0 ? '#a5f3fc' : (i % 3 === 1 ? '#e9d5ff' : '#ffffff');
+          ctx.beginPath();
+          ctx.arc(sx, sy, rand3() < 0.12 ? 1.4 : 0.75, 0, Math.PI * 2);
+          ctx.fill();
         }
-        return makePixelTex(c);
+        ctx.globalAlpha = 1;
+        return makeSmoothTex(c);
       }
 
       // Image 3 & 4 Pixel-Art Planet Surface Textures for Rotating 3D Planets!
@@ -1861,10 +1875,10 @@
       applyPixelResolution();
 
       const scene = new THREE.Scene();
-      const fogColorCalm = new THREE.Color(SETTINGS.colors.navy);
-      const fogColorStorm = new THREE.Color(SETTINGS.colors.stormFog);
-      const fogColorVoidBelt = new THREE.Color('#120e28');
-      scene.fog = new THREE.FogExp2(SETTINGS.colors.navy, 0.0085);
+      const fogColorCalm = new THREE.Color('#03030c');
+      const fogColorStorm = new THREE.Color('#070214');
+      const fogColorVoidBelt = new THREE.Color('#030512');
+      scene.fog = new THREE.FogExp2('#03030c', 0.0055);
 
       const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 420);
       camera.position.set(0, SETTINGS.camera.offsetY, SETTINGS.camera.offsetZ);
@@ -1895,33 +1909,35 @@
             - IMAGE 3 ROTATING 3D PLANETS + IMAGE 4 LOOMING RED PLANETS & ASTEROIDS
             - SUBTLE BACKGROUND SPACESHIPS DODGING OR BLOWING UP FROM COMETS!
          ===================================================================== */
-      // Base Space Galaxy Sky Dome (Image 1 & 2) — muted contrast so gameplay objects pop!
+      // Base Deep-Black Nebula Sky Dome (full crisp contrast!)
       const skyBaseMat = new THREE.MeshBasicMaterial({
-        map: createSpaceSkyTexture(false), color: '#a8b5cc', side: THREE.BackSide, fog: false, depthWrite: false
+        map: createSpaceSkyTexture(false), color: '#ffffff', side: THREE.BackSide, fog: false, depthWrite: false
       });
       const skyBase = new THREE.Mesh(new THREE.SphereGeometry(260, 28, 20), skyBaseMat);
       scene.add(skyBase);
 
-      // Image 4 Crimson Void Storm Overlay Dome (fades in smoothly for Sector 2 Crimson Nebula)
+      // Vibrant Pink/Violet/Blue Nebula Overlay Dome (intensifies progressively with every level!)
       const skyCrimsonMat = new THREE.MeshBasicMaterial({
         map: createSpaceSkyTexture(true),
-        color: '#a88a96',
+        color: '#ffffff',
         side: THREE.BackSide,
         transparent: true,
-        opacity: 0.0,
+        opacity: 0.12,
+        blending: THREE.AdditiveBlending,
         fog: false,
         depthWrite: false
       });
       const skyCrimson = new THREE.Mesh(new THREE.SphereGeometry(250, 28, 20), skyCrimsonMat);
       scene.add(skyCrimson);
 
-      // Sector 3 "Void Belt" Cool Violet/Teal Overlay Dome (NO crimson backgrounds!)
+      // Sector 3 Cosmic Prism Nebula Overlay Dome
       const skyVoidBeltMat = new THREE.MeshBasicMaterial({
         map: createVoidBeltSkyTexture(),
-        color: '#a8b8d0',
+        color: '#ffffff',
         side: THREE.BackSide,
         transparent: true,
         opacity: 0.0,
+        blending: THREE.AdditiveBlending,
         fog: false,
         depthWrite: false
       });
@@ -1956,20 +1972,24 @@
       });
       scene.add(new THREE.Points(starGeo, starMat));
 
-      // --- Image 3 Rotating 3D Pixel Planets in Deep Space! (toned down so arena pops) ---
+      // --- Clear, Crisp 3D Planets positioned directly inside the angled camera view! ---
       const rotatingPlanets = [];
 
-      // 1. Giant Ringed Cobalt Gas Planet (upper-right deep space)
+      // 1. Giant Ringed Cobalt Gas Planet (upper-right behind stadium, crystal clear!)
       const ringedGroup = new THREE.Group();
-      ringedGroup.position.set(58, 30, -115);
+      ringedGroup.position.set(38, -8, -68);
+      const ringedTex = createPlanetSurfaceTexture('cobalt-gas');
+      ringedTex.minFilter = THREE.LinearFilter; ringedTex.magFilter = THREE.LinearFilter;
       const ringedSphere = new THREE.Mesh(
-        new THREE.SphereGeometry(18, 20, 14),
-        new THREE.MeshStandardMaterial({ map: createPlanetSurfaceTexture('cobalt-gas'), color: '#9ab0c7', roughness: 0.85, fog: false })
+        new THREE.SphereGeometry(11.5, 28, 20),
+        new THREE.MeshStandardMaterial({ map: ringedTex, color: '#ffffff', emissive: '#1d4ed8', emissiveIntensity: 0.32, roughness: 0.6, fog: false })
       );
       ringedGroup.add(ringedSphere);
+      const pRingTex = createPlanetRingTexture();
+      pRingTex.minFilter = THREE.LinearFilter; pRingTex.magFilter = THREE.LinearFilter;
       const planetRing = new THREE.Mesh(
-        new THREE.PlaneGeometry(58, 58),
-        new THREE.MeshBasicMaterial({ map: createPlanetRingTexture(), color: '#8ea8c2', transparent: true, opacity: 0.58, side: THREE.DoubleSide, fog: false, depthWrite: false })
+        new THREE.PlaneGeometry(38, 38),
+        new THREE.MeshBasicMaterial({ map: pRingTex, color: '#e0f2fe', transparent: true, opacity: 0.92, side: THREE.DoubleSide, fog: false, depthWrite: false })
       );
       planetRing.rotation.x = Math.PI * 0.42;
       planetRing.rotation.y = 0.25;
@@ -1978,21 +1998,25 @@
       scene.add(ringedGroup);
       rotatingPlanets.push({ mesh: ringedSphere, group: ringedGroup, spin: 0.16 });
 
-      // 2. Cratered Icy-Blue Moon (lower-left/horizon deep space — Image 3 homage!)
+      // 2. Cratered Icy-Blue Moon (upper-left behind stadium, sharp & luminous!)
+      const iceMoonTex = createPlanetSurfaceTexture('ice-moon');
+      iceMoonTex.minFilter = THREE.LinearFilter; iceMoonTex.magFilter = THREE.LinearFilter;
       const iceMoon = new THREE.Mesh(
-        new THREE.SphereGeometry(13, 18, 14),
-        new THREE.MeshStandardMaterial({ map: createPlanetSurfaceTexture('ice-moon'), color: '#9eb4c9', roughness: 0.88, fog: false })
+        new THREE.SphereGeometry(9.0, 24, 18),
+        new THREE.MeshStandardMaterial({ map: iceMoonTex, color: '#ffffff', emissive: '#38bdf8', emissiveIntensity: 0.28, roughness: 0.68, fog: false })
       );
-      iceMoon.position.set(-68, 18, -108);
+      iceMoon.position.set(-40, -11, -66);
       scene.add(iceMoon);
       rotatingPlanets.push({ mesh: iceMoon, spin: -0.22 });
 
-      // 3. Crimson-Rose Dwarf Planet (far left-back)
+      // 3. Vivid Rose-Violet Dwarf Planet (far center-left behind stadium!)
+      const dwarfTex = createPlanetSurfaceTexture('crimson-dwarf');
+      dwarfTex.minFilter = THREE.LinearFilter; dwarfTex.magFilter = THREE.LinearFilter;
       const crimsonDwarf = new THREE.Mesh(
-        new THREE.SphereGeometry(6.5, 16, 12),
-        new THREE.MeshStandardMaterial({ map: createPlanetSurfaceTexture('crimson-dwarf'), color: '#a87d88', emissive: '#4a0b14', emissiveIntensity: 0.28, roughness: 0.8, fog: false })
+        new THREE.SphereGeometry(5.8, 22, 16),
+        new THREE.MeshStandardMaterial({ map: dwarfTex, color: '#ffffff', emissive: '#c026d3', emissiveIntensity: 0.42, roughness: 0.64, fog: false })
       );
-      crimsonDwarf.position.set(-22, 42, -130);
+      crimsonDwarf.position.set(-14, -6, -82);
       scene.add(crimsonDwarf);
       rotatingPlanets.push({ mesh: crimsonDwarf, spin: 0.34 });
 
@@ -2015,24 +2039,23 @@
       const bgAsteroids = [];
       const bgAstMat = new THREE.MeshStandardMaterial({ color: '#420519', transparent: true, opacity: 0.0, fog: false });
 
-      // --- Image 2 Falling Background Shooting Comets (diagonal pixel comets with dotted tails!) ---
+      // --- Clear Bright Background Shooting Comets ---
       const bgComets = [];
-      const bgCometCols = ['#c4e0ec', '#5ec8ff', '#cf3452', '#ffd166'];
+      const bgCometCols = ['#ffffff', '#7dd3fc', '#f0abfc', '#fde047'];
       for (let i = 0; i < SETTINGS.world.bgCometCount; i++) {
         const col = bgCometCols[i % bgCometCols.length];
         const head = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: pixelSqTex, color: col, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, fog: false, depthWrite: false
+          map: pixelStarTex, color: col, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, fog: false, depthWrite: false
         }));
-        head.scale.set(2.0, 2.0, 1);
+        head.scale.set(2.8, 2.8, 1);
         scene.add(head);
 
-        // 5 pixel-stepped dotted tail segments (just like Image 2!)
         const tail = [];
         for (let t = 0; t < 5; t++) {
           const dot = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: pixelSqTex, color: col, transparent: true, opacity: 0.72 - t * 0.13, blending: THREE.AdditiveBlending, fog: false, depthWrite: false
+            map: pixelSqTex, color: col, transparent: true, opacity: 0.88 - t * 0.15, blending: THREE.AdditiveBlending, fog: false, depthWrite: false
           }));
-          const s = 1.4 - t * 0.22;
+          const s = 1.65 - t * 0.25;
           dot.scale.set(s, s, 1);
           scene.add(dot);
           tail.push(dot);
@@ -2044,36 +2067,36 @@
       }
 
       function resetBgComet(c, initial) {
-        c.x = randomRange(-85, 115);
-        c.y = initial ? randomRange(-15, 78) : randomRange(48, 86);
-        c.z = randomRange(-135, -48);
-        const spd = randomRange(18, 34);
+        c.x = randomRange(-55, 75);
+        c.y = initial ? randomRange(-26, 4) : randomRange(-4, 10);
+        c.z = randomRange(-82, -46);
+        const spd = randomRange(16, 28);
         c.vx = -spd * randomRange(0.75, 1.05);
-        c.vy = -spd * randomRange(0.55, 0.85);
+        c.vy = -spd * randomRange(0.42, 0.70);
         c.vz = randomRange(-2, 2);
       }
 
-      // --- Subtle Distant Background Spaceships (dodge OR blow up from background comets!) ---
+      // --- Clear Distant Background Spaceships (cruising right across visible space behind arena!) ---
       const bgShips = [];
       const bgExplosions = [];
       for (let i = 0; i < SETTINGS.world.bgShipCount; i++) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: bgShipTex, transparent: true, opacity: 0.72, fog: false, depthWrite: false
+          map: bgShipTex, color: '#ffffff', transparent: true, opacity: 0.96, fog: false, depthWrite: false
         }));
-        sp.scale.set(3.4, 2.3, 1);
+        sp.scale.set(4.8, 3.2, 1);
         scene.add(sp);
         const shipObj = {
           sprite: sp,
-          x: randomRange(-85, 85),
-          y: randomRange(-6, 44),
-          z: randomRange(-118, -56),
+          x: randomRange(-55, 55),
+          y: randomRange(-22, -2),
+          z: randomRange(-74, -44),
           vx: (i % 2 === 0 ? 1 : -1) * randomRange(5.5, 10.5),
-          vy: randomRange(-0.8, 0.8),
+          vy: randomRange(-0.6, 0.6),
           dodgeTimer: 0,
           respawnTimer: 0,
           alive: true
         };
-        if (shipObj.vx < 0) shipObj.sprite.scale.x = -3.4;
+        if (shipObj.vx < 0) shipObj.sprite.scale.x = -4.8;
         bgShips.push(shipObj);
       }
 
@@ -2305,6 +2328,7 @@
         jumpHeld: false, isGliding: false, glideSoundTimer: 0,
         glideFuel: SETTINGS.player.glideMaxFuel,
         overdriveTimer: 0,
+        rainbowTrailTimer: 0,
         facingDir: 'up', facingVecX: 0, facingVecZ: -1, scaleX: 1, scaleY: 1,
         trailTimer: 0, ghostTimer: 0, invulnTimer: 0,
         shieldCharges: 0, recoveryBoostTimer: 0
@@ -2471,50 +2495,37 @@
       const tmpAstEm = new THREE.Color();
 
       function updateLevelAtmosphere(dt) {
-        const sec = gameState.phase === 'start' ? 1 : getSectorForLevel(gameState.level);
-        const targetStorm = (sec === 2) ? 0.85 : 0.0;
-        const targetVoid  = (sec === 3) ? 1.0 : 0.0;
-        currentStormIntensity += (targetStorm - currentStormIntensity) * Math.min(1, dt * 1.8);
-        currentVoidIntensity  += (targetVoid  - currentVoidIntensity)  * Math.min(1, dt * 1.8);
+        const lvl = gameState.phase === 'start' ? 1 : gameState.level;
+        const sec = gameState.phase === 'start' ? 1 : getSectorForLevel(lvl);
+        // Progressively more colorful, vibrant nebula as levels rise (Level 1 -> Level 10+)!
+        const targetNebula = Math.min(1.0, 0.12 + (lvl - 1) * 0.14);
+        const targetVoid   = Math.min(1.0, Math.max(0, (lvl - 6) * 0.16));
+        currentStormIntensity += (targetNebula - currentStormIntensity) * Math.min(1, dt * 1.4);
+        currentVoidIntensity  += (targetVoid   - currentVoidIntensity)  * Math.min(1, dt * 1.4);
         const s = currentStormIntensity;
         const v = currentVoidIntensity;
 
-        // 1. Crossfade Sector Sky Domes & Fog (Sector 3 has ZERO crimson background!)
-        skyCrimsonMat.opacity = s * 0.78;
-        skyVoidBeltMat.opacity = v * 0.92;
-        tmpFogCol.copy(fogColorCalm).lerp(fogColorStorm, s).lerp(fogColorVoidBelt, v);
+        // 1. Progressive Deep-Black Colorful Nebula Domes & Deep Dark Fog
+        skyCrimsonMat.opacity = s * 0.92;
+        skyVoidBeltMat.opacity = v * 0.78;
+        tmpFogCol.copy(fogColorCalm).lerp(fogColorStorm, s * 0.8).lerp(fogColorVoidBelt, v * 0.7);
         scene.fog.color.copy(tmpFogCol);
 
-        // 2. Sector 2 Looming Crimson Planets (hidden in Sector 1 & Sector 3!) & Sector-tinted Background Asteroids
-        loomingMainMat.opacity = Math.max(0, (s - 0.12) / 0.88) * 0.72 * (1 - v);
-        loomingSubMat.opacity  = Math.max(0, (s - 0.25) / 0.75) * 0.66 * (1 - v);
-        loomingMain.position.y = 78 - s * 22;
-        loomingSub.position.y  = 72 - s * 16;
+        // 2. Shift lighting & stadium rim glow gently per level
+        crimsonRimLight.intensity = 0.72 + s * 0.45;
+        keyLight.intensity = 1.08;
+        if (!bonusState.active) {
+          tmpRimCol.copy(rimIceCol).lerp(rimVoidCol, s * 0.65);
+          rimMatMain.color.copy(tmpRimCol);
+        }
 
-        // Background asteroids: crimson-lit in Sector 2, ice-blue in Sector 3!
-        const astVis = Math.max(s * 0.85, v * 0.78);
-        bgAstMat.opacity = astVis;
-        tmpAstCol.copy(bgAstCrimsonCol).lerp(bgAstIceCol, v);
-        tmpAstEm.copy(bgAstCrimsonEmissive).lerp(bgAstIceEmissive, v);
-        bgAstMat.color.copy(tmpAstCol);
-        bgAstMat.emissive.copy(tmpAstEm);
-
-        // 3. Shift lighting & stadium rim glow per Sector (gameplay hazard/pickup colors NEVER change!)
-        crimsonRimLight.intensity = 0.72 + s * 0.95 - v * 0.28;
-        keyLight.intensity = 1.05 - s * 0.25 + v * 0.10;
-        tmpRimCol.copy(rimIceCol).lerp(rimRedCol, s * 0.70).lerp(rimVoidCol, v * 0.85);
-        rimMatMain.color.copy(tmpRimCol);
-
-        // 4. Sector-themed HUD Panel tint (no crimson vignette in Sector 1 or Sector 3!)
+        // 3. Dark cosmic HUD tint (no washed-out red haze!)
         const rootStyle = document.documentElement.style;
-        rootStyle.setProperty('--crimson-storm', (s * 0.70 * (1 - v)).toFixed(3));
-        const rBg = Math.round(10 + s * 46 + v * 14);
-        const gBg = Math.round(25 - s * 16 - v * 8);
-        const bBg = Math.round(54 - s * 28 + v * 16);
-        rootStyle.setProperty('--ui-panel', 'rgba(' + rBg + ',' + gBg + ',' + bBg + ',0.90)');
-        rootStyle.setProperty('--ui-border', v > 0.5 ? '#7dd3fc' : (s > 0.45 ? '#cf3452' : '#c4e0ec'));
-        rootStyle.setProperty('--ui-outer', v > 0.5 ? '#4c1d95' : (s > 0.35 ? '#6b0f1a' : '#163e7a'));
-        rootStyle.setProperty('--ui-glow', v > 0.5 ? 'rgba(125, 211, 252, 0.30)' : (s > 0.35 ? 'rgba(207, 52, 82, 0.35)' : 'rgba(196, 224, 236, 0.25)'));
+        rootStyle.setProperty('--crimson-storm', '0');
+        rootStyle.setProperty('--ui-panel', 'rgba(7, 10, 26, 0.90)');
+        rootStyle.setProperty('--ui-border', v > 0.4 ? '#c084fc' : (s > 0.4 ? '#7dd3fc' : '#c4e0ec'));
+        rootStyle.setProperty('--ui-outer', v > 0.4 ? '#581c87' : '#1e3a8a');
+        rootStyle.setProperty('--ui-glow', v > 0.4 ? 'rgba(192, 132, 252, 0.30)' : 'rgba(125, 211, 252, 0.26)');
       }
 
       /* =====================================================================
@@ -2623,10 +2634,12 @@
          10B. STAGE POWERUPS (SHIELD · OVERDRIVE · REPAIR) — SUPER NOTICEABLE!
          ===================================================================== */
       const POWERUP_TYPES = [
+        { id: 'prism',     label: 'PRISM TRAIL!',    color: '#ff3df0', ring: '#2ef2ff' },
         { id: 'shield',    label: 'SHIELD +1!',      color: '#4ce8ff', ring: '#e0fbff' },
         { id: 'overdrive', label: 'OVERDRIVE 2X!',   color: '#c084fc', ring: '#f5d0fe' },
         { id: 'repair',    label: 'REPAIR +30 HP!',  color: '#4ade80', ring: '#dcfce7' }
       ];
+      const RAINBOW_TRAIL_COLORS = ['#ff3df0', '#2ef2ff', '#ffe84d', '#4ade80', '#a855f7', '#ff6b6b'];
 
       const shieldOrbGroup = new THREE.Group();
       const shieldCoreMat = new THREE.MeshStandardMaterial({ color: '#4ce8ff', emissive: '#4ce8ff', emissiveIntensity: 1.0, roughness: 0.15, flatShading: true });
@@ -2712,12 +2725,17 @@
         const dist = Math.hypot(player.x - shieldOrbState.x, player.z - shieldOrbState.z);
         if (dist < SETTINGS.gameplay.collectRadius + 0.55 && player.y < 3.4) {
           const kind = shieldOrbState.kind;
-          if (kind.id === 'shield') {
+          if (kind.id === 'prism') {
+            SFX.powerup();
+            player.rainbowTrailTimer = 7.0;
+            player.overdriveTimer = Math.max(player.overdriveTimer, 4.5);
+          } else if (kind.id === 'shield') {
             SFX.shieldPickup();
             player.shieldCharges = Math.min(3, player.shieldCharges + 1);
           } else if (kind.id === 'overdrive') {
             SFX.powerup();
             player.overdriveTimer = 6.5;
+            player.rainbowTrailTimer = Math.max(player.rainbowTrailTimer, 6.5);
           } else if (kind.id === 'repair') {
             SFX.powerup();
             gameState.hp = Math.min(getMaxHealth(), gameState.hp + 30);
@@ -3637,25 +3655,27 @@
           base.cometEnabled = true;
           base.cometInterval = 5.2;
         } else if (lvl === 4) {
-          base.objective = 'survive';
-          base.durationSec = 30;
+          base.objective = 'collect';
+          base.quota = 480;
+          base.durationSec = 42;
           base.asteroidCount = 3;
           base.mineCount = 1;
           base.botCount = 1;
           base.sweeperCount = 1;
           base.cometEnabled = true;
-          base.cometInterval = 4.8;
+          base.cometInterval = 4.6;
         } else if (lvl === 5) {
-          base.objective = 'survive';
+          base.objective = 'collect';
           base.setPieceTitle = 'COMET STORM';
           base.isRareReward = true;
           base.bypassPacing = true;
-          base.durationSec = 20;
+          base.quota = 420;
+          base.durationSec = 36;
           base.asteroidCount = 2;
           base.mineCount = 0;
           base.botCount = 0;
           base.cometEnabled = true;
-          base.cometInterval = 1.05;
+          base.cometInterval = 1.25;
           base.cometMinR = 1.45;
           base.cometMaxR = 2.45;
           base.cometWaveActive = false;
@@ -3704,21 +3724,23 @@
           base.solarFlareInterval = 6.0;
           if (Math.random() < TUNING.midGameModifierChance) base.modifier = pickRandomModifier(false);
         } else if (lvl === 10) {
-          base.objective = 'survive';
+          base.objective = 'collect';
           base.setPieceTitle = 'FLARE RUN';
           base.isRareReward = true;
           base.bypassPacing = true;
-          base.durationSec = 20;
+          base.quota = 640;
+          base.durationSec = 38;
           base.asteroidCount = 0;
           base.mineCount = 0;
           base.botCount = 0;
           base.debrisCount = 3;
           base.cometEnabled = false;
           base.solarFlareActive = true;
-          base.solarFlareInterval = 2.4;
+          base.solarFlareInterval = 2.5;
         } else if (lvl === 15) {
-          base.objective = 'survive';
+          base.objective = 'collect';
           base.setPieceTitle = 'MOTHERSHIP RUN';
+          base.quota = 1100;
           base.durationSec = TUNING.finaleDurationSec;
           base.asteroidCount = 2;
           base.mineCount = 1;
@@ -3732,8 +3754,8 @@
           base.solarFlareActive = true;
           base.solarFlareInterval = 6.2;
         } else {
-          // L11-14 (Sector 3 Void Belt) & L16+ (Endless): random remix from unlocked hazards + random objective + 1 modifier!
-          const objs = ['collect', 'survive', 'relay'];
+          // L11-14 & L16+ (Endless): collect or relay — running out of time ALWAYS loses!
+          const objs = ['collect', 'collect', 'relay'];
           base.objective = objs[Math.floor(Math.random() * objs.length)];
           base.modifier = pickRandomModifier(false);
           if (base.objective === 'collect') {
@@ -4399,6 +4421,7 @@
         hideRelayBeacon();
         player.glideFuel = SETTINGS.player.glideMaxFuel;
         player.overdriveTimer = 0;
+        player.rainbowTrailTimer = 0;
         resetShieldOrb(6.5);
         placeCornerPortals();
         configureActiveOrbsForLevel();
@@ -4937,19 +4960,16 @@
           if (a.mesh.position.x < -110) a.mesh.position.x = 110;
         }
 
-        // 4. Falling Background Comets (active count & opacity scaled by TUNING.bgActivity!)
-        const activeBgCometCount = Math.round(bgComets.length * bgAct);
-        const bgCometSpeedBoost = (0.75 + 0.35 * bgAct) * (1 + currentStormIntensity * 0.35);
+        // 4. Clear Bright Falling Background Comets
+        const bgCometSpeedBoost = 0.95 * (1 + currentStormIntensity * 0.25);
         for (let i = 0; i < bgComets.length; i++) {
           const c = bgComets[i];
-          const vis = i < activeBgCometCount;
-          c.head.visible = vis;
-          c.head.material.opacity = 0.55 * bgSat;
+          c.head.visible = true;
+          c.head.material.opacity = 0.96;
           for (let t = 0; t < c.tail.length; t++) {
-            c.tail[t].visible = vis;
-            c.tail[t].material.opacity = (0.42 - t * 0.075) * bgSat;
+            c.tail[t].visible = true;
+            c.tail[t].material.opacity = Math.max(0.18, 0.85 - t * 0.14);
           }
-          if (!vis) continue;
           c.x += c.vx * bgCometSpeedBoost * dt;
           c.y += c.vy * bgCometSpeedBoost * dt;
           c.z += c.vz * dt;
@@ -4958,25 +4978,20 @@
             const lag = (t + 1) * 0.085;
             c.tail[t].position.set(c.x - c.vx * lag, c.y - c.vy * lag, c.z - c.vz * lag);
           }
-          if (c.y < -36 || c.x < -130) resetBgComet(c, false);
+          if (c.y < -42 || c.x < -95) resetBgComet(c, false);
         }
 
-        // 5. Subtle Background Spaceships (active count & opacity scaled by TUNING.bgActivity!)
-        const activeBgShipCount = Math.round(bgShips.length * bgAct);
+        // 5. Clear Distant Background Spaceships (cruising across visible dark nebula!)
         for (let i = 0; i < bgShips.length; i++) {
           const s = bgShips[i];
-          if (i >= activeBgShipCount) {
-            s.sprite.visible = false;
-            continue;
-          }
-          s.sprite.material.opacity = 0.45 * bgSat;
+          s.sprite.material.opacity = 0.95;
           if (!s.alive) {
             s.respawnTimer -= dt;
             if (s.respawnTimer <= 0) {
               s.alive = true; s.sprite.visible = true;
-              s.x = s.vx > 0 ? -110 : 110;
-              s.y = randomRange(0, 44);
-              s.z = randomRange(-118, -58);
+              s.x = s.vx > 0 ? -75 : 75;
+              s.y = randomRange(-22, -2);
+              s.z = randomRange(-74, -44);
             }
             continue;
           }
@@ -5809,7 +5824,8 @@
 
       const clock = new THREE.Clock();
       let elapsed = 0;
-      const camTarget = new THREE.Vector3(0, 1.2, 0), camDesired = new THREE.Vector3();
+      const camTarget = new THREE.Vector3(0, 1.2, 0), camDesired = new THREE.Vector3(), camGoalTarget = new THREE.Vector3();
+      let camLeadX = 0, camLeadZ = 0;
 
       function updatePlayer(dt) {
         let moveX = 0, moveZ = 0;
@@ -5829,6 +5845,7 @@
         const solarWingsMult = getUpgradeStack('rareSolarWings') > 0 ? 1.15 : 1.0;
         const overdriveSpeed = player.overdriveTimer > 0 ? 1.18 : 1.0;
         if (player.overdriveTimer > 0) player.overdriveTimer = Math.max(0, player.overdriveTimer - dt);
+        if (player.rainbowTrailTimer > 0) player.rainbowTrailTimer = Math.max(0, player.rainbowTrailTimer - dt);
         const glideBoost = player.isGliding ? (SETTINGS.player.glideSpeedMult * lgSpeedMult) : 1.0;
         const readyBoost = gameState.phase === 'levelTransition' ? TUNING.readyTransitionSpeedMult : 1.0;
         const sprintBoost = (gameState.activeModifier === 'sprint') ? TUNING.modSprintMult : 1.0;
@@ -5929,12 +5946,17 @@
 
         if (gameState.phase === 'playing') {
           const bx = -player.facingVecX, bz = -player.facingVecZ, sx = -bz, sz = bx;
-          const iv = speed > 1.2 ? 0.018 : 0.08;
+          const isRainbow = player.rainbowTrailTimer > 0;
+          const iv = isRainbow ? 0.012 : (speed > 1.2 ? 0.018 : 0.08);
           player.trailTimer += dt;
           while (player.trailTimer >= iv) {
             player.trailTimer -= iv;
             const nz = Math.random() < 0.5 ? -0.26 : 0.26;
-            spawnParticle(player.x + bx * 0.95 + sx * nz, visualY - 0.12, player.z + bz * 0.95 + sz * nz, bx * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), randomRange(-0.15, 0.5), bz * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), SETTINGS.colors.shipTrailColors[Math.floor(Math.random() * SETTINGS.colors.shipTrailColors.length)], SETTINGS.orbs.trailLifetime, 0);
+            const palette = isRainbow ? RAINBOW_TRAIL_COLORS : SETTINGS.colors.shipTrailColors;
+            const tCol = isRainbow
+              ? palette[Math.floor((elapsed * 14 + Math.random() * 2) % palette.length)]
+              : palette[Math.floor(Math.random() * palette.length)];
+            spawnParticle(player.x + bx * 0.95 + sx * nz, visualY - 0.12, player.z + bz * 0.95 + sz * nz, bx * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), randomRange(-0.15, 0.5), bz * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), tCol, isRainbow ? 0.72 : SETTINGS.orbs.trailLifetime, 0);
           }
           if (player.isGliding) {
             // Twin bright cyan-gold wingtip glide thruster ribbons!
@@ -6039,25 +6061,30 @@
           const oa = elapsed * 0.14;
           camDesired.set(Math.sin(oa) * 20, 14.0, Math.cos(oa) * 20);
           camera.position.lerp(camDesired, 1 - Math.exp(-3.0 * dt));
-          camTarget.lerp(new THREE.Vector3(0, 1.0, 0), 1 - Math.exp(-4.0 * dt));
+          camGoalTarget.set(0, 1.0, 0);
+          camTarget.lerp(camGoalTarget, 1 - Math.exp(-4.0 * dt));
           camera.lookAt(camTarget);
         } else {
-          // Dynamic camera movement: velocity look-ahead + gentle stage-size pullback + airborne zoom!
-          const sizePull = Math.max(0, (R - BASE_ISLAND_R) * 0.24);
-          const leadX = player.vx * 0.32;
-          const leadZ = player.vz * 0.30;
+          // Silky-smooth dual-damped camera follow (no choppiness or direction-change whiplash!)
+          const leadSmooth = 1 - Math.exp(-2.8 * dt);
+          camLeadX += (player.vx * 0.16 - camLeadX) * leadSmooth;
+          camLeadZ += (player.vz * 0.16 - camLeadZ) * leadSmooth;
+
+          const sizePull = Math.max(0, (R - BASE_ISLAND_R) * 0.22);
           camDesired.set(
-            player.x + leadX * 0.85,
-            SETTINGS.camera.offsetY + sizePull * 0.75 + player.y * 0.55,
-            player.z + SETTINGS.camera.offsetZ + sizePull + leadZ * 0.55
+            player.x + camLeadX,
+            SETTINGS.camera.offsetY + sizePull * 0.72 + player.y * 0.42,
+            player.z + SETTINGS.camera.offsetZ + sizePull + camLeadZ * 0.65
           );
-          const cb = 1 - Math.exp(-SETTINGS.camera.smoothness * dt);
-          camera.position.lerp(camDesired, cb);
-          camTarget.lerp(new THREE.Vector3(player.x + leadX * 0.55, 1.2 + player.y * 0.35, player.z - 1.5 + leadZ * 0.45), cb);
+          const posBlend = 1 - Math.exp(-6.8 * dt);
+          const tgtBlend = 1 - Math.exp(-8.5 * dt);
+          camera.position.lerp(camDesired, posBlend);
+          camGoalTarget.set(player.x + camLeadX * 0.45, 1.2 + player.y * 0.3, player.z - 1.4 + camLeadZ * 0.35);
+          camTarget.lerp(camGoalTarget, tgtBlend);
           if (screenShake > 0.01) {
-            camera.position.x += (Math.random() - 0.5) * 2 * screenShake;
-            camera.position.y += (Math.random() - 0.5) * 2 * screenShake;
-            screenShake = Math.max(0, screenShake - dt * 2.6);
+            camera.position.x += (Math.random() - 0.5) * 1.4 * screenShake;
+            camera.position.y += (Math.random() - 0.5) * 1.4 * screenShake;
+            screenShake = Math.max(0, screenShake - dt * 2.8);
           }
           camera.lookAt(camTarget);
         }
@@ -6156,8 +6183,7 @@
           if (gameState.timeLeft <= 0) {
             gameState.timeLeft = 0;
             updateHud();
-            if (spec.objective === 'survive') completeCurrentLevel();
-            else endGame('time');
+            endGame('time');
           } else {
             updateHud();
           }
