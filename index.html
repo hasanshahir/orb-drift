@@ -940,8 +940,8 @@
         },
 
         pixel: {
-          downscale:       2.1,
-          stepFps:         12,
+          downscale:       1.0,
+          stepFps:         30,
         },
 
         gameplay: {
@@ -1359,10 +1359,20 @@
             tone('sine', 739.99, 987.77, 0.24, 0.16, 0.07);
           },
           botShoot: function () {
-            tone('sine', 460, 200, 0.11, 0.08);
+            // Randomized soft sci-fi ray-gun zap!
+            const f0 = 420 + Math.random() * 340;
+            const ratio = 0.26 + Math.random() * 0.22;
+            const dur = 0.08 + Math.random() * 0.07;
+            const harm = 1.35 + Math.random() * 0.75;
+            tone('sine', f0, f0 * ratio, dur, 0.11);
+            tone('triangle', f0 * harm, f0 * ratio * 1.1, dur * 0.75, 0.06, 0.01);
           },
           spreadShoot: function () {
-            tone('triangle', 420, 180, 0.14, 0.09);
+            // Randomized multi-beam ray-gun burst!
+            const f0 = 380 + Math.random() * 280;
+            const dur = 0.11 + Math.random() * 0.06;
+            tone('triangle', f0, f0 * 0.34, dur, 0.11);
+            tone('sine', f0 * 1.65, f0 * 0.45, dur * 0.85, 0.08, 0.025);
           },
           sweeperWarmup: function () {
             tone('sine', 240, 480, 0.42, 0.09);
@@ -2132,11 +2142,121 @@
         islandGroup.scale.set(s, 1, s);
       }
 
+      // Distinct Golden-Emerald Astral Sanctuary Floor Texture for Bonus Stage!
+      function createBonusIslandTexture() {
+        const s = 128, c = document.createElement('canvas');
+        c.width = s; c.height = s;
+        const ctx = c.getContext('2d');
+        const half = s / 2;
+        ctx.fillStyle = '#3d2808';
+        ctx.fillRect(0, 0, s, s);
+        const tile = 16;
+        for (let ty = 0; ty < s; ty += tile) {
+          for (let tx = 0; tx < s; tx += tile) {
+            const alt = ((tx / tile) + (ty / tile)) % 2 === 0;
+            ctx.fillStyle = alt ? '#52360c' : '#664512';
+            ctx.fillRect(tx, ty, tile, tile);
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+            ctx.fillRect(tx, ty, tile, 1);
+            ctx.fillRect(tx, ty, 1, tile);
+          }
+        }
+        // Concentric golden & emerald celestial rings
+        for (let y = 0; y < s; y++) {
+          for (let x = 0; x < s; x++) {
+            const dx = x - half, dy = y - half, d = Math.hypot(dx, dy);
+            if (Math.abs(d - 58) < 2.2) { ctx.fillStyle = '#fde047'; ctx.fillRect(x, y, 1, 1); }
+            else if (Math.abs(d - 42) < 1.5) { ctx.fillStyle = '#4ade80'; ctx.fillRect(x, y, 1, 1); }
+            else if (Math.abs(d - 22) < 1.5) { ctx.fillStyle = '#fef08a'; ctx.fillRect(x, y, 1, 1); }
+            else if (d < 8) { ctx.fillStyle = '#fef9c3'; ctx.fillRect(x, y, 1, 1); }
+          }
+        }
+        return makePixelTex(c);
+      }
+
+      // Warm Golden-Emerald Celestial Sky Dome for Bonus Stage!
+      function createBonusSkyTexture() {
+        const w = 1024, h = 512;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#140c03');
+        bg.addColorStop(0.55, '#2b1b06');
+        bg.addColorStop(1, '#0c2418');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.globalCompositeOperation = 'screen';
+        const clouds = [
+          [w * 0.25, h * 0.62, 240, 110, 'rgba(251, 191, 36, 0.45)'],
+          [w * 0.55, h * 0.66, 260, 115, 'rgba(52, 211, 153, 0.38)'],
+          [w * 0.80, h * 0.60, 220, 100, 'rgba(253, 224, 71, 0.42)']
+        ];
+        for (let i = 0; i < clouds.length; i++) {
+          const cl = clouds[i];
+          const g = ctx.createRadialGradient(cl[0], cl[1], 10, cl[0], cl[1], cl[2]);
+          g.addColorStop(0, cl[4]);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        let seed = 8888;
+        function randB() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+        for (let i = 0; i < 360; i++) {
+          ctx.fillStyle = i % 3 === 0 ? '#fef08a' : (i % 3 === 1 ? '#86efac' : '#ffffff');
+          ctx.globalAlpha = 0.5 + randB() * 0.5;
+          ctx.beginPath();
+          ctx.arc(randB() * w, randB() * h, randB() < 0.12 ? 1.8 : 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        return makeSmoothTex(c);
+      }
+
+      const normalDeckTex = createPixelIslandTexture();
+      const bonusDeckTex = createBonusIslandTexture();
+      const topDeckSurfaceMat = new THREE.MeshStandardMaterial({ map: normalDeckTex, roughness: 0.68, metalness: 0.12 });
+
+      const bonusSkyDome = new THREE.Mesh(
+        new THREE.SphereGeometry(235, 24, 16),
+        new THREE.MeshBasicMaterial({ map: createBonusSkyTexture(), side: THREE.BackSide, fog: false, depthWrite: false })
+      );
+      bonusSkyDome.visible = false;
+      scene.add(bonusSkyDome);
+
+      // Golden Astral Sanctuary Pillars & Overhead Halo (only visible during Bonus Stage!)
+      const bonusPillarsGroup = new THREE.Group();
+      const bPillarGeo = new THREE.CylinderGeometry(0.45, 0.72, 9.5, 6);
+      const bPillarMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#b45309', emissiveIntensity: 0.55, flatShading: true });
+      const bCrystalGeo = new THREE.OctahedronGeometry(0.9, 0);
+      const bCrystalMat = new THREE.MeshBasicMaterial({ color: '#4ade80' });
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const px = Math.cos(a) * (BASE_ISLAND_R - 1.2);
+        const pz = Math.sin(a) * (BASE_ISLAND_R - 1.2);
+        const col = new THREE.Mesh(bPillarGeo, bPillarMat);
+        col.position.set(px, 4.75, pz);
+        const top = new THREE.Mesh(bCrystalGeo, bCrystalMat);
+        top.position.set(px, 10.6, pz);
+        bonusPillarsGroup.add(col, top);
+      }
+      const bonusSkyHalo = new THREE.Mesh(
+        new THREE.TorusGeometry(BASE_ISLAND_R * 0.72, 0.25, 6, 36),
+        new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.75 })
+      );
+      bonusSkyHalo.rotation.x = Math.PI / 2;
+      bonusSkyHalo.position.y = 10.5;
+      bonusPillarsGroup.add(bonusSkyHalo);
+      bonusPillarsGroup.visible = false;
+      islandGroup.add(bonusPillarsGroup);
+
       const topDeck = new THREE.Mesh(
         new THREE.CylinderGeometry(R, R * 0.985, SETTINGS.world.islandHeight, 44),
         [
           new THREE.MeshStandardMaterial({ color: '#2b548c', roughness: 0.55, metalness: 0.25, flatShading: true }),
-          new THREE.MeshStandardMaterial({ map: createPixelIslandTexture(), roughness: 0.68, metalness: 0.12 }),
+          topDeckSurfaceMat,
           new THREE.MeshStandardMaterial({ color: SETTINGS.colors.rockTop, roughness: 0.9, flatShading: true })
         ]
       );
@@ -2309,10 +2429,23 @@
       }
 
       if (typeof window.SHIP_IMAGE === 'string' && window.SHIP_IMAGE.indexOf('data:image/') === 0) {
-        new THREE.TextureLoader().load(window.SHIP_IMAGE, function (tex) {
+        new THREE.TextureLoader().load(window.SHIP_IMAGE, function (rawTex) {
+          // Pixelate the spaceship sprite sheet itself onto a crisp 32x32-per-frame pixel canvas!
+          const pixW = SETTINGS.ship.columns * 32;
+          const pixH = SETTINGS.ship.rows * 32;
+          const pCan = document.createElement('canvas');
+          pCan.width = pixW; pCan.height = pixH;
+          const pCtx = pCan.getContext('2d');
+          pCtx.imageSmoothingEnabled = false;
+          pCtx.drawImage(rawTex.image, 0, 0, pixW, pixH);
+          rawTex.dispose();
+
+          const tex = new THREE.CanvasTexture(pCan);
           tex.encoding = THREE.sRGBEncoding;
           tex.repeat.set(1 / SETTINGS.ship.columns, 1 / SETTINGS.ship.rows);
           tex.wrapS = THREE.ClampToEdgeWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.minFilter = THREE.NearestFilter; tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+          tex.needsUpdate = true;
           tex.minFilter = THREE.NearestFilter; tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false;
           shipTexture = tex;
           shipSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: shipTexture, transparent: true, alphaTest: 0.1, depthWrite: false }));
@@ -2329,6 +2462,8 @@
         glideFuel: SETTINGS.player.glideMaxFuel,
         overdriveTimer: 0,
         rainbowTrailTimer: 0,
+        trailColorIntensity: 0,
+        facingAngle: 0,
         facingDir: 'up', facingVecX: 0, facingVecZ: -1, scaleX: 1, scaleY: 1,
         trailTimer: 0, ghostTimer: 0, invulnTimer: 0,
         shieldCharges: 0, recoveryBoostTimer: 0
@@ -2495,6 +2630,11 @@
       const tmpAstEm = new THREE.Color();
 
       function updateLevelAtmosphere(dt) {
+        if (typeof bonusState !== 'undefined' && bonusState.active) {
+          bonusSkyDome.rotation.y += 0.015 * dt;
+          bonusSkyHalo.rotation.z += 0.35 * dt;
+          return;
+        }
         const lvl = gameState.phase === 'start' ? 1 : gameState.level;
         const sec = gameState.phase === 'start' ? 1 : getSectorForLevel(lvl);
         // Progressively more colorful, vibrant nebula as levels rise (Level 1 -> Level 10+)!
@@ -2808,32 +2948,59 @@
         warpCooldown: 0
       };
 
-      function placeCornerPortals() {
-        const cornerAng = randomRange(0, Math.PI * 2);
-        const dist = Math.max(10, R - 4.2);
-        warpPortalA.x = Math.cos(cornerAng) * dist;
-        warpPortalA.z = Math.sin(cornerAng) * dist;
+      const PORTAL_COLOR_PAIRS = [
+        ['#38bdf8', '#e0f2fe', '#e879f9', '#fae8ff'],
+        ['#34d399', '#d1fae5', '#fbbf24', '#fef3c7'],
+        ['#818cf8', '#e0e7ff', '#fb7185', '#ffe4e6'],
+        ['#22d3ee', '#cffafe', '#a3e635', '#ecfccb']
+      ];
+
+      function setPortalColors(portal, primaryHex, secondaryHex) {
+        portal.outer.material.color.set(primaryHex);
+        portal.inner.material.color.set(secondaryHex);
+        portal.swirl.material.color.set(primaryHex);
+        portal.ring.material.color.set(primaryHex);
+      }
+
+      function placeCornerPortals(keepBonusState) {
+        // Randomize portal angles (separated by 105..255 deg) & varied radii + randomized colors!
+        const angA = randomRange(0, Math.PI * 2);
+        const angB = angA + randomRange(Math.PI * 0.62, Math.PI * 1.38);
+        const distA = randomRange(Math.max(8.5, R * 0.56), Math.max(10.5, R - 3.8));
+        const distB = randomRange(Math.max(8.5, R * 0.56), Math.max(10.5, R - 3.8));
+        const pair = PORTAL_COLOR_PAIRS[Math.floor(Math.random() * PORTAL_COLOR_PAIRS.length)];
+        setPortalColors(warpPortalA, pair[0], pair[1]);
+        setPortalColors(warpPortalB, pair[2], pair[3]);
+
+        warpPortalA.x = Math.cos(angA) * distA;
+        warpPortalA.z = Math.sin(angA) * distA;
         warpPortalA.group.position.set(warpPortalA.x, 1.75, warpPortalA.z);
         warpPortalA.group.lookAt(0, 1.75, 0);
         warpPortalA.active = true;
         warpPortalA.group.visible = true;
 
-        warpPortalB.x = Math.cos(cornerAng + Math.PI) * dist;
-        warpPortalB.z = Math.sin(cornerAng + Math.PI) * dist;
+        warpPortalB.x = Math.cos(angB) * distB;
+        warpPortalB.z = Math.sin(angB) * distB;
         warpPortalB.group.position.set(warpPortalB.x, 1.75, warpPortalB.z);
         warpPortalB.group.lookAt(0, 1.75, 0);
         warpPortalB.active = true;
         warpPortalB.group.visible = true;
 
-        bonusPortal.active = false;
-        bonusPortal.group.visible = false;
-        bonusState.active = false;
-        bonusState.spawnedThisLevel = false;
-        bonusState.portalDelay = 8.5;
-        bonusState.warpCooldown = 0;
-        for (let i = 0; i < bonusOrbs.length; i++) {
-          bonusOrbs[i].group.visible = false;
-          bonusOrbs[i].collected = true;
+        if (!keepBonusState) {
+          bonusPortal.active = false;
+          bonusPortal.group.visible = false;
+          bonusState.active = false;
+          bonusState.spawnedThisLevel = false;
+          bonusState.portalDelay = randomRange(6.5, 13.0);
+          bonusState.warpCooldown = 0;
+          topDeckSurfaceMat.map = normalDeckTex;
+          topDeckSurfaceMat.needsUpdate = true;
+          bonusSkyDome.visible = false;
+          bonusPillarsGroup.visible = false;
+          for (let i = 0; i < bonusOrbs.length; i++) {
+            bonusOrbs[i].group.visible = false;
+            bonusOrbs[i].collected = true;
+          }
         }
       }
 
@@ -2845,6 +3012,15 @@
         clearBotProjectiles();
         clearComets();
         clearSolarFlares();
+
+        // Completely transform the world into the Golden Astral Vault!
+        topDeckSurfaceMat.map = bonusDeckTex;
+        topDeckSurfaceMat.needsUpdate = true;
+        bonusSkyDome.visible = true;
+        bonusPillarsGroup.visible = true;
+        scene.fog.color.set('#1f1505');
+        hemiLight.color.set('#fef08a');
+        keyLight.color.set('#fde047');
 
         warpPortalA.group.visible = false;
         warpPortalB.group.visible = false;
@@ -2870,7 +3046,7 @@
         player.x = 0; player.z = 0; player.y = 0.5;
         player.invulnTimer = 1.2;
         rimMatMain.color.set('#fde047');
-        showEventBanner('★ BONUS STAGE · 10s ★', 2.4);
+        showEventBanner('★ ASTRAL BONUS VAULT · 10s ★', 2.4);
         spawnShockwave(0, 0, '#fbbf24', 9.0, 0.55, false);
       }
 
@@ -2879,12 +3055,19 @@
         bonusState.warpCooldown = 1.6;
         bonusPortal.active = false;
         bonusPortal.group.visible = false;
+        // Restore main space arena visuals!
+        topDeckSurfaceMat.map = normalDeckTex;
+        topDeckSurfaceMat.needsUpdate = true;
+        bonusSkyDome.visible = false;
+        bonusPillarsGroup.visible = false;
+        hemiLight.color.set('#c4e0ec');
+        keyLight.color.set('#c4e0ec');
+
         for (let i = 0; i < bonusOrbs.length; i++) {
           bonusOrbs[i].group.visible = false;
           bonusOrbs[i].collected = true;
         }
-        warpPortalA.group.visible = true;
-        warpPortalB.group.visible = true;
+        placeCornerPortals(true);
         const exitPortal = Math.random() < 0.5 ? warpPortalA : warpPortalB;
         player.x = exitPortal.x * 0.85;
         player.z = exitPortal.z * 0.85;
@@ -2952,25 +3135,27 @@
         if (bonusState.warpCooldown <= 0) {
           if (warpPortalA.active && Math.hypot(player.x - warpPortalA.x, player.z - warpPortalA.z) < 2.2) {
             bonusState.warpCooldown = 1.8;
-            player.x = warpPortalB.x * 0.88;
-            player.z = warpPortalB.z * 0.88;
+            const destX = warpPortalB.x * 0.88, destZ = warpPortalB.z * 0.88;
+            player.x = destX; player.z = destZ;
             player.invulnTimer = Math.max(player.invulnTimer, 0.75);
             gameState.score += 25; gameState.levelScore += 25;
             SFX.portalWarp();
             emitPixelBurst(player.x, 1.5, player.z, ['#e879f9', '#38bdf8', '#ffffff'], 20, 7.0, 0.6);
             spawnShockwave(player.x, player.z, '#e879f9', 5.2, 0.4, false);
             showWorldPopup(player.x, 2.6, player.z, 'WARP +25!', 'dodge');
+            placeCornerPortals(true);
             checkLevelAdvance();
           } else if (warpPortalB.active && Math.hypot(player.x - warpPortalB.x, player.z - warpPortalB.z) < 2.2) {
             bonusState.warpCooldown = 1.8;
-            player.x = warpPortalA.x * 0.88;
-            player.z = warpPortalA.z * 0.88;
+            const destX = warpPortalA.x * 0.88, destZ = warpPortalA.z * 0.88;
+            player.x = destX; player.z = destZ;
             player.invulnTimer = Math.max(player.invulnTimer, 0.75);
             gameState.score += 25; gameState.levelScore += 25;
             SFX.portalWarp();
             emitPixelBurst(player.x, 1.5, player.z, ['#38bdf8', '#e879f9', '#ffffff'], 20, 7.0, 0.6);
             spawnShockwave(player.x, player.z, '#38bdf8', 5.2, 0.4, false);
             showWorldPopup(player.x, 2.6, player.z, 'WARP +25!', 'dodge');
+            placeCornerPortals(true);
             checkLevelAdvance();
           }
         }
@@ -5911,11 +6096,22 @@
         player.scaleX += (1 - player.scaleX) * sb; player.scaleY += (1 - player.scaleY) * sb;
 
         const speed = Math.hypot(player.vx, player.vz);
+        let turnResidual = 0;
         if (speed > SETTINGS.ship.deadZoneSpeed) {
-          const sector = ((Math.round(Math.atan2(player.vx, -player.vz) / (Math.PI / 4)) % 8) + 8) % 8;
-          const dirName = SETTINGS.ship.frameOrder[sector];
+          const targetAng = Math.atan2(player.vx, -player.vz);
+          let diffAng = targetAng - player.facingAngle;
+          while (diffAng > Math.PI) diffAng -= Math.PI * 2;
+          while (diffAng < -Math.PI) diffAng += Math.PI * 2;
+          player.facingAngle += diffAng * (1 - Math.exp(-15 * dt));
+
+          const sectorF = player.facingAngle / (Math.PI / 4);
+          const sectorIdx = ((Math.round(sectorF) % 8) + 8) % 8;
+          const dirName = SETTINGS.ship.frameOrder[sectorIdx];
           if (dirName !== player.facingDir) { player.facingDir = dirName; setShipFrame(dirName); }
-          const dv = DIR_VECTORS[dirName]; player.facingVecX = dv.x; player.facingVecZ = dv.z;
+          player.facingVecX = Math.sin(player.facingAngle);
+          player.facingVecZ = -Math.cos(player.facingAngle);
+          // Smooth sub-sector rotation between the 8 pixel frames (32+ fluid turning angles!)
+          turnResidual = -(sectorF - Math.round(sectorF)) * (Math.PI / 4) * 0.75;
         }
 
         const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
@@ -5936,7 +6132,7 @@
           playerShieldGroup.scale.setScalar(sPulse);
         }
 
-        if (shipSprite) shipSprite.material.rotation = Math.sin(stepT * 2.0) * SETTINGS.ship.tiltAmount - player.vx * 0.008;
+        if (shipSprite) shipSprite.material.rotation = turnResidual + Math.sin(stepT * 2.0) * SETTINGS.ship.tiltAmount - player.vx * 0.008;
         if (usingFallbackBall && fallbackBallMesh) { fallbackBallMesh.rotation.y += (1.5 + speed * 0.4) * dt; fallbackRingMesh.rotation.z += 2.5 * dt; }
 
         const hF = Math.max(0.28, 1.0 - Math.max(0, player.y + bob) * 0.14);
@@ -5945,18 +6141,26 @@
         playerGroundGlow.rotation.z = stepT * 2.0; groundRingMat.opacity = 0.9 * hF;
 
         if (gameState.phase === 'playing') {
+          // Colorify trail on high combo (x4+) or Prism Trail powerup, and smoothly fade color & intensity away when combo drops!
+          const comboTarget = gameState.combo >= 4 ? Math.min(1.0, (gameState.combo - 3) / 5) : 0.0;
+          const targetColorInt = player.rainbowTrailTimer > 0 ? 1.0 : comboTarget;
+          const fadeSpeed = targetColorInt > player.trailColorIntensity ? 3.5 : 1.15;
+          player.trailColorIntensity += (targetColorInt - player.trailColorIntensity) * (1 - Math.exp(-fadeSpeed * dt));
+          const cInt = player.trailColorIntensity;
+
           const bx = -player.facingVecX, bz = -player.facingVecZ, sx = -bz, sz = bx;
-          const isRainbow = player.rainbowTrailTimer > 0;
-          const iv = isRainbow ? 0.012 : (speed > 1.2 ? 0.018 : 0.08);
+          const baseIv = speed > 1.2 ? 0.018 : 0.08;
+          const iv = baseIv * (1.0 - cInt * 0.42);
           player.trailTimer += dt;
           while (player.trailTimer >= iv) {
             player.trailTimer -= iv;
             const nz = Math.random() < 0.5 ? -0.26 : 0.26;
-            const palette = isRainbow ? RAINBOW_TRAIL_COLORS : SETTINGS.colors.shipTrailColors;
-            const tCol = isRainbow
-              ? palette[Math.floor((elapsed * 14 + Math.random() * 2) % palette.length)]
-              : palette[Math.floor(Math.random() * palette.length)];
-            spawnParticle(player.x + bx * 0.95 + sx * nz, visualY - 0.12, player.z + bz * 0.95 + sz * nz, bx * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), randomRange(-0.15, 0.5), bz * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), tCol, isRainbow ? 0.72 : SETTINGS.orbs.trailLifetime, 0);
+            const useRainbow = Math.random() < cInt;
+            const tCol = useRainbow
+              ? RAINBOW_TRAIL_COLORS[Math.floor((elapsed * 14 + Math.random() * 2) % RAINBOW_TRAIL_COLORS.length)]
+              : SETTINGS.colors.shipTrailColors[Math.floor(Math.random() * SETTINGS.colors.shipTrailColors.length)];
+            const tLife = SETTINGS.orbs.trailLifetime * (1.0 + cInt * 0.45);
+            spawnParticle(player.x + bx * 0.95 + sx * nz, visualY - 0.12, player.z + bz * 0.95 + sz * nz, bx * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), randomRange(-0.15, 0.5), bz * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), tCol, tLife, 0);
           }
           if (player.isGliding) {
             // Twin bright cyan-gold wingtip glide thruster ribbons!
