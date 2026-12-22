@@ -1049,6 +1049,26 @@
       transition: width 0.2s steps(6);
     }
 
+    .combo-bar-outer {
+      width: 66px;
+      height: 7px;
+      background: #081329;
+      border: 1px solid var(--cobalt);
+      padding: 1px;
+    }
+
+    #combo-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #e2e8f0;
+      transition: width 0.06s linear;
+    }
+
+    #combo-bar-fill.urgent {
+      background: #ef4444 !important;
+      animation: pixelBlink 0.3s steps(2) infinite;
+    }
+
     .time-pip {
       width: 6px;
       height: 6px;
@@ -1592,6 +1612,10 @@
         width: 52px;
       }
 
+      .combo-bar-outer {
+        width: 46px;
+      }
+
       #pause-btn {
         top: max(8px, env(safe-area-inset-top, 8px));
         right: max(8px, env(safe-area-inset-right, 8px));
@@ -1801,6 +1825,9 @@
     <div class="hud-block">
       <span class="hud-label">COMBO</span>
       <span class="hud-value" id="hud-combo">x1</span>
+      <div class="combo-bar-outer">
+        <div id="combo-bar-fill"></div>
+      </div>
     </div>
   </div>
 
@@ -2085,16 +2112,16 @@
 
         gameplay: {
           maxHealth: 5, // 5 Spaceship Red Hearts (normal hit = -1 heart, bot bump = -0.5 heart!)
-          startTime: 48,
-          orbTimeBonus: 2.4,
-          skyOrbTimeBonus: 3.4,
+          startTime: 38,
+          orbTimeBonus: 1.35,
+          skyOrbTimeBonus: 2.1,
           skyOrbHeal: 0.5, // +0.5 heart on Sky Orb
-          maxTime: 65,
-          lowTimeWarning: 5,
+          maxTime: 48,
+          lowTimeWarning: 6,
           pointsPerOrb: 15,
           pointsPerSkyOrb: 30,
           dodgeBonus: 20,
-          comboWindow: 3.6,
+          comboWindow: 3.0,
           maxCombo: 99,
           groundOrbCount: 6,
           skyOrbCount: 3,
@@ -5805,7 +5832,7 @@
           setPieceTitle: '',
           isRareReward: false,
           quota: getLevelQuota(lvl),
-          durationSec: 45,
+          durationSec: 38,
           beaconsTotal: 0,
           modifier: null,
           bypassPacing: false,
@@ -5839,7 +5866,7 @@
         if (lvl === 1) {
           base.objective = 'collect';
           base.quota = 580;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.whatsNew = 'STADIUM LAUNCH · LEARN THE DRIFT!';
           base.asteroidCount = 2;
           base.mineCount = 1;
@@ -5848,7 +5875,7 @@
         } else if (lvl === 2) {
           base.objective = 'collect';
           base.quota = 960;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.whatsNew = 'NEW: WARP PORTALS + SHOOTER BOT!';
           base.asteroidCount = 3;
           base.mineCount = 2;
@@ -5857,7 +5884,7 @@
         } else if (lvl === 3) {
           base.objective = 'collect';
           base.quota = 1450;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.whatsNew = 'NEW: LASER SWEEPER + AIR BOTS!';
           base.asteroidCount = 3;
           base.mineCount = 2;
@@ -5867,7 +5894,7 @@
         } else if (lvl === 4) {
           base.objective = 'collect';
           base.quota = 2000;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.whatsNew = 'NEW: FALLING COMET SHOWERS!';
           base.asteroidCount = 3;
           base.mineCount = 2;
@@ -5882,7 +5909,7 @@
           base.isRareReward = true;
           base.bypassPacing = true;
           base.quota = 2650;
-          base.durationSec = 48;
+          base.durationSec = 38;
           base.asteroidCount = 2;
           base.mineCount = 1;
           base.botCount = 1;
@@ -5894,7 +5921,7 @@
         } else if (lvl === 6) {
           base.objective = 'collect';
           base.quota = 3400;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.whatsNew = 'NEW: GRAVITY WELL VORTEXES!';
           base.asteroidCount = 3;
           base.mineCount = 2;
@@ -5905,7 +5932,7 @@
         } else if (lvl === 7) {
           base.objective = 'collect';
           base.quota = 4250;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.whatsNew = 'NEW: 3-BOLT SPREAD-SHOT BOTS!';
           base.asteroidCount = 3;
           base.mineCount = 2;
@@ -5917,7 +5944,7 @@
         } else if (lvl === 8) {
           base.objective = 'relay';
           base.beaconsTotal = 5;
-          base.durationSec = 38;
+          base.durationSec = 32;
           base.whatsNew = 'NEW: RELAY BEACONS + DRIFTING DEBRIS!';
           base.asteroidCount = 2;
           base.mineCount = 2;
@@ -5928,7 +5955,7 @@
         } else if (lvl === 9) {
           base.objective = 'collect';
           base.quota = 5200;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.whatsNew = 'NEW: SOLAR FLARE PLASMA LANES!';
           base.asteroidCount = 3;
           base.mineCount = 2;
@@ -5945,7 +5972,7 @@
           base.isRareReward = true;
           base.bypassPacing = true;
           base.quota = 6200;
-          base.durationSec = 46;
+          base.durationSec = 38;
           base.asteroidCount = 1;
           base.mineCount = 1;
           base.botCount = 1;
@@ -5956,7 +5983,7 @@
         } else if (lvl === 11) {
           base.objective = 'collect';
           base.quota = 7400;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.whatsNew = 'NEW: VOID BELT + DOUBLE SWEEPERS!';
           base.sweeperCount = 2;
           base.botCount = 2;
@@ -5967,7 +5994,7 @@
         } else if (lvl === 12) {
           base.objective = 'collect';
           base.quota = 8600;
-          base.durationSec = 48;
+          base.durationSec = 38;
           base.modifier = 'sprint';
           base.whatsNew = 'NEW: TURBO SPRINT OVERDRIVE!';
           base.asteroidCount = 3;
@@ -5980,7 +6007,7 @@
         } else if (lvl === 13) {
           base.objective = 'collect';
           base.quota = 9800;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.modifier = 'dimArena';
           base.whatsNew = 'NEW: STEALTH DIM-ARENA RUN!';
           base.asteroidCount = 3;
@@ -5992,7 +6019,7 @@
         } else if (lvl === 14) {
           base.objective = 'collect';
           base.quota = 11200;
-          base.durationSec = 50;
+          base.durationSec = 40;
           base.modifier = 'lowGravity';
           base.whatsNew = 'NEW: LOW-GRAVITY SKY GAUNTLET!';
           base.asteroidCount = 2;
@@ -6027,10 +6054,10 @@
           base.whatsNew = 'ENDLESS SECTOR · ' + (MODIFIERS[base.modifier] ? MODIFIERS[base.modifier].name : 'HYPER');
           if (base.objective === 'collect') {
             base.quota = 13000 + (lvl - 15) * 1600;
-            base.durationSec = 50;
+            base.durationSec = 40;
           } else {
             base.beaconsTotal = 5 + Math.min(3, Math.floor((lvl - 15) / 4));
-            base.durationSec = 36;
+            base.durationSec = 30;
           }
           base.asteroidCount = 3;
           base.mineCount = 2;
@@ -6673,7 +6700,7 @@
         // Level clock: Survive uses exact duration; Collect/Relay adds Time Bank upgrade!
         const timeBank = (spec.objective === 'survive') ? 0 : getUpgradeTimeBankAdd();
         gameState.levelDuration = spec.durationSec + timeBank;
-        gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime + 15, gameState.levelDuration);
+        gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime, gameState.levelDuration);
 
         // Heal between levels (not on initial level 1 start) + grant Starting Shield charges
         if (clearedLvl > 0) {
@@ -7931,6 +7958,7 @@
       const lvlBarFillEl = document.getElementById('lvl-bar-fill');
       const hudTimeEl = document.getElementById('hud-time');
       const hudComboEl = document.getElementById('hud-combo');
+      const comboBarFillEl = document.getElementById('combo-bar-fill');
       const timePipsEl = document.getElementById('time-pips');
       const startScreenEl = document.getElementById('start-screen');
       const gameoverScreenEl = document.getElementById('gameover-screen');
@@ -8741,6 +8769,19 @@
 
         hudTimeEl.textContent = Math.max(0, gameState.timeLeft).toFixed(1);
         hudComboEl.textContent = 'x' + Math.max(1, Math.round(hudDisplay.combo));
+        if (comboBarFillEl) {
+          if (gameState.comboTimer > 0 && gameState.combo >= 1) {
+            const maxCWin = SETTINGS.gameplay.comboWindow + (gameState.comebackActive ? TUNING.comebackComboGraceSec : 0) + getUpgradeComboWindowAdd();
+            const cPct = Math.max(0, Math.min(100, (gameState.comboTimer / Math.max(0.1, maxCWin)) * 100));
+            comboBarFillEl.style.width = cPct.toFixed(1) + '%';
+            const cCol = gameState.combo >= 6 ? '#c084fc' : (gameState.combo >= 3 ? '#fb923c' : '#fde047');
+            comboBarFillEl.style.background = cCol;
+            comboBarFillEl.classList.toggle('urgent', cPct < 25 && gameState.combo > 1);
+          } else {
+            comboBarFillEl.style.width = '0%';
+            comboBarFillEl.classList.remove('urgent');
+          }
+        }
         const isLow = (spec.objective !== 'survive') && (gameState.timeLeft <= SETTINGS.gameplay.lowTimeWarning);
         hudTimeEl.classList.toggle('low-time', isLow);
         const timeDenom = Math.max(1, spec.objective === 'survive' ? gameState.levelDuration : SETTINGS.gameplay.maxTime);
@@ -9248,7 +9289,7 @@
               gameState.levelScore += pts;
               // On Survive levels, orbs award bonus score (+HP for Sky Orbs) without extending the countdown!
               if (spec.objective !== 'survive') {
-                gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime + 15, gameState.timeLeft + (orb.isSkyOrb ? SETTINGS.gameplay.skyOrbTimeBonus : SETTINGS.gameplay.orbTimeBonus));
+                gameState.timeLeft = Math.min(SETTINGS.gameplay.maxTime, gameState.timeLeft + (orb.isSkyOrb ? SETTINGS.gameplay.skyOrbTimeBonus : SETTINGS.gameplay.orbTimeBonus));
               }
 
               if (orb.isSkyOrb) {
