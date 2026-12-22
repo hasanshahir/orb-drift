@@ -1,0 +1,24 @@
+{
+  "name": "ORB DRIFT",
+  "short_name": "ORB DRIFT",
+  "description": "Retro pixel-art space arcade flight game — drift, climb through sky rings, dodge sweeping lasers, and warp across cosmic arenas.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#02030a",
+  "theme_color": "#02030a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
