@@ -193,7 +193,8 @@ export function createTerrain(seed = 1337, baseY = 48) {
             y: tempSample.y + hoverH,
             baseY: tempSample.y + hoverH,
             radius: 7.5 + rng() * 2.0,
-            rot: rng() * Math.PI * 2,
+            baseRot: rng() * Math.PI * 2,
+            rot: 0,
             rotSpeed: (rng() < 0.5 ? -1 : 1) * (0.7 + rng() * 0.9),
             bobPhase: rng() * Math.PI * 2,
             seed: hashUint(currentSeed, Math.floor(hx))

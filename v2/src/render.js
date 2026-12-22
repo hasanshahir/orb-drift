@@ -102,10 +102,10 @@ function clamp(v, lo, hi) {
   return v < lo ? lo : (v > hi ? hi : v);
 }
 
-function lerpRgb(c1, c2, t, satScale) {
-  let r = lerp(c1[0], c2[0], t);
-  let g = lerp(c1[1], c2[1], t);
-  let b = lerp(c1[2], c2[2], t);
+function lerpRgbScalars(r1, g1, b1, r2, g2, b2, t, satScale) {
+  let r = r1 + (r2 - r1) * t;
+  let g = g1 + (g2 - g1) * t;
+  let b = b1 + (b2 - b1) * t;
   if (satScale < 0.999) {
     const lum = r * 0.299 + g * 0.587 + b * 0.114;
     r = lum + (r - lum) * satScale;
@@ -113,6 +113,10 @@ function lerpRgb(c1, c2, t, satScale) {
     b = lum + (b - lum) * satScale;
   }
   return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+}
+
+function lerpRgb(c1, c2, t, satScale) {
+  return lerpRgbScalars(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], t, satScale);
 }
 
 // Deterministic seeded float helper for backdrop assets
@@ -315,41 +319,27 @@ export function createRenderer(displayCanvas) {
     const tAtmos = clamp(altKm / 4.2, 0, 1);
     const tSpace = clamp((altKm - 3.6) / 5.4, 0, 1);
 
-    const topCol = tSpace > 0
-      ? lerpRgb(SKY_ATMOS_TOP, SKY_SPACE_TOP, tSpace, sat)
-      : lerpRgb(SKY_EARTH_TOP, SKY_ATMOS_TOP, tAtmos, sat);
-    const midCol = tSpace > 0
-      ? lerpRgb(SKY_ATMOS_MID, SKY_SPACE_MID, tSpace, sat)
-      : lerpRgb(SKY_EARTH_MID, SKY_ATMOS_MID, tAtmos, sat);
-    const horCol = tSpace > 0
-      ? lerpRgb(SKY_ATMOS_HOR, SKY_SPACE_HOR, tSpace, sat)
-      : lerpRgb(SKY_EARTH_HOR, SKY_ATMOS_HOR, tAtmos, sat);
+    // Pixel-stepped horizontal sky bands (authentic retro flat-band look, zero per-frame array allocs!)
+    const tSky = tSpace > 0 ? tSpace : tAtmos;
+    const cA = tSpace > 0 ? SKY_ATMOS_TOP : SKY_EARTH_TOP;
+    const cB = tSpace > 0 ? SKY_SPACE_TOP : SKY_ATMOS_TOP;
+    const mA = tSpace > 0 ? SKY_ATMOS_MID : SKY_EARTH_MID;
+    const mB = tSpace > 0 ? SKY_SPACE_MID : SKY_ATMOS_MID;
+    const hA = tSpace > 0 ? SKY_ATMOS_HOR : SKY_EARTH_HOR;
+    const hB = tSpace > 0 ? SKY_SPACE_HOR : SKY_ATMOS_HOR;
 
-    // Pixel-stepped horizontal sky bands (authentic retro flat-band look!)
+    const topR = lerp(cA[0], cB[0], tSky), topG = lerp(cA[1], cB[1], tSky), topB = lerp(cA[2], cB[2], tSky);
+    const midR = lerp(mA[0], mB[0], tSky), midG = lerp(mA[1], mB[1], tSky), midB = lerp(mA[2], mB[2], tSky);
+    const horR = lerp(hA[0], hB[0], tSky), horG = lerp(hA[1], hB[1], tSky), horB = lerp(hA[2], hB[2], tSky);
+
     const bands = 18;
     const bandH = Math.ceil(logicalH / bands);
     for (let b = 0; b < bands; b++) {
       const f = b / (bands - 1);
       if (f < 0.52) {
-        const u = f / 0.52;
-        const cA = tSpace > 0 ? SKY_ATMOS_TOP : SKY_EARTH_TOP;
-        const cB = tSpace > 0 ? SKY_SPACE_TOP : SKY_ATMOS_TOP;
-        const mA = tSpace > 0 ? SKY_ATMOS_MID : SKY_EARTH_MID;
-        const mB = tSpace > 0 ? SKY_SPACE_MID : SKY_ATMOS_MID;
-        const t = tSpace > 0 ? tSpace : tAtmos;
-        const r0 = lerp(cA[0], cB[0], t), g0 = lerp(cA[1], cB[1], t), b0 = lerp(cA[2], cB[2], t);
-        const r1 = lerp(mA[0], mB[0], t), g1 = lerp(mA[1], mB[1], t), b1 = lerp(mA[2], mB[2], t);
-        ctx.fillStyle = lerpRgb([r0, g0, b0], [r1, g1, b1], u, sat);
+        ctx.fillStyle = lerpRgbScalars(topR, topG, topB, midR, midG, midB, f / 0.52, sat);
       } else {
-        const u = (f - 0.52) / 0.48;
-        const mA = tSpace > 0 ? SKY_ATMOS_MID : SKY_EARTH_MID;
-        const mB = tSpace > 0 ? SKY_SPACE_MID : SKY_ATMOS_MID;
-        const hA = tSpace > 0 ? SKY_ATMOS_HOR : SKY_EARTH_HOR;
-        const hB = tSpace > 0 ? SKY_SPACE_HOR : SKY_ATMOS_HOR;
-        const t = tSpace > 0 ? tSpace : tAtmos;
-        const r0 = lerp(mA[0], mB[0], t), g0 = lerp(mA[1], mB[1], t), b0 = lerp(mA[2], mB[2], t);
-        const r1 = lerp(hA[0], hB[0], t), g1 = lerp(hA[1], hB[1], t), b1 = lerp(hA[2], hB[2], t);
-        ctx.fillStyle = lerpRgb([r0, g0, b0], [r1, g1, b1], u, sat);
+        ctx.fillStyle = lerpRgbScalars(midR, midG, midB, horR, horG, horB, (f - 0.52) / 0.48, sat);
       }
       ctx.fillRect(0, b * bandH, logicalW, bandH);
     }
@@ -658,7 +648,7 @@ export function createRenderer(displayCanvas) {
         const hz = hazards[i];
         if (hz.type === 'floatingAsteroid') {
           hz.y = hz.baseY + Math.sin(timeSec * 2.0 + hz.bobPhase) * 2.5;
-          hz.rot += hz.rotSpeed * (1 / 60);
+          hz.rot = hz.baseRot + timeSec * hz.rotSpeed;
         }
 
         const sx = Math.round(hz.x - camX);
