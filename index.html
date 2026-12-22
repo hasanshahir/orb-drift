@@ -633,6 +633,28 @@
       box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
     }
 
+    /* On-Screen Relay Beacon Directional Compass (makes Relay levels crystal clear!) */
+    #relay-compass {
+      position: fixed;
+      top: max(76px, calc(env(safe-area-inset-top, 10px) + 68px));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      background: rgba(15, 10, 38, 0.92);
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 0 2px #000000, 0 0 18px rgba(56, 189, 248, 0.55);
+      color: #a5f3fc;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      z-index: 16;
+      pointer-events: none;
+      display: none;
+    }
+    #relay-compass.visible {
+      display: block;
+    }
+
     /* Challenging Bonus Stage Top HUD Pill */
     #bonus-hud {
       position: fixed;
@@ -1974,6 +1996,9 @@
     </div>
   </div>
 
+  <!-- On-Screen Relay Beacon Directional Compass -->
+  <div id="relay-compass" aria-live="polite">◆ RELAY BEACON ⬆</div>
+
   <!-- Challenging Timed Bonus Stage HUD Pill -->
   <div id="bonus-hud" aria-live="polite">
     <div class="bonus-hud-row">
@@ -2361,9 +2386,9 @@
 
         // Section 3: Campaign, Objectives, Modifiers, Upgrades & Shield Orb Powerup
         campaignMaxLevel: 15,   // Campaign ends with Victory after clearing L15!
-        relayBeaconTimeBonus: 4.0,  // Seconds added per Relay beacon touched
-        relayBeaconPoints: 60,   // Base score bonus per Relay beacon touched
-        relayBeaconCollectRadius: 2.15, // Generous touch radius for Relay beacon
+        relayBeaconTimeBonus: 5.0,  // Seconds added per Relay beacon touched
+        relayBeaconPoints: 80,   // Base score bonus per Relay beacon touched
+        relayBeaconCollectRadius: 3.0, // Generous responsive touch radius for Relay beacon
 
         // Field Powerup: Shield Orb (cyan, max 1 on field from L4+)
         shieldOrbMinLevel: 4,    // Introduced on Level 4
@@ -2619,6 +2644,18 @@
             tone('triangle', 330, 660, 0.16, 0.10);
           },
           bgShipBoom: function () { },
+          laserActivate: function () {
+            tone('sawtooth', 180, 640, 0.22, 0.14, 0.0);
+            tone('square', 420, 880, 0.14, 0.10, 0.05);
+          },
+          laserHum: function () {
+            tone('sawtooth', 145, 165, 0.14, 0.09, 0.0);
+            tone('triangle', 290, 260, 0.14, 0.07, 0.0);
+          },
+          laserFlip: function () {
+            tone('square', 720, 260, 0.14, 0.13, 0.0);
+            tone('sawtooth', 260, 780, 0.16, 0.12, 0.09);
+          },
           novaWipe: function () {
             noise(0.45, 1800, 160, 0.28);
             tone('sawtooth', 880, 110, 0.42, 0.22, 0.0);
@@ -4986,6 +5023,10 @@
           orbs[i].group.visible = showMain && orbs[i].active;
           if (orbs[i].jumpPad) orbs[i].jumpPad.visible = showMain && orbs[i].active;
         }
+        if (typeof relayState !== 'undefined' && relayState.active) {
+          relayBeaconGroup.visible = showMain;
+          if (relayCompassEl) relayCompassEl.classList.toggle('visible', showMain);
+        }
         if (inBonus) {
           shieldOrbGroup.visible = false;
           shieldGroundRing.visible = false;
@@ -5247,24 +5288,30 @@
       scene.add(relayBeaconGroup);
 
       const relayState = { active: false, x: 0, z: 0 };
+      const relayCompassEl = document.getElementById('relay-compass');
 
       function hideRelayBeacon() {
         relayState.active = false;
         relayBeaconGroup.visible = false;
+        if (relayCompassEl) relayCompassEl.classList.remove('visible');
       }
 
       function spawnNextRelayBeacon() {
-        const pos = pickSafeStadiumPos(11.5, R - 3.6);
+        const pos = pickSafeStadiumPos(10.0, R - 4.0);
         relayState.active = true;
         relayState.x = pos.x;
         relayState.z = pos.z;
         relayBeaconGroup.position.set(pos.x, 0, pos.z);
         relayBeaconGroup.visible = true;
-        spawnShockwave(pos.x, pos.z, '#4ce8ff', 5.2, 0.45, false);
+        if (relayCompassEl) relayCompassEl.classList.add('visible');
+        spawnShockwave(pos.x, pos.z, '#4ce8ff', 5.8, 0.48, false);
       }
 
       function updateRelayBeacon(dt) {
-        if (!relayState.active || gameState.phase !== 'playing') return;
+        if (!relayState.active || gameState.phase !== 'playing') {
+          if (relayCompassEl) relayCompassEl.classList.remove('visible');
+          return;
+        }
         const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
         relayDiamond.rotation.y = stepT * 3.2;
         relayDiamond.position.y = 3.1 + Math.sin(stepT * 4.0) * 0.25;
@@ -5272,7 +5319,16 @@
         const ps = 0.92 + Math.sin(elapsed * 6.0) * 0.14;
         relayRing.scale.set(ps, ps, 1);
 
-        if (Math.hypot(player.x - relayState.x, player.z - relayState.z) < TUNING.relayBeaconCollectRadius) {
+        const distToRelay = Math.hypot(player.x - relayState.x, player.z - relayState.z);
+        if (relayCompassEl) {
+          const arrows = ['⬆', '↗', '➡', '↘', '⬇', '↙', '⬅', '↖'];
+          const ang = Math.atan2(relayState.x - player.x, -(relayState.z - player.z));
+          const dirIdx = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
+          relayCompassEl.textContent = '◆ RELAY BEACON ' + arrows[dirIdx] + ' ' + Math.round(distToRelay) + 'M (' + gameState.relaysCompleted + '/' + gameState.relaysTotal + ')';
+          relayCompassEl.classList.toggle('visible', gameState.levelBannerLeft <= 0);
+        }
+
+        if (distToRelay < TUNING.relayBeaconCollectRadius) {
           SFX.beaconTouch();
           gameState.relaysCompleted += 1;
           const bonusPts = TUNING.relayBeaconPoints * gameState.combo;
@@ -5461,8 +5517,8 @@
         laserSweepers.push({
           satGroup: satGroup, beamPivot: beamPivot, pivotRing: pivotRing,
           beamMat: beamMat, beamCoreMat: beamCoreMat, groundStripeMat: groundStripeMat, dropBeamMat: dropBeamMat,
-          active: false, x: 0, z: 0, angle: 0, dir: 1,
-          warmupTimer: 0, dodgeCooldown: 0
+          active: false, x: 0, z: 0, angle: 0, dir: -1,
+          warmupTimer: 0, wasWarming: false, flipTimer: 6.0, humTimer: 0, dodgeCooldown: 0
         });
       }
 
@@ -5882,24 +5938,25 @@
           base.botCount = 1;
           base.cometEnabled = false;
         } else if (lvl === 3) {
-          base.objective = 'collect';
-          base.quota = 2100;
-          base.durationSec = 40;
-          base.whatsNew = 'NEW: LASER SWEEPER + AIR BOTS!';
-          base.asteroidCount = 3;
-          base.mineCount = 2;
+          base.objective = 'relay';
+          base.beaconsTotal = 4;
+          base.durationSec = 34;
+          base.whatsNew = 'NEW: RELAY BEACONS + LASER SWEEPER!';
+          base.asteroidCount = 2;
+          base.mineCount = 1;
           base.botCount = 1;
           base.sweeperCount = 1;
           base.cometEnabled = false;
         } else if (lvl === 4) {
           base.objective = 'collect';
-          base.quota = 2800;
+          base.quota = 2100;
           base.durationSec = 40;
-          base.whatsNew = 'NEW: FALLING COMET SHOWERS!';
-          base.asteroidCount = 3;
-          base.mineCount = 2;
-          base.botCount = 2;
-          base.sweeperCount = 1;
+          base.modifier = 'lowGravity';
+          base.whatsNew = 'NEW: LOW-GRAVITY + GRAVITY WELL + COMETS!';
+          base.asteroidCount = 2;
+          base.mineCount = 1;
+          base.botCount = 1;
+          base.gravityCount = 1;
           base.cometEnabled = true;
           base.cometInterval = 4.2;
         } else if (lvl === 5) {
@@ -5908,50 +5965,53 @@
           base.whatsNew = 'NEW: COMET STORM + UPGRADE VAULT!';
           base.isRareReward = true;
           base.bypassPacing = true;
-          base.quota = 3500;
+          base.quota = 2600;
           base.durationSec = 38;
           base.asteroidCount = 2;
           base.mineCount = 1;
           base.botCount = 1;
           base.cometEnabled = true;
-          base.cometInterval = 1.35;
+          base.cometInterval = 1.4;
           base.cometMinR = 1.5;
           base.cometMaxR = 2.6;
           base.cometWaveActive = false;
         } else if (lvl === 6) {
           base.objective = 'collect';
-          base.quota = 4300;
+          base.quota = 3200;
           base.durationSec = 40;
-          base.whatsNew = 'NEW: GRAVITY WELL VORTEXES!';
-          base.asteroidCount = 3;
-          base.mineCount = 2;
+          base.modifier = 'sprint';
+          base.whatsNew = 'NEW: TURBO SPRINT + SPREAD BOTS + DEBRIS!';
+          base.asteroidCount = 2;
+          base.mineCount = 1;
           base.botCount = 2;
-          base.gravityCount = 1;
+          base.spreadBotCount = 1;
+          base.debrisCount = 2;
           base.cometEnabled = true;
           base.cometInterval = 3.9;
         } else if (lvl === 7) {
-          base.objective = 'collect';
-          base.quota = 5200;
-          base.durationSec = 40;
-          base.whatsNew = 'NEW: 3-BOLT SPREAD-SHOT BOTS!';
-          base.asteroidCount = 3;
-          base.mineCount = 2;
+          base.objective = 'survive';
+          base.durationSec = 34;
+          base.whatsNew = 'NEW: SURVIVE 34S · SOLAR FLARES + SWEEPER!';
+          base.asteroidCount = 2;
+          base.mineCount = 1;
           base.botCount = 2;
-          base.spreadBotCount = 1;
-          base.gravityCount = 1;
+          base.sweeperCount = 1;
+          base.solarFlareActive = true;
+          base.solarFlareInterval = 5.2;
           base.cometEnabled = true;
-          base.cometInterval = 3.6;
+          base.cometInterval = 3.8;
         } else if (lvl === 8) {
           base.objective = 'relay';
-          base.beaconsTotal = 7;
-          base.durationSec = 32;
-          base.whatsNew = 'NEW: RELAY BEACONS + DRIFTING DEBRIS!';
+          base.beaconsTotal = 5;
+          base.durationSec = 36;
+          base.whatsNew = 'NEW: 5-BEACON RELAY GAUNTLET (FOLLOW COMPASS!)';
           base.asteroidCount = 2;
-          base.mineCount = 2;
+          base.mineCount = 1;
           base.botCount = 2;
           base.debrisCount = 2;
           base.sweeperCount = 1;
           base.cometEnabled = true;
+          base.cometInterval = 4.2;
         } else if (lvl === 9) {
           base.objective = 'collect';
           base.quota = 6200;
@@ -6242,8 +6302,11 @@
               sw.x = pos.x; sw.z = pos.z;
             }
             sw.angle = Math.atan2(player.z - sw.z, player.x - sw.x) + Math.PI * 0.65;
-            sw.dir = i % 2 === 0 ? 1 : -1;
+            sw.dir = i % 2 === 0 ? -1 : 1; // Flipped sweep direction!
             sw.warmupTimer = TUNING.laserSweeperWarmupSec;
+            sw.wasWarming = true;
+            sw.flipTimer = randomRange(5.5, 7.5);
+            sw.humTimer = 0.2;
             sw.dodgeCooldown = 0;
             sw.satGroup.position.set(sw.x, 3.2, sw.z);
             sw.beamPivot.position.set(sw.x, 0, sw.z);
@@ -6870,6 +6933,19 @@
             sw.groundStripeMat.opacity = blink ? 0.36 : 0.14;
             sw.dropBeamMat.opacity = 0.25;
           } else {
+            if (sw.wasWarming) {
+              sw.wasWarming = false;
+              if (gameState.phase === 'playing') SFX.laserActivate();
+            }
+            if (gameState.phase === 'playing') {
+              sw.flipTimer -= dt;
+              if (sw.flipTimer <= 0) {
+                sw.dir = -sw.dir;
+                sw.flipTimer = randomRange(5.5, 7.8);
+                SFX.laserFlip();
+                emitPixelBurst(sw.x, 2.8, sw.z, ['#ff2e5b', '#fde047', '#ffffff'], 12, 6.0, 0.45);
+              }
+            }
             sw.angle += TUNING.laserSweeperRotSpeed * sw.dir * hDt;
             sw.beamPivot.rotation.y = -sw.angle;
             sw.beamMat.opacity = 0.48 + 0.14 * (Math.floor(elapsed * 18) % 2);
@@ -6884,6 +6960,11 @@
               const proj = px * bx + pz * bz;
               if (proj >= 0.4 && proj <= liveSweeperLen) {
                 const perp = Math.abs(-px * bz + pz * bx);
+                sw.humTimer -= dt;
+                if (perp < 4.8 && sw.humTimer <= 0) {
+                  sw.humTimer = 0.34;
+                  SFX.laserHum();
+                }
                 if (perp < TUNING.laserSweeperBeamHalfWidth) {
                   damagePlayer(TUNING.laserSweeperDamage, player.x, SETTINGS.player.hoverBaseY + player.y, player.z);
                 }
@@ -9466,7 +9547,11 @@
           if (gameState.timeLeft <= 0) {
             gameState.timeLeft = 0;
             updateHud();
-            endGame('time');
+            if (spec.objective === 'survive') {
+              completeCurrentLevel();
+            } else {
+              endGame('time');
+            }
           } else {
             updateHud();
           }
