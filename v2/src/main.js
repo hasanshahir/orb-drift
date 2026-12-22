@@ -12,7 +12,7 @@ import { createTerrain } from './terrain.js';
 import { createPhysics, wrapAngle } from './physics.js';
 import { createCamera } from './camera.js';
 import { createTrailSystem } from './trail.js';
-import { createRenderer } from './render.js';
+import { createRenderer, LANDSCAPES, getLandscapeIndex } from './render.js';
 import { createAudio } from './audio.js';
 import { createUI } from './ui.js';
 
@@ -33,6 +33,7 @@ let simTimeSec = 0;
 let accumulator = 0;
 let lastFrameMs = performance.now();
 let fpsSmooth = 60;
+let lastLandscapeIdx = -1;
 
 // Runtime accessibility preference mirror (works even when TUNING is frozen in prod!)
 let runtimeShakeEnabled = TUNING.enableScreenShake;
@@ -175,10 +176,12 @@ function startRun(isRetry) {
     : (isRetry ? ((runSeed * 1664525 + 1013904223) >>> 0) : runSeed);
 
   initSceneForRun(nextSeed);
+  lastLandscapeIdx = 0;
   input.clearAll();
   phase = 'playing';
   audio.setPaused(false);
   ui.showPhase('playing');
+  ui.showBiomeToast(LANDSCAPES[0].name);
   ui.updateHud(physics.ship.altitudeKm, physics.ship.score, physics.ship.multiplier);
   lastFrameMs = performance.now();
 }
@@ -203,6 +206,7 @@ function resumeRun() {
 function endRun() {
   phase = 'gameover';
   input.clearAll();
+  ui.hideBiomeToast();
   ui.showPhase('gameover', {
     score: physics.ship.score,
     maxAltitudeKm: physics.ship.maxAltitudeKm,
@@ -313,6 +317,11 @@ function frame(nowMs) {
     }
 
     const ship = physics.ship;
+    const curLandscape = getLandscapeIndex(ship.altitudeKm);
+    if (curLandscape !== lastLandscapeIdx) {
+      lastLandscapeIdx = curLandscape;
+      ui.showBiomeToast(LANDSCAPES[curLandscape].name);
+    }
     camera.update(scaledDt, ship.x, ship.y, ship.vx, ship.vy, renderer.logicalW, renderer.logicalH);
     trail.update(scaledDt, ship);
     renderer.updateVisualTimers(scaledDt);

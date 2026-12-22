@@ -28,6 +28,7 @@ export function createUI(callbacks) {
   const hudAltEl = document.getElementById('hud-alt');
   const hudScoreEl = document.getElementById('hud-score');
   const hudMultEl = document.getElementById('hud-mult');
+  const biomeToastEl = document.getElementById('biome-toast');
 
   const startOverlay = document.getElementById('start-overlay');
   const pauseOverlay = document.getElementById('pause-overlay');
@@ -70,6 +71,7 @@ export function createUI(callbacks) {
   let uiLockUntilMs = 0;
   let scorePopHandle = null;
   let multPopHandle = null;
+  let biomeToastHandle = null;
   let portraitBlocked = false;
   let bestScore = loadStorage('bestScore', 0) || 0;
 
@@ -194,6 +196,22 @@ export function createUI(callbacks) {
     scorePopHandle = setTimeout(() => hudScoreEl.classList.remove('pop'), 140);
   }
 
+  function showBiomeToast(name) {
+    if (!biomeToastEl || !name) return;
+    biomeToastEl.textContent = name;
+    biomeToastEl.classList.add('visible');
+    clearTimeout(biomeToastHandle);
+    biomeToastHandle = setTimeout(() => {
+      biomeToastEl.classList.remove('visible');
+    }, 2600);
+  }
+
+  function hideBiomeToast() {
+    if (!biomeToastEl) return;
+    clearTimeout(biomeToastHandle);
+    biomeToastEl.classList.remove('visible');
+  }
+
   function popMultiplier() {
     hudMultEl.classList.remove('pop');
     void hudMultEl.offsetWidth;
@@ -275,10 +293,10 @@ export function createUI(callbacks) {
     tsRow.append(tsLab, tsInput, tsVal);
     debugDrawer.appendChild(tsRow);
 
-    // Teleport-to-Altitude buttons
+    // Teleport-to-Altitude buttons (all 6 landscapes!)
     const tpRow = document.createElement('div');
     tpRow.className = 'dbg-actions';
-    const tpTargets = [0, 3, 7, 12];
+    const tpTargets = [0, 2, 4.5, 7, 10, 14];
     for (const km of tpTargets) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -402,6 +420,8 @@ export function createUI(callbacks) {
     updateHud,
     popScore,
     popMultiplier,
+    showBiomeToast,
+    hideBiomeToast,
     updateDebugBar
   };
 }

@@ -79,21 +79,13 @@
       transition: opacity 0.8s ease;
     }
 
-    /* Subtle retro CRT pixel scanlines */
+    /* Clean minimal vignette (no heavy CRT scanlines — faster & cleaner on mobile!) */
     #pixel-scanlines {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 6;
-      background:
-        repeating-linear-gradient(
-          0deg,
-          rgba(6, 13, 31, 0.0) 0px,
-          rgba(6, 13, 31, 0.0) 2px,
-          rgba(6, 13, 31, 0.14) 3px,
-          rgba(6, 13, 31, 0.14) 4px
-        ),
-        radial-gradient(circle at 50% 50%, transparent 62%, rgba(6, 13, 31, 0.56) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 68%, rgba(6, 13, 31, 0.34) 100%);
     }
 
     #damage-flash {
@@ -321,9 +313,9 @@
       background: #0d1a33;
       border: 1px solid #1e3f73;
     }
-    .hp-pip.good   { background: var(--hp-good); border-color: #d1fae5; box-shadow: 0 0 6px var(--hp-good); }
-    .hp-pip.mid    { background: var(--gold-ship); border-color: #fef08a; box-shadow: 0 0 6px var(--gold-ship); }
-    .hp-pip.danger { background: var(--crimson); border-color: #fda4af; box-shadow: 0 0 8px var(--crimson); }
+    .hp-pip.good   { background: #4ade80; border-color: #dcfce7; box-shadow: 0 0 6px rgba(74, 222, 128, 0.7); }
+    .hp-pip.mid    { background: #22c55e; border-color: #bbf7d0; box-shadow: 0 0 5px rgba(34, 197, 94, 0.6); }
+    .hp-pip.danger { background: #16a34a; border-color: #86efac; box-shadow: 0 0 8px rgba(74, 222, 128, 0.85); animation: pixelBlink 0.55s steps(2) infinite; }
 
     .lvl-bar-outer {
       width: 82px; height: 7px;
@@ -889,8 +881,8 @@
     (function () {
       'use strict';
 
-      // TODO: confirm commercial license before Play Store release
-      const MUSIC_SRC = 'ambient-indie-rock-take-4.mp3';
+      const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || Math.min(window.innerWidth, window.innerHeight) < 760;
+      const MUSIC_SRC = 'alto-ambient-synth';
 
       /* =====================================================================
          1. SETTINGS & COLOURS BLOCK (IMAGE 1 PALETTE -> IMAGE 4 INTENSITY)
@@ -963,8 +955,8 @@
           pointsPerOrb:    10,
           pointsPerSkyOrb: 20,
           dodgeBonus:      15,
-          comboWindow:     3.5,
-          maxCombo:        5,
+          comboWindow:     3.8,
+          maxCombo:        99,
           groundOrbCount:  6,
           skyOrbCount:     3,
           collectRadius:   1.95, // Generous responsive orb pickup!
@@ -1012,23 +1004,25 @@
         },
 
         world: {
-          islandRadius:    23,
+          islandRadius:    22,
           islandHeight:    1.25,
-          rockDepth:       18,
-          crystalCount:    46,
-          bgCometCount:    12, // Beautiful falling background pixel comets (Image 2)
-          bgShipCount:     7,  // Subtle distant background ships dodging/exploding!
-          starCount:       340,
+          rockDepth:       14,
+          crystalCount:    IS_MOBILE ? 10 : 16,
+          bgCometCount:    IS_MOBILE ? 2 : 4,
+          bgShipCount:     0,
+          starCount:       IS_MOBILE ? 75 : 150,
         },
 
         player: {
-          moveSpeed:       13.6,
-          glideSpeedMult:  1.16, // +16% air speed when holding Space to glide across the stadium!
+          moveSpeed:       13.8,
+          glideSpeedMult:  1.12, // Mild air boost while gliding (fuel-limited!)
           accel:           12.5,
           jumpForce:       14.2,
-          gravity:         30.0,
-          glideGravity:    3.4,  // Gentle low-gravity rocket hover while holding Space!
-          glideMaxFall:    -1.25,// Smooth slow descent so you can glide across the whole stadium
+          gravity:         31.0,
+          glideGravity:    5.2,  // Controlled glide (requires timing & fuel!)
+          glideMaxFall:    -1.9, // Moderate descent so you can't float forever
+          glideMaxFuel:    1.55, // Max continuous glide seconds before needing to land
+          glideRecharge:   1.50, // Fast recharge on the ground
           hoverBaseY:      1.35,
           skyOrbHeight:    3.75,
           boundaryMargin:  1.4,
@@ -1062,8 +1056,8 @@
 
         music: {
           fileName:           MUSIC_SRC,
-          volume:             0.42,
-          sfxVolume:          0.45,
+          volume:             0.30,
+          sfxVolume:          0.32,
           muteButtonPosition: 'bottom-left'
         }
       };
@@ -1244,10 +1238,11 @@
       if (IS_DEBUG) window.TUNING = TUNING;
 
       /* =====================================================================
-         2. RETRO ARCADE WEB AUDIO SFX ENGINE (ALL GAME ACTIONS!)
+         2. SOFT AMBIENT WEB AUDIO SFX ENGINE (WARM, GENTLE, NON-FATIGUING!)
          ===================================================================== */
       const SFX = (function () {
         let ctx = null;
+        let masterFilter = null;
         let noiseBuf = null;
         let muted = false;
 
@@ -1257,6 +1252,12 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
             ctx = new AC();
+            masterFilter = ctx.createBiquadFilter();
+            masterFilter.type = 'lowpass';
+            masterFilter.frequency.value = 2100;
+            masterFilter.Q.value = 0.5;
+            masterFilter.connect(ctx.destination);
+
             const len = ctx.sampleRate * 1.2;
             noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
             const data = noiseBuf.getChannelData(0);
@@ -1268,162 +1269,169 @@
 
         function tone(type, fStart, fEnd, dur, vol, delay) {
           const ac = ensure();
-          if (!ac) return;
+          if (!ac || !masterFilter) return;
           const now = ac.currentTime + (delay || 0);
           const osc = ac.createOscillator();
           const gain = ac.createGain();
-          osc.type = type;
+          // Soften any harsh waveforms automatically into warm sine/triangle
+          osc.type = (type === 'square' || type === 'sawtooth') ? 'triangle' : type;
           osc.frequency.setValueAtTime(fStart, now);
-          if (fEnd !== fStart) osc.frequency.exponentialRampToValueAtTime(Math.max(20, fEnd), now + dur);
+          if (fEnd !== fStart) osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), now + dur);
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime((vol || 0.2) * SETTINGS.music.sfxVolume, now + 0.008);
+          gain.gain.linearRampToValueAtTime((vol || 0.14) * SETTINGS.music.sfxVolume, now + 0.016);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           osc.connect(gain);
-          gain.connect(ac.destination);
+          gain.connect(masterFilter);
           osc.start(now);
-          osc.stop(now + dur + 0.02);
+          osc.stop(now + dur + 0.03);
         }
 
         function noise(dur, filterFreq, fEnd, vol, delay) {
           const ac = ensure();
-          if (!ac || !noiseBuf) return;
+          if (!ac || !noiseBuf || !masterFilter) return;
           const now = ac.currentTime + (delay || 0);
           const src = ac.createBufferSource();
           src.buffer = noiseBuf;
           const flt = ac.createBiquadFilter();
           flt.type = 'lowpass';
-          flt.frequency.setValueAtTime(filterFreq, now);
-          flt.frequency.exponentialRampToValueAtTime(Math.max(60, fEnd || 120), now + dur);
+          flt.frequency.setValueAtTime(Math.min(1200, filterFreq), now);
+          flt.frequency.exponentialRampToValueAtTime(Math.max(80, fEnd || 140), now + dur);
           const gain = ac.createGain();
-          gain.gain.setValueAtTime((vol || 0.25) * SETTINGS.music.sfxVolume, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime((vol || 0.12) * SETTINGS.music.sfxVolume, now + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           src.connect(flt);
           flt.connect(gain);
-          gain.connect(ac.destination);
+          gain.connect(masterFilter);
           src.start(now);
-          src.stop(now + dur + 0.02);
+          src.stop(now + dur + 0.03);
         }
 
+        // Gentle D-major pentatonic scale for musical orb & combo chimes
+        const PENTA = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99, 880.00, 987.77, 1174.66];
+
         return {
+          getContext: function () { return ensure(); },
           setMuted: function (m) { muted = m; },
           unlock: function () { ensure(); },
           jump: function () {
-            tone('square', 220, 620, 0.14, 0.22);
-            tone('triangle', 320, 880, 0.12, 0.16, 0.02);
+            tone('sine', 260, 440, 0.16, 0.16);
+            tone('triangle', 392, 587, 0.14, 0.09, 0.02);
           },
           glideTick: function () {
-            tone('sine', 420, 520, 0.08, 0.055);
-            noise(0.06, 1600, 600, 0.035);
+            tone('sine', 330, 390, 0.11, 0.035);
+            noise(0.08, 700, 320, 0.025);
           },
           land: function () {
-            tone('triangle', 140, 52, 0.09, 0.22);
-            noise(0.07, 900, 180, 0.12);
+            tone('sine', 120, 56, 0.10, 0.14);
+            noise(0.07, 500, 140, 0.07);
           },
           orb: function (combo) {
-            const base = 520 + (combo - 1) * 95;
-            tone('square', base, base * 1.25, 0.08, 0.18);
-            tone('triangle', base * 1.5, base * 1.5, 0.11, 0.18, 0.055);
+            const idx = Math.min(PENTA.length - 1, Math.max(0, (combo - 1) % PENTA.length));
+            const base = PENTA[idx];
+            tone('sine', base, base * 1.02, 0.18, 0.17);
+            tone('triangle', base * 1.5, base * 1.5, 0.22, 0.09, 0.045);
           },
           skyOrb: function () {
-            tone('square', 587, 587, 0.08, 0.20, 0.00);
-            tone('square', 784, 784, 0.08, 0.20, 0.06);
-            tone('square', 1046, 1175, 0.16, 0.22, 0.12);
+            tone('sine', 587.33, 587.33, 0.14, 0.16, 0.00);
+            tone('sine', 739.99, 739.99, 0.16, 0.15, 0.065);
+            tone('triangle', 880.00, 1174.66, 0.26, 0.14, 0.13);
           },
           dodge: function () {
-            tone('triangle', 680, 1180, 0.09, 0.20);
-            tone('sine', 1240, 1520, 0.08, 0.15, 0.05);
+            tone('sine', 587, 880, 0.13, 0.13);
+            tone('sine', 880, 1175, 0.12, 0.08, 0.04);
           },
           nearMiss: function () {
-            // Subtle high crystalline whoosh-chime for comet near-miss
-            tone('sine', 880, 1480, 0.10, 0.14);
-            tone('triangle', 1320, 1760, 0.08, 0.10, 0.04);
+            tone('sine', 740, 1175, 0.14, 0.11);
+          },
+          portalWarp: function () {
+            tone('sine', 392, 784, 0.24, 0.18, 0.0);
+            tone('triangle', 587, 1175, 0.28, 0.13, 0.06);
+          },
+          bonusEnter: function () {
+            const notes = [440, 587.33, 739.99, 880, 1174.66];
+            for (let i = 0; i < notes.length; i++) {
+              tone('sine', notes[i], notes[i], 0.26, 0.15, i * 0.065);
+            }
+          },
+          powerup: function () {
+            tone('sine', 493.88, 739.99, 0.16, 0.17, 0.0);
+            tone('sine', 739.99, 987.77, 0.24, 0.16, 0.07);
           },
           botShoot: function () {
-            tone('sawtooth', 760, 210, 0.10, 0.10);
+            tone('sine', 460, 200, 0.11, 0.08);
           },
           spreadShoot: function () {
-            tone('sawtooth', 640, 170, 0.14, 0.13);
-            tone('square', 920, 310, 0.11, 0.09, 0.03);
+            tone('triangle', 420, 180, 0.14, 0.09);
           },
           sweeperWarmup: function () {
-            tone('sine', 260, 680, 0.45, 0.12);
-            tone('triangle', 520, 880, 0.25, 0.08, 0.15);
+            tone('sine', 240, 480, 0.42, 0.09);
           },
           flareWarn: function () {
-            tone('square', 420, 560, 0.12, 0.11, 0.0);
-            tone('square', 420, 560, 0.12, 0.11, 0.24);
+            tone('sine', 370, 440, 0.14, 0.09, 0.0);
+            tone('sine', 370, 440, 0.14, 0.09, 0.24);
           },
           flareBurst: function () {
-            tone('sawtooth', 220, 68, 0.36, 0.24);
-            noise(0.42, 2200, 240, 0.28);
+            tone('triangle', 160, 64, 0.32, 0.16);
+            noise(0.35, 950, 180, 0.16);
           },
           shieldPickup: function () {
-            tone('sine', 523, 784, 0.10, 0.18, 0.0);
-            tone('triangle', 784, 1175, 0.16, 0.20, 0.07);
+            tone('sine', 523, 784, 0.14, 0.16, 0.0);
+            tone('sine', 784, 1046, 0.22, 0.15, 0.07);
           },
           shieldBreak: function () {
-            tone('triangle', 880, 220, 0.18, 0.22);
-            noise(0.16, 2600, 500, 0.18);
+            tone('triangle', 660, 220, 0.20, 0.16);
+            noise(0.14, 1100, 300, 0.10);
           },
           beaconTouch: function () {
-            tone('square', 659, 988, 0.09, 0.18, 0.0);
-            tone('triangle', 988, 1318, 0.14, 0.20, 0.06);
+            tone('sine', 587, 880, 0.14, 0.16, 0.0);
+            tone('sine', 880, 1175, 0.20, 0.15, 0.06);
           },
           upgradePick: function () {
-            tone('square', 523, 659, 0.08, 0.18, 0.0);
-            tone('square', 784, 1046, 0.14, 0.20, 0.07);
+            tone('sine', 440, 587, 0.12, 0.15, 0.0);
+            tone('sine', 587, 880, 0.20, 0.16, 0.07);
           },
           sectorCard: function () {
-            tone('triangle', 262, 523, 0.18, 0.18, 0.0);
-            tone('sine', 523, 784, 0.28, 0.18, 0.12);
+            tone('sine', 293.66, 440, 0.28, 0.14, 0.0);
+            tone('sine', 440, 587.33, 0.36, 0.14, 0.12);
           },
           victory: function () {
-            const notes = [523, 659, 784, 1046, 988, 1318, 1568];
+            const notes = [440, 587.33, 739.99, 880, 1174.66];
             for (let i = 0; i < notes.length; i++) {
-              tone('square', notes[i], notes[i], i === notes.length - 1 ? 0.42 : 0.10, 0.22, i * 0.09);
+              tone('sine', notes[i], notes[i], i === notes.length - 1 ? 0.55 : 0.18, 0.16, i * 0.10);
             }
           },
           cometIncoming: function (isMega) {
-            // Radar warning beep + whistling falling comet drop!
-            const f = isMega ? 780 : 960;
-            tone('square', f, f, 0.07, 0.18, 0.00);
-            tone('square', f * 1.2, f * 1.2, 0.07, 0.18, 0.11);
-            tone('sine', isMega ? 920 : 1220, isMega ? 140 : 240, isMega ? 0.85 : 0.62, 0.18, 0.20);
+            const f = isMega ? 520 : 660;
+            tone('sine', f, f * 0.72, 0.36, 0.11, 0.0);
           },
           cometCrash: function (radius) {
-            const scale = Math.min(1.5, 0.65 + radius * 0.16);
-            tone('sine', 135, 30, 0.42 * scale, 0.42 * scale);
-            tone('sawtooth', 95, 28, 0.30 * scale, 0.22 * scale);
-            noise(0.45 * scale, 1800, 110, 0.38 * scale);
+            const scale = Math.min(1.3, 0.65 + radius * 0.12);
+            tone('sine', 110, 36, 0.34 * scale, 0.24 * scale);
+            noise(0.32 * scale, 800, 110, 0.18 * scale);
           },
           hit: function () {
-            tone('sawtooth', 260, 72, 0.22, 0.32);
-            tone('square', 165, 58, 0.18, 0.24, 0.03);
-            noise(0.18, 1400, 160, 0.26);
+            tone('triangle', 190, 68, 0.22, 0.22);
+            noise(0.16, 750, 140, 0.14);
           },
           levelUp: function () {
-            const notes = [523, 659, 784, 1046, 1318];
+            const notes = [440, 587.33, 739.99, 880];
             for (let i = 0; i < notes.length; i++) {
-              tone('square', notes[i], notes[i], i === 4 ? 0.28 : 0.09, 0.20, i * 0.075);
+              tone('sine', notes[i], notes[i], i === 3 ? 0.38 : 0.14, 0.15, i * 0.085);
             }
           },
           levelStart: function () {
-            tone('square', 659, 659, 0.07, 0.16, 0.0);
-            tone('square', 988, 1318, 0.14, 0.20, 0.08);
+            tone('sine', 587.33, 587.33, 0.12, 0.13, 0.0);
+            tone('sine', 880, 880, 0.20, 0.14, 0.08);
           },
           shuffle: function () {
-            tone('triangle', 300, 920, 0.18, 0.14);
-            tone('triangle', 920, 420, 0.16, 0.12, 0.12);
+            tone('sine', 330, 587, 0.20, 0.09);
           },
-          bgShipBoom: function () {
-            // Very soft distant cosmic pop for ambient background ship explosions
-            tone('sine', 180, 55, 0.14, 0.05);
-            noise(0.14, 700, 140, 0.045);
-          },
+          bgShipBoom: function () {},
           gameOver: function () {
-            tone('sawtooth', 440, 392, 0.16, 0.22, 0.00);
-            tone('sawtooth', 370, 311, 0.18, 0.22, 0.16);
-            tone('sawtooth', 293, 146, 0.42, 0.24, 0.34);
+            tone('sine', 392, 330, 0.22, 0.15, 0.00);
+            tone('sine', 330, 293.66, 0.24, 0.15, 0.18);
+            tone('sine', 293.66, 220, 0.45, 0.16, 0.38);
           }
         };
       })();
@@ -1832,18 +1840,23 @@
       function randomRange(min, max) { return min + Math.random() * (max - min); }
 
       /* =====================================================================
-         4. SCENE, PIXELATED RENDERER, CAMERA & DYNAMIC LEVEL LIGHTING
+         4. SCENE, CLEAN MOBILE-OPTIMIZED RENDERER, CAMERA & LIGHTING
          ===================================================================== */
       const canvas = document.getElementById('game-canvas');
-      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, powerPreference: 'high-performance' });
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !IS_MOBILE, powerPreference: 'high-performance' });
       renderer.outputEncoding = THREE.sRGBEncoding;
 
-      const pixelModes = [2.1, 2.9, 1.35];
+      const pixelModes = [1.0, 1.5, 2.0];
       let pixelModeIdx = 0;
       function applyPixelResolution() {
         const down = pixelModes[pixelModeIdx];
-        renderer.setPixelRatio(1);
-        renderer.setSize(Math.max(240, Math.floor(window.innerWidth / down)), Math.max(160, Math.floor(window.innerHeight / down)), false);
+        const dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2.0);
+        renderer.setPixelRatio(down <= 1.01 ? dpr : 1);
+        renderer.setSize(
+          Math.max(280, Math.floor(window.innerWidth / down)),
+          Math.max(180, Math.floor(window.innerHeight / down)),
+          false
+        );
       }
       applyPixelResolution();
 
@@ -1991,33 +2004,16 @@
       satGroup.position.set(14, 46, -120);
       scene.add(satGroup);
 
-      // --- Image 4 Looming Crimson Planets & Tumbling Crimson Asteroids (emerge as levels climb!) ---
-      const loomingPlanetTex = createLoomingCrimsonPlanetTexture();
-      const loomingMainMat = new THREE.SpriteMaterial({ map: loomingPlanetTex, transparent: true, opacity: 0.0, fog: false, depthWrite: false });
+      // Minimalized background clutter for cleaner look & mobile FPS (keep planets + subtle comets only)
+      const loomingMainMat = new THREE.SpriteMaterial({ map: createLoomingCrimsonPlanetTexture(), transparent: true, opacity: 0.0, fog: false, depthWrite: false });
       const loomingMain = new THREE.Sprite(loomingMainMat);
-      loomingMain.position.set(28, 66, -155);
-      loomingMain.scale.set(96, 96, 1);
-      scene.add(loomingMain);
-
-      const loomingSubMat = new THREE.SpriteMaterial({ map: loomingPlanetTex, transparent: true, opacity: 0.0, fog: false, depthWrite: false });
+      loomingMain.visible = false;
+      const loomingSubMat = new THREE.SpriteMaterial({ map: loomingMainMat.map, transparent: true, opacity: 0.0, fog: false, depthWrite: false });
       const loomingSub = new THREE.Sprite(loomingSubMat);
-      loomingSub.position.set(-34, 62, -162);
-      loomingSub.scale.set(46, 46, 1);
-      scene.add(loomingSub);
+      loomingSub.visible = false;
 
-      // Tumbling crimson-lit background asteroids (Image 4) that appear on higher levels!
       const bgAsteroids = [];
-      const bgAstGeo = new THREE.DodecahedronGeometry(2.6, 0);
-      const bgAstMat = new THREE.MeshStandardMaterial({
-        color: '#420519', emissive: '#cf3452', emissiveIntensity: 0.45, flatShading: true, transparent: true, opacity: 0.0, fog: false
-      });
-      for (let i = 0; i < 8; i++) {
-        const m = new THREE.Mesh(bgAstGeo, bgAstMat);
-        m.scale.set(randomRange(0.7, 1.8), randomRange(0.6, 1.4), randomRange(0.7, 1.6));
-        m.position.set(randomRange(-95, 95), randomRange(-12, 50), randomRange(-135, -62));
-        scene.add(m);
-        bgAsteroids.push({ mesh: m, rx: randomRange(-0.8, 0.8), ry: randomRange(-0.8, 0.8), driftX: randomRange(-2.5, 2.5) });
-      }
+      const bgAstMat = new THREE.MeshStandardMaterial({ color: '#420519', transparent: true, opacity: 0.0, fog: false });
 
       // --- Image 2 Falling Background Shooting Comets (diagonal pixel comets with dotted tails!) ---
       const bgComets = [];
@@ -2099,11 +2095,19 @@
       }
 
       /* =====================================================================
-         6. FLOATING SPACE STADIUM ISLAND (IMAGE 1 PALETTE)
+         6. FLOATING SPACE STADIUM ISLAND (SCALES BIGGER WITH EACH LEVEL!)
          ===================================================================== */
       const islandGroup = new THREE.Group();
       scene.add(islandGroup);
-      const R = SETTINGS.world.islandRadius;
+      const BASE_ISLAND_R = SETTINGS.world.islandRadius;
+      let R = BASE_ISLAND_R;
+
+      function setArenaRadiusForLevel(lvl) {
+        // Stage grows progressively bigger each level (22 -> 38)!
+        R = BASE_ISLAND_R + Math.min(16, (Math.max(1, lvl) - 1) * 1.8);
+        const s = R / BASE_ISLAND_R;
+        islandGroup.scale.set(s, 1, s);
+      }
 
       const topDeck = new THREE.Mesh(
         new THREE.CylinderGeometry(R, R * 0.985, SETTINGS.world.islandHeight, 44),
@@ -2134,9 +2138,9 @@
       const pylonBaseMat = new THREE.MeshStandardMaterial({ color: '#2b548c', emissive: '#163e7a', emissiveIntensity: 0.4, flatShading: true });
       const pylonGlowIce = new THREE.MeshBasicMaterial({ color: '#c4e0ec' });
       const pylonGlowRed = new THREE.MeshBasicMaterial({ color: '#cf3452' });
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        const px = Math.cos(a) * (R + 0.15), pz = Math.sin(a) * (R + 0.15);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const px = Math.cos(a) * (BASE_ISLAND_R + 0.15), pz = Math.sin(a) * (BASE_ISLAND_R + 0.15);
         const pyGroup = new THREE.Group();
         const stem = new THREE.Mesh(pylonBaseGeo, pylonBaseMat); stem.position.y = 0.9; pyGroup.add(stem);
         const cap = new THREE.Mesh(pylonCapGeo, i % 2 === 0 ? pylonGlowIce : pylonGlowRed); cap.position.y = 1.9; pyGroup.add(cap);
@@ -2145,16 +2149,8 @@
         islandGroup.add(pyGroup);
       }
 
-      // Orbiting pixel rim cubes
+      // Minimalized rim cubes (removed for cleaner mobile visuals)
       const rimCubes = [];
-      const rimCubeGeo = new THREE.BoxGeometry(0.45, 0.45, 0.45);
-      for (let i = 0; i < 16; i++) {
-        const cube = new THREE.Mesh(rimCubeGeo, new THREE.MeshBasicMaterial({
-          color: i % 2 === 0 ? SETTINGS.colors.ice : SETTINGS.colors.crimson
-        }));
-        islandGroup.add(cube);
-        rimCubes.push({ mesh: cube, angle: (i / 16) * Math.PI * 2, radius: R + 1.3 + (i % 3) * 0.45, yPhase: i * 0.7 });
-      }
 
       // Craggy underside rock cone (Cobalt -> Deep Blood Maroon!)
       const rockGeo = new THREE.ConeGeometry(R * 0.97, SETTINGS.world.rockDepth, 20, 6, true);
@@ -2307,6 +2303,8 @@
       const player = {
         x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, onGround: true, jumpBuffer: 0, coyoteTimer: 0,
         jumpHeld: false, isGliding: false, glideSoundTimer: 0,
+        glideFuel: SETTINGS.player.glideMaxFuel,
+        overdriveTimer: 0,
         facingDir: 'up', facingVecX: 0, facingVecZ: -1, scaleX: 1, scaleY: 1,
         trailTimer: 0, ghostTimer: 0, invulnTimer: 0,
         shieldCharges: 0, recoveryBoostTimer: 0
@@ -2622,78 +2620,86 @@
       for (let i = 0; i < comebackBonusSky; i++)    orbs.push(createOrb(true, true));
 
       /* =====================================================================
-         10B. FIELD POWERUP (SHIELD ORB — CYAN) & RELAY OBJECTIVE BEACON (VIOLET/CYAN)
+         10B. STAGE POWERUPS (SHIELD · OVERDRIVE · REPAIR) — SUPER NOTICEABLE!
          ===================================================================== */
-      // Shield Orb (cyan powerup, max 1 on field, spawns every 15-20s from L4, despawns after 12s)
+      const POWERUP_TYPES = [
+        { id: 'shield',    label: 'SHIELD +1!',      color: '#4ce8ff', ring: '#e0fbff' },
+        { id: 'overdrive', label: 'OVERDRIVE 2X!',   color: '#c084fc', ring: '#f5d0fe' },
+        { id: 'repair',    label: 'REPAIR +30 HP!',  color: '#4ade80', ring: '#dcfce7' }
+      ];
+
       const shieldOrbGroup = new THREE.Group();
-      const shieldCore = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.68, 0),
-        new THREE.MeshStandardMaterial({ color: '#4ce8ff', emissive: '#4ce8ff', emissiveIntensity: 0.95, roughness: 0.15, flatShading: true })
-      );
-      const shieldHaloRingA = new THREE.Mesh(
-        new THREE.TorusGeometry(1.02, 0.07, 6, 18),
-        new THREE.MeshBasicMaterial({ color: '#e0fbff' })
-      );
+      const shieldCoreMat = new THREE.MeshStandardMaterial({ color: '#4ce8ff', emissive: '#4ce8ff', emissiveIntensity: 1.0, roughness: 0.15, flatShading: true });
+      const shieldCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 0), shieldCoreMat);
+      const shieldRingAMat = new THREE.MeshBasicMaterial({ color: '#e0fbff' });
+      const shieldHaloRingA = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.09, 6, 20), shieldRingAMat);
       shieldHaloRingA.rotation.x = Math.PI * 0.4;
-      const shieldHaloRingB = new THREE.Mesh(
-        new THREE.TorusGeometry(1.22, 0.05, 6, 18),
-        new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.78 })
-      );
+      const shieldRingBMat = new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.85 });
+      const shieldHaloRingB = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.07, 6, 20), shieldRingBMat);
       shieldHaloRingB.rotation.y = Math.PI * 0.4;
-      const shieldBeam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.10, 0.28, 7.0, 6, 1, true),
-        new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
-      );
-      shieldBeam.position.y = 3.2;
+      const shieldBeamMat = new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+      const shieldBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.55, 14.0, 8, 1, true), shieldBeamMat);
+      shieldBeam.position.y = 6.5;
       shieldOrbGroup.add(shieldCore, shieldHaloRingA, shieldHaloRingB, shieldBeam);
-      const shieldGroundRing = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.0, 3.0),
-        new THREE.MeshBasicMaterial({ map: pixelDashRingTex, color: '#4ce8ff', transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      shieldGroundRing.rotation.x = -Math.PI / 2; shieldGroundRing.position.y = 0.10;
+      const shieldGroundRingMat = new THREE.MeshBasicMaterial({ map: pixelDashRingTex, color: '#4ce8ff', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false });
+      const shieldGroundRing = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), shieldGroundRingMat);
+      shieldGroundRing.rotation.x = -Math.PI / 2; shieldGroundRing.position.y = 0.12;
       shieldOrbGroup.visible = false; shieldGroundRing.visible = false;
       scene.add(shieldOrbGroup); scene.add(shieldGroundRing);
 
-      const shieldOrbState = { active: false, x: 0, z: 0, lifeLeft: 0, spawnTimer: 16.0 };
+      const shieldOrbState = { active: false, kind: POWERUP_TYPES[0], x: 0, z: 0, lifeLeft: 0, spawnTimer: 7.5 };
 
       function resetShieldOrb(nextDelay) {
         shieldOrbState.active = false;
         shieldOrbGroup.visible = false;
         shieldGroundRing.visible = false;
         const mult = getUpgradeShieldSpawnMult();
-        shieldOrbState.spawnTimer = (nextDelay !== undefined ? nextDelay : randomRange(TUNING.shieldOrbSpawnMinSec, TUNING.shieldOrbSpawnMaxSec)) * mult;
+        shieldOrbState.spawnTimer = (nextDelay !== undefined ? nextDelay : randomRange(10.0, 14.0)) * mult;
       }
 
       function spawnShieldOrb() {
         const pos = pickSafeStadiumPos(6.5, R - 3.6);
+        let kind;
+        if (gameState.hp < getMaxHealth() * 0.7 && Math.random() < 0.55) {
+          kind = POWERUP_TYPES[2];
+        } else {
+          kind = POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
+        }
+        shieldOrbState.kind = kind;
         shieldOrbState.active = true;
         shieldOrbState.x = pos.x;
         shieldOrbState.z = pos.z;
-        shieldOrbState.lifeLeft = TUNING.shieldOrbLifetimeSec;
-        shieldOrbGroup.position.set(pos.x, 1.38, pos.z);
-        shieldGroundRing.position.set(pos.x, 0.10, pos.z);
+        shieldOrbState.lifeLeft = 14.0;
+        shieldCoreMat.color.set(kind.color);
+        shieldCoreMat.emissive.set(kind.color);
+        shieldRingAMat.color.set(kind.ring);
+        shieldRingBMat.color.set(kind.color);
+        shieldBeamMat.color.set(kind.color);
+        shieldGroundRingMat.color.set(kind.color);
+        shieldOrbGroup.position.set(pos.x, 1.55, pos.z);
+        shieldGroundRing.position.set(pos.x, 0.12, pos.z);
         shieldOrbGroup.visible = true;
         shieldGroundRing.visible = true;
-        spawnShockwave(pos.x, pos.z, '#4ce8ff', 3.6, 0.4, false);
+        spawnShockwave(pos.x, pos.z, kind.color, 5.0, 0.45, false);
       }
 
       function updateShieldOrb(dt) {
-        if (gameState.phase !== 'playing') return;
-        const canSpawn = gameState.level >= TUNING.shieldOrbMinLevel;
+        if (gameState.phase !== 'playing' || (typeof bonusState !== 'undefined' && bonusState.active)) return;
         if (!shieldOrbState.active) {
-          if (!canSpawn) return;
           shieldOrbState.spawnTimer -= dt;
           if (shieldOrbState.spawnTimer <= 0) spawnShieldOrb();
           return;
         }
         shieldOrbState.lifeLeft -= dt;
-        const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
-        shieldOrbGroup.position.y = 1.38 + Math.sin(stepT * 3.2) * 0.22;
+        const stepT = elapsed;
+        shieldOrbGroup.position.y = 1.55 + Math.sin(stepT * 3.4) * 0.28;
         shieldCore.rotation.y = stepT * 2.8;
-        shieldHaloRingA.rotation.z = stepT * 3.0;
-        shieldHaloRingB.rotation.x = -stepT * 2.4;
+        shieldHaloRingA.rotation.z = stepT * 3.2;
+        shieldHaloRingB.rotation.x = -stepT * 2.6;
         shieldGroundRing.rotation.z = stepT * 2.2;
-        // Blink during final 2.5s before despawning
+        const pulse = 0.92 + Math.sin(stepT * 6.0) * 0.14;
+        shieldGroundRing.scale.set(pulse, pulse, 1);
+
         const blinkVis = shieldOrbState.lifeLeft > 2.5 || (Math.floor(elapsed * 12) % 2 === 0);
         shieldOrbGroup.visible = blinkVis;
         shieldGroundRing.visible = blinkVis;
@@ -2704,13 +2710,271 @@
         }
 
         const dist = Math.hypot(player.x - shieldOrbState.x, player.z - shieldOrbState.z);
-        if (dist < SETTINGS.gameplay.collectRadius + 0.35 && player.y < 2.6) {
-          SFX.shieldPickup();
-          player.shieldCharges = Math.min(3, player.shieldCharges + 1);
-          emitPixelBurst(shieldOrbState.x, 1.4, shieldOrbState.z, ['#4ce8ff', '#e0fbff', '#a78bfa'], 30, 7.6, 0.8);
-          spawnShockwave(shieldOrbState.x, shieldOrbState.z, '#4ce8ff', 4.8, 0.4, false);
-          showWorldPopup(shieldOrbState.x, 2.5, shieldOrbState.z, 'SHIELD ON!', 'dodge');
+        if (dist < SETTINGS.gameplay.collectRadius + 0.55 && player.y < 3.4) {
+          const kind = shieldOrbState.kind;
+          if (kind.id === 'shield') {
+            SFX.shieldPickup();
+            player.shieldCharges = Math.min(3, player.shieldCharges + 1);
+          } else if (kind.id === 'overdrive') {
+            SFX.powerup();
+            player.overdriveTimer = 6.5;
+          } else if (kind.id === 'repair') {
+            SFX.powerup();
+            gameState.hp = Math.min(getMaxHealth(), gameState.hp + 30);
+            syncComebackAssist();
+            updateHud();
+          }
+          emitPixelBurst(shieldOrbState.x, 1.5, shieldOrbState.z, [kind.color, kind.ring, '#ffffff'], IS_MOBILE ? 18 : 30, 7.8, 0.8);
+          spawnShockwave(shieldOrbState.x, shieldOrbState.z, kind.color, 5.4, 0.45, false);
+          showWorldPopup(shieldOrbState.x, 2.7, shieldOrbState.z, kind.label, 'dodge');
           resetShieldOrb();
+        }
+      }
+
+      /* =====================================================================
+         10C. WARP PORTALS (CORNER-TO-CORNER) & GOLDEN BONUS STAGE PORTAL!
+         ===================================================================== */
+      function createPortalMesh(primaryHex, secondaryHex, scaleMul) {
+        const g = new THREE.Group();
+        const outer = new THREE.Mesh(
+          new THREE.TorusGeometry(1.55 * scaleMul, 0.16 * scaleMul, 8, 24),
+          new THREE.MeshBasicMaterial({ color: primaryHex })
+        );
+        const inner = new THREE.Mesh(
+          new THREE.TorusGeometry(1.12 * scaleMul, 0.08 * scaleMul, 6, 20),
+          new THREE.MeshBasicMaterial({ color: secondaryHex })
+        );
+        const swirl = new THREE.Mesh(
+          new THREE.CircleGeometry(1.38 * scaleMul, 20),
+          new THREE.MeshBasicMaterial({ color: primaryHex, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+        );
+        const beam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16 * scaleMul, 0.45 * scaleMul, 10.5, 8, 1, true),
+          new THREE.MeshBasicMaterial({ color: primaryHex, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+        );
+        beam.position.y = 5.2;
+        const ring = new THREE.Mesh(
+          new THREE.PlaneGeometry(4.2 * scaleMul, 4.2 * scaleMul),
+          new THREE.MeshBasicMaterial({ map: pixelRingTex, color: primaryHex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = -1.65;
+        g.add(outer, inner, swirl, beam, ring);
+        g.visible = false;
+        scene.add(g);
+        return { group: g, outer: outer, inner: inner, swirl: swirl, ring: ring, x: 0, z: 0, active: false };
+      }
+
+      const warpPortalA = createPortalMesh('#38bdf8', '#e0f2fe', 1.0);
+      const warpPortalB = createPortalMesh('#e879f9', '#fae8ff', 1.0);
+      const bonusPortal = createPortalMesh('#fbbf24', '#4ade80', 1.2);
+
+      const bonusOrbs = [];
+      for (let i = 0; i < 12; i++) {
+        const bg = new THREE.Group();
+        const dm = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.68, 0),
+          new THREE.MeshStandardMaterial({ color: '#fde047', emissive: '#f59e0b', emissiveIntensity: 0.9, flatShading: true })
+        );
+        bg.add(dm);
+        bg.visible = false;
+        scene.add(bg);
+        bonusOrbs.push({ group: bg, mesh: dm, x: 0, z: 0, collected: false, phase: i * 0.55 });
+      }
+
+      const bonusState = {
+        active: false,
+        timeLeft: 0,
+        spawnedThisLevel: false,
+        portalDelay: 8.5,
+        warpCooldown: 0
+      };
+
+      function placeCornerPortals() {
+        const cornerAng = randomRange(0, Math.PI * 2);
+        const dist = Math.max(10, R - 4.2);
+        warpPortalA.x = Math.cos(cornerAng) * dist;
+        warpPortalA.z = Math.sin(cornerAng) * dist;
+        warpPortalA.group.position.set(warpPortalA.x, 1.75, warpPortalA.z);
+        warpPortalA.group.lookAt(0, 1.75, 0);
+        warpPortalA.active = true;
+        warpPortalA.group.visible = true;
+
+        warpPortalB.x = Math.cos(cornerAng + Math.PI) * dist;
+        warpPortalB.z = Math.sin(cornerAng + Math.PI) * dist;
+        warpPortalB.group.position.set(warpPortalB.x, 1.75, warpPortalB.z);
+        warpPortalB.group.lookAt(0, 1.75, 0);
+        warpPortalB.active = true;
+        warpPortalB.group.visible = true;
+
+        bonusPortal.active = false;
+        bonusPortal.group.visible = false;
+        bonusState.active = false;
+        bonusState.spawnedThisLevel = false;
+        bonusState.portalDelay = 8.5;
+        bonusState.warpCooldown = 0;
+        for (let i = 0; i < bonusOrbs.length; i++) {
+          bonusOrbs[i].group.visible = false;
+          bonusOrbs[i].collected = true;
+        }
+      }
+
+      function enterBonusStage() {
+        bonusState.active = true;
+        bonusState.timeLeft = 10.0;
+        bonusState.warpCooldown = 1.4;
+        SFX.bonusEnter();
+        clearBotProjectiles();
+        clearComets();
+        clearSolarFlares();
+
+        warpPortalA.group.visible = false;
+        warpPortalB.group.visible = false;
+        const retAng = randomRange(0, Math.PI * 2);
+        bonusPortal.x = Math.cos(retAng) * (R - 4.5);
+        bonusPortal.z = Math.sin(retAng) * (R - 4.5);
+        bonusPortal.group.position.set(bonusPortal.x, 1.75, bonusPortal.z);
+        bonusPortal.group.lookAt(0, 1.75, 0);
+        bonusPortal.active = true;
+        bonusPortal.group.visible = true;
+
+        const ringR = Math.min(R - 5.5, 14.5);
+        for (let i = 0; i < bonusOrbs.length; i++) {
+          const a = (i / bonusOrbs.length) * Math.PI * 2;
+          const bo = bonusOrbs[i];
+          bo.x = Math.cos(a) * ringR;
+          bo.z = Math.sin(a) * ringR;
+          bo.collected = false;
+          bo.group.position.set(bo.x, 1.45, bo.z);
+          bo.group.visible = true;
+        }
+
+        player.x = 0; player.z = 0; player.y = 0.5;
+        player.invulnTimer = 1.2;
+        rimMatMain.color.set('#fde047');
+        showEventBanner('★ BONUS STAGE · 10s ★', 2.4);
+        spawnShockwave(0, 0, '#fbbf24', 9.0, 0.55, false);
+      }
+
+      function exitBonusStage() {
+        bonusState.active = false;
+        bonusState.warpCooldown = 1.6;
+        bonusPortal.active = false;
+        bonusPortal.group.visible = false;
+        for (let i = 0; i < bonusOrbs.length; i++) {
+          bonusOrbs[i].group.visible = false;
+          bonusOrbs[i].collected = true;
+        }
+        warpPortalA.group.visible = true;
+        warpPortalB.group.visible = true;
+        const exitPortal = Math.random() < 0.5 ? warpPortalA : warpPortalB;
+        player.x = exitPortal.x * 0.85;
+        player.z = exitPortal.z * 0.85;
+        player.y = 0.6;
+        player.invulnTimer = 1.35;
+        rimMatMain.color.set(SETTINGS.colors.islandRimIce);
+        SFX.portalWarp();
+        emitPixelBurst(player.x, 1.5, player.z, ['#fbbf24', '#4ade80', '#38bdf8'], 24, 7.5, 0.7);
+        spawnShockwave(player.x, player.z, '#38bdf8', 6.5, 0.45, false);
+        showWorldPopup(player.x, 2.8, player.z, 'RETURN WARP!', 'dodge');
+      }
+
+      function updatePortalsAndBonus(dt) {
+        if (gameState.phase !== 'playing') return;
+        if (bonusState.warpCooldown > 0) bonusState.warpCooldown -= dt;
+
+        const portals = [warpPortalA, warpPortalB, bonusPortal];
+        for (let i = 0; i < portals.length; i++) {
+          const p = portals[i];
+          if (!p.group.visible) continue;
+          p.outer.rotation.z += dt * 1.8;
+          p.inner.rotation.z -= dt * 2.8;
+          p.ring.rotation.z += dt * 1.6;
+        }
+
+        if (bonusState.active) {
+          bonusState.timeLeft -= dt;
+          let remaining = 0;
+          for (let i = 0; i < bonusOrbs.length; i++) {
+            const bo = bonusOrbs[i];
+            if (bo.collected) continue;
+            remaining++;
+            bo.mesh.rotation.y += dt * 3.0;
+            bo.group.position.y = 1.45 + Math.sin(elapsed * 3.5 + bo.phase) * 0.25;
+            const dx = player.x - bo.x, dz = player.z - bo.z;
+            const d2 = dx * dx + dz * dz;
+            if (d2 < 25 && d2 > 0.04) {
+              const pull = Math.min(1, dt * 6.5);
+              bo.x += dx * pull; bo.z += dz * pull;
+              bo.group.position.x = bo.x; bo.group.position.z = bo.z;
+            }
+            if (d2 < 4.4) {
+              bo.collected = true;
+              bo.group.visible = false;
+              gameState.combo = Math.min(SETTINGS.gameplay.maxCombo, gameState.combo + 1);
+              gameState.bestCombo = Math.max(gameState.bestCombo, gameState.combo);
+              gameState.comboTimer = SETTINGS.gameplay.comboWindow + getUpgradeComboWindowAdd();
+              const pts = Math.round(25 * gameState.combo * getUpgradeOrbScoreMult());
+              gameState.score += pts;
+              gameState.levelScore += pts;
+              SFX.orb(gameState.combo);
+              emitPixelBurst(bo.x, 1.5, bo.z, ['#fde047', '#ffffff', '#4ade80'], IS_MOBILE ? 10 : 18, 6.0, 0.6);
+              showWorldPopup(bo.x, 2.4, bo.z, '+' + pts + ' x' + gameState.combo, 'sky');
+              popScoreHud(); popComboHud();
+            }
+          }
+          const hitReturn = bonusState.warpCooldown <= 0 && Math.hypot(player.x - bonusPortal.x, player.z - bonusPortal.z) < 2.4;
+          if (bonusState.timeLeft <= 0 || remaining === 0 || hitReturn) {
+            exitBonusStage();
+            checkLevelAdvance();
+          }
+          return;
+        }
+
+        if (bonusState.warpCooldown <= 0) {
+          if (warpPortalA.active && Math.hypot(player.x - warpPortalA.x, player.z - warpPortalA.z) < 2.2) {
+            bonusState.warpCooldown = 1.8;
+            player.x = warpPortalB.x * 0.88;
+            player.z = warpPortalB.z * 0.88;
+            player.invulnTimer = Math.max(player.invulnTimer, 0.75);
+            gameState.score += 25; gameState.levelScore += 25;
+            SFX.portalWarp();
+            emitPixelBurst(player.x, 1.5, player.z, ['#e879f9', '#38bdf8', '#ffffff'], 20, 7.0, 0.6);
+            spawnShockwave(player.x, player.z, '#e879f9', 5.2, 0.4, false);
+            showWorldPopup(player.x, 2.6, player.z, 'WARP +25!', 'dodge');
+            checkLevelAdvance();
+          } else if (warpPortalB.active && Math.hypot(player.x - warpPortalB.x, player.z - warpPortalB.z) < 2.2) {
+            bonusState.warpCooldown = 1.8;
+            player.x = warpPortalA.x * 0.88;
+            player.z = warpPortalA.z * 0.88;
+            player.invulnTimer = Math.max(player.invulnTimer, 0.75);
+            gameState.score += 25; gameState.levelScore += 25;
+            SFX.portalWarp();
+            emitPixelBurst(player.x, 1.5, player.z, ['#38bdf8', '#e879f9', '#ffffff'], 20, 7.0, 0.6);
+            spawnShockwave(player.x, player.z, '#38bdf8', 5.2, 0.4, false);
+            showWorldPopup(player.x, 2.6, player.z, 'WARP +25!', 'dodge');
+            checkLevelAdvance();
+          }
+        }
+
+        if (!bonusState.spawnedThisLevel) {
+          bonusState.portalDelay -= dt;
+          if (bonusState.portalDelay <= 0) {
+            bonusState.spawnedThisLevel = true;
+            const bPos = pickSafeStadiumPos(8.0, R - 5.0);
+            bonusPortal.x = bPos.x;
+            bonusPortal.z = bPos.z;
+            bonusPortal.group.position.set(bPos.x, 1.75, bPos.z);
+            bonusPortal.group.lookAt(0, 1.75, 0);
+            bonusPortal.active = true;
+            bonusPortal.group.visible = true;
+            spawnShockwave(bPos.x, bPos.z, '#fbbf24', 6.5, 0.5, false);
+            showEventBanner('★ BONUS PORTAL OPEN ★', 2.0);
+          }
+        } else if (bonusPortal.active && bonusState.warpCooldown <= 0) {
+          if (Math.hypot(player.x - bonusPortal.x, player.z - bonusPortal.z) < 2.4) {
+            enterBonusStage();
+          }
         }
       }
 
@@ -3190,11 +3454,12 @@
 
       function spawnBotProjectile(x, z, vx, vz, silent) {
         if (!silent) SFX.botShoot();
+        const aimY = player.y > 1.35 ? Math.min(4.2, SETTINGS.player.hoverBaseY + player.y * 0.78) : 1.25;
         const mesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({ color: SETTINGS.colors.botShot }));
-        mesh.position.set(x, 1.25, z); scene.add(mesh);
+        mesh.position.set(x, aimY, z); scene.add(mesh);
         const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: pixelSqTex, color: '#cf3452', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
         shadow.rotation.x = -Math.PI / 2; shadow.position.set(x, 0.09, z); scene.add(shadow);
-        botProjectiles.push({ mesh: mesh, shadow: shadow, x: x, z: z, vx: vx, vz: vz, age: 0, jumpedAwarded: false });
+        botProjectiles.push({ mesh: mesh, shadow: shadow, x: x, y: aimY, z: z, vx: vx, vz: vz, age: 0, jumpedAwarded: false });
       }
 
       function clearBotProjectiles() {
@@ -3219,21 +3484,17 @@
       const MODIFIER_KEYS = Object.keys(MODIFIERS);
 
       const STANDARD_UPGRADES = [
-        { id: 'longGlide',      icon: '🪽', name: 'LONG GLIDE',      short: 'GLIDE',  desc: 'Slower glide descent & air speed boost' },
-        { id: 'magnetPlus',     icon: '🧲', name: 'MAGNET+',         short: 'MAG+',   desc: 'Wider orb & pickup magnet pull radius' },
-        { id: 'startingShield', icon: '🛡', name: 'STARTING SHIELD', short: 'SHLD',   desc: 'Absorb 1 hit each level (faster orb at 2+)' },
-        { id: 'comboWindow',    icon: '⚡', name: 'COMBO WINDOW+',   short: 'CMBO+',  desc: 'Longer combo timer before multiplier drops' },
-        { id: 'timeBank',       icon: '⏱', name: 'TIME BANK',       short: '+TIME',  desc: '+4s starting clock per level (diminishing)' },
-        { id: 'quickRecovery',  icon: '🚀', name: 'QUICK RECOVERY',  short: 'SURGE',  desc: 'Speed burst right after taking a hit' },
-        { id: 'richOrbs',       icon: '★',  name: 'RICH ORBS',       short: 'RICH',   desc: '+15% orb points (diminishing stacks)' },
-        { id: 'hullPlating',    icon: '♥',  name: 'HULL PLATING',    short: 'HULL',   desc: '+15 max HP & immediate hull repair' }
+        { id: 'startingShield', icon: '🛡', name: 'SHIELD',   short: 'SHLD', desc: 'Block 1 hit every level' },
+        { id: 'magnetPlus',     icon: '🧲', name: 'MAGNET',   short: 'MAG',  desc: 'Pull orbs from farther away' },
+        { id: 'hullPlating',    icon: '♥',  name: 'MAX HP',   short: 'HP+',  desc: '+25 Max HP & heal now' },
+        { id: 'comboWindow',    icon: '⚡', name: 'COMBO+',   short: 'CMBO', desc: 'More time to keep combos' },
+        { id: 'richOrbs',       icon: '★',  name: '2X ORBS',  short: 'PTS+', desc: '+25% more points per orb' }
       ];
 
       const RARE_UPGRADES = [
-        { id: 'rareAegis',      icon: '❖', name: 'AEGIS CORE',      short: 'AEGIS',  rare: true, desc: '+1 Starting Shield, +25 Max HP & Full Heal' },
-        { id: 'rareSolarWings', icon: '✦', name: 'SOLAR WINGS',     short: 'WINGS',  rare: true, desc: 'Ultra glide lift & +12% shuttle speed' },
-        { id: 'rareNovaMagnet', icon: '✧', name: 'NOVA MAGNET',     short: 'NOVA',   rare: true, desc: '+45% Magnet Radius & +25% Orb Points' },
-        { id: 'rareChronoCore', icon: '⌛', name: 'CHRONO CORE',     short: 'CHRONO', rare: true, desc: '+6s Time Bank & +2.0s Combo Window' }
+        { id: 'rareAegis',      icon: '❖', name: 'SUPER SHIELD', short: 'AEGIS', rare: true, desc: '+1 Shield & full HP heal' },
+        { id: 'rareSolarWings', icon: '✦', name: 'TURBO WINGS',  short: 'WINGS', rare: true, desc: 'Longer glide & +15% speed' },
+        { id: 'rareNovaMagnet', icon: '✧', name: 'MEGA MAGNET',  short: 'NOVA',  rare: true, desc: 'Huge magnet & +25% points' }
       ];
 
       const ALL_UPGRADE_MAP = {};
@@ -3349,12 +3610,14 @@
 
         if (lvl === 1) {
           base.objective = 'collect';
-          base.quota = 220;
-          base.durationSec = 45;
+          base.quota = 260;
+          base.durationSec = 42;
           base.asteroidCount = 4;
-          base.mineCount = 1;
-          base.botCount = 0;
-          base.cometEnabled = false;
+          base.mineCount = 2;
+          base.botCount = 1;
+          base.cometEnabled = true;
+          base.cometInterval = 4.2;
+          base.cometMaxR = 2.8;
         } else if (lvl === 2) {
           base.objective = 'collect';
           base.quota = 320;
@@ -4088,6 +4351,7 @@
 
       function launchLevel(lvl, clearedLvl) {
         const spec = buildLevelSpec(lvl);
+        setArenaRadiusForLevel(lvl);
         gameState.level = lvl;
         gameState.currentSpec = spec;
         gameState.activeModifier = spec.modifier || null;
@@ -4133,7 +4397,10 @@
         clearComets();
         clearSolarFlares();
         hideRelayBeacon();
-        resetShieldOrb(lvl === TUNING.shieldOrbMinLevel ? 6.0 : undefined);
+        player.glideFuel = SETTINGS.player.glideMaxFuel;
+        player.overdriveTimer = 0;
+        resetShieldOrb(6.5);
+        placeCornerPortals();
         configureActiveOrbsForLevel();
         shuffleStadiumObstacles(false);
         if (spec.objective === 'relay') spawnNextRelayBeacon();
@@ -4514,20 +4781,22 @@
           }
         }
 
-        // Bot Projectiles (tight fair hitbox!)
+        // Bot Projectiles (altitude-aware so gliding high isn't a free exploit!)
         for (let i = botProjectiles.length - 1; i >= 0; i--) {
           const pr = botProjectiles[i]; pr.age += dt; pr.x += pr.vx * hDt; pr.z += pr.vz * hDt;
-          pr.mesh.position.set(pr.x, 1.25, pr.z); pr.mesh.rotation.x += 8 * dt; pr.mesh.rotation.y += 8 * dt;
+          const py = pr.y || 1.25;
+          pr.mesh.position.set(pr.x, py, pr.z); pr.mesh.rotation.x += 8 * dt; pr.mesh.rotation.y += 8 * dt;
           pr.shadow.position.set(pr.x, 0.09, pr.z);
-          if (Math.random() < dt * 20) spawnParticle(pr.x, 1.25, pr.z, randomRange(-0.4, 0.4), randomRange(-0.2, 0.3), randomRange(-0.4, 0.4), '#cf3452', 0.24, 0);
+          if (Math.random() < dt * (IS_MOBILE ? 8 : 16)) spawnParticle(pr.x, py, pr.z, randomRange(-0.4, 0.4), randomRange(-0.2, 0.3), randomRange(-0.4, 0.4), '#cf3452', 0.24, 0);
           if (Math.hypot(pr.x, pr.z) > R + 1.5 || pr.age > 5.0) {
             scene.remove(pr.mesh); scene.remove(pr.shadow); pr.mesh.material.dispose(); pr.shadow.material.dispose(); botProjectiles.splice(i, 1); continue;
           }
           if (gameState.phase === 'playing' && Math.hypot(player.x - pr.x, player.z - pr.z) < SETTINGS.obstacles.botShotHitRadius) {
-            if (player.y >= SETTINGS.obstacles.botShotClearJumpY) {
-              if (!pr.jumpedAwarded) { pr.jumpedAwarded = true; awardDodgeBonus(player.x, SETTINGS.player.hoverBaseY + player.y, player.z); }
+            const playerWorldY = SETTINGS.player.hoverBaseY + player.y;
+            if (Math.abs(playerWorldY - py) >= 1.15) {
+              if (!pr.jumpedAwarded) { pr.jumpedAwarded = true; awardDodgeBonus(player.x, playerWorldY, player.z); }
             } else {
-              damagePlayer(SETTINGS.obstacles.botShotDamage, pr.x, 1.25, pr.z);
+              damagePlayer(SETTINGS.obstacles.botShotDamage, pr.x, py, pr.z);
               scene.remove(pr.mesh); scene.remove(pr.shadow); pr.mesh.material.dispose(); pr.shadow.material.dispose(); botProjectiles.splice(i, 1);
             }
           }
@@ -4588,7 +4857,8 @@
             if (TUNING.enableDamageShake) screenShake = Math.max(screenShake, 0.16 + cm.radius * 0.05);
 
             if (gameState.phase === 'playing') {
-              if (distNow < effectiveBlastR && player.y < 2.4) {
+              // Comets fall from the sky and hit at ANY altitude (can't cheat them by gliding!)
+              if (distNow < effectiveBlastR) {
                 const dmg = Math.round(SETTINGS.obstacles.cometBaseDamage + (cm.radius - SETTINGS.obstacles.cometMinRadius) * 2.0);
                 damagePlayer(dmg, cm.x, 1.0, cm.z);
               } else if (distNow >= effectiveBlastR && distNow < effectiveBlastR + TUNING.nearMissMargin) {
@@ -4775,7 +5045,8 @@
       }
 
       /* =====================================================================
-         14. SPACY ARCADE MUSIC + MUTE BUTTON (CONTROLS BOTH MUSIC & SFX!)
+         14. ALTO'S ADVENTURE-STYLE GENERATIVE AMBIENT MUSIC + MUTE BUTTON
+             Warm felt-piano pentatonic arpeggios + lush drifting string pads!
          ===================================================================== */
       const muteBtn = document.getElementById('mute-btn');
       const iconSoundOn = document.getElementById('icon-sound-on');
@@ -4792,87 +5063,107 @@
 
       const musicState = {
         audio: null, started: false, unlocked: false, muted: false, failed: false,
-        levelElapsedSec: 0, currentRate: 1.0, isEasingReset: false, resetStartRate: 1.0, resetElapsed: 0
+        paused: false, levelElapsedSec: 0, currentRate: 1.0,
+        padTimer: 0, noteTimer: 0.4, chordIdx: 0, arpIdx: 0,
+        padBus: null
       };
-      try {
-        const audio = new Audio(SETTINGS.music.fileName);
-        audio.loop = true; audio.volume = SETTINGS.music.volume; audio.preload = 'auto';
-        // 3. Preserve pitch so tempo speed-up never warps musical pitch!
-        audio.preservesPitch = true;
-        audio.mozPreservesPitch = true;
-        audio.webkitPreservesPitch = true;
-        audio.addEventListener('error', function () { musicState.failed = true; });
-        musicState.audio = audio;
-      } catch (err) { musicState.failed = true; }
 
-      function setAudioPlaybackRate(rate) {
-        musicState.currentRate = rate;
-        if (musicState.audio) {
-          try { musicState.audio.playbackRate = rate; } catch (e) {}
+      // Peaceful Alto-style D-major / B-minor chord progression (Hz)
+      const ALTO_CHORDS = [
+        [146.83, 220.00, 293.66, 369.99], // Dmaj
+        [123.47, 185.00, 246.94, 293.66], // Bm7
+        [98.00,  196.00, 246.94, 369.99], // Gmaj7
+        [110.00, 220.00, 277.18, 329.63]  // A6
+      ];
+      const ALTO_MELODY = [293.66, 369.99, 440.00, 587.33, 493.88, 440.00, 369.99, 329.63, 587.33, 659.25, 739.99, 587.33];
+
+      function playAltoPadChord(chord) {
+        const ac = SFX.getContext();
+        if (!ac || musicState.muted || musicState.paused) return;
+        const now = ac.currentTime;
+        const flt = ac.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(620, now);
+        flt.frequency.linearRampToValueAtTime(920, now + 2.8);
+        flt.frequency.linearRampToValueAtTime(520, now + 6.4);
+        const master = ac.createGain();
+        const peak = 0.042 * SETTINGS.music.volume;
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(peak, now + 1.8);
+        master.gain.linearRampToValueAtTime(peak * 0.78, now + 4.4);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 6.8);
+        flt.connect(master);
+        master.connect(ac.destination);
+
+        for (let i = 0; i < chord.length; i++) {
+          const osc = ac.createOscillator();
+          osc.type = i === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(chord[i], now);
+          osc.detune.setValueAtTime((i - 1.5) * 4, now);
+          osc.connect(flt);
+          osc.start(now);
+          osc.stop(now + 6.9);
         }
       }
 
-      // 2. Smoothly ease playbackRate back to 1.0x over TUNING.musicResetEaseSec (~1s)
+      function playAltoPianoNote(freq, soft) {
+        const ac = SFX.getContext();
+        if (!ac || musicState.muted || musicState.paused) return;
+        const now = ac.currentTime;
+        const flt = ac.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(1450, now);
+        flt.frequency.exponentialRampToValueAtTime(420, now + 1.8);
+
+        const gain = ac.createGain();
+        const peak = (soft ? 0.055 : 0.085) * SETTINGS.music.volume;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+
+        const osc1 = ac.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        const osc2 = ac.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        const g2 = ac.createGain();
+        g2.gain.value = 0.16;
+
+        osc1.connect(flt);
+        osc2.connect(g2); g2.connect(flt);
+        flt.connect(gain);
+        gain.connect(ac.destination);
+        osc1.start(now); osc2.start(now);
+        osc1.stop(now + 2.2); osc2.stop(now + 2.2);
+      }
+
       function resetMusicTempo() {
         musicState.levelElapsedSec = 0;
-        if (musicState.currentRate > 1.001 && TUNING.musicResetEaseSec > 0) {
-          musicState.isEasingReset = true;
-          musicState.resetStartRate = musicState.currentRate;
-          musicState.resetElapsed = 0;
-        } else {
-          musicState.isEasingReset = false;
-          setAudioPlaybackRate(1.0);
-        }
+        musicState.currentRate = 1.0;
       }
 
       function updateMusicTempo(dt) {
-        if (!musicState.audio || musicState.failed) return;
-        if (musicState.isEasingReset) {
-          musicState.resetElapsed += dt;
-          const t = Math.min(1, musicState.resetElapsed / Math.max(0.05, TUNING.musicResetEaseSec));
-          const eased = 1 - Math.pow(1 - t, 2); // Smooth ease-out back to 1.0x
-          const rate = musicState.resetStartRate + (1.0 - musicState.resetStartRate) * eased;
-          setAudioPlaybackRate(rate);
-          if (t >= 1) {
-            musicState.isEasingReset = false;
-            setAudioPlaybackRate(1.0);
-          }
-          return;
+        if (!musicState.started || musicState.muted || musicState.paused || document.hidden) return;
+        musicState.padTimer -= dt;
+        if (musicState.padTimer <= 0) {
+          musicState.padTimer = 5.4;
+          playAltoPadChord(ALTO_CHORDS[musicState.chordIdx % ALTO_CHORDS.length]);
+          musicState.chordIdx = (musicState.chordIdx + 1) % ALTO_CHORDS.length;
         }
-        if (gameState.phase !== 'playing') return;
-        musicState.levelElapsedSec += dt;
-        const steps = Math.floor(musicState.levelElapsedSec / TUNING.musicRampStepIntervalSec);
-        const rate = Math.min(TUNING.musicMaxPlaybackRate, 1.0 + steps * TUNING.musicRampStepRate);
-        if (Math.abs(rate - musicState.currentRate) > 0.0005) {
-          setAudioPlaybackRate(rate);
+        musicState.noteTimer -= dt;
+        if (musicState.noteTimer <= 0) {
+          const inBonus = (typeof bonusState !== 'undefined' && bonusState.active);
+          musicState.noteTimer = inBonus ? randomRange(0.45, 0.72) : randomRange(0.75, 1.35);
+          const note = ALTO_MELODY[musicState.arpIdx % ALTO_MELODY.length];
+          musicState.arpIdx = (musicState.arpIdx + 1 + (Math.random() < 0.3 ? 1 : 0)) % ALTO_MELODY.length;
+          playAltoPianoNote(inBonus ? note * 1.25 : note, Math.random() < 0.45);
         }
       }
 
-      // 1. Unlock audio on ANY first pointerdown/keydown/touchstart, regardless of UI input lock!
       function unlockAudioOnGesture() {
         SFX.unlock();
-        if (!musicState.audio || musicState.failed || musicState.unlocked) return;
         musicState.unlocked = true;
-        if (musicState.started) return;
-        // Silently prime HTML Audio on this user gesture so browser autoplay is permanently unlocked
-        const a = musicState.audio;
-        a.muted = true;
-        const p = a.play();
-        if (p && typeof p.then === 'function') {
-          p.then(function () {
-            if (!musicState.started) {
-              a.pause();
-              a.currentTime = 0;
-            }
-            a.muted = musicState.muted;
-          }).catch(function () {
-            a.muted = musicState.muted;
-            musicState.unlocked = false; // Allow retry on next gesture
-          });
-        } else {
-          if (!musicState.started) { a.pause(); a.currentTime = 0; }
-          a.muted = musicState.muted;
-        }
       }
 
       window.addEventListener('pointerdown', unlockAudioOnGesture, { capture: true, passive: true });
@@ -4887,35 +5178,22 @@
 
       function startAudioIfNeeded() {
         SFX.unlock();
-        if (!musicState.audio || musicState.failed || musicState.started) return;
         musicState.started = true;
-        musicState.audio.muted = musicState.muted;
-        if (!musicState.muted) {
-          const p = musicState.audio.play();
-          if (p && p.catch) p.catch(function () { musicState.failed = true; });
-        }
+        musicState.paused = false;
       }
 
       function toggleMute() {
         musicState.muted = !musicState.muted;
         SFX.setMuted(musicState.muted);
         updateMuteIcon();
-        if (!musicState.audio || musicState.failed) return;
-        musicState.audio.muted = musicState.muted;
-        if (musicState.started) {
-          if (musicState.muted) musicState.audio.pause();
-          else if (!document.hidden && gameState.phase !== 'paused') { const p = musicState.audio.play(); if (p && p.catch) p.catch(function () {}); }
-        }
       }
 
       muteBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleMute(); });
 
-      // 8. Auto-pause on visibilitychange / window blur / pagehide (never auto-resume!)
       function handleAutoPause() {
+        musicState.paused = true;
         if (gameState.phase === 'playing' || gameState.phase === 'levelTransition') {
           pauseGame();
-        } else if (musicState.audio && !musicState.failed && musicState.started) {
-          musicState.audio.pause();
         }
       }
       document.addEventListener('visibilitychange', function () {
@@ -5252,9 +5530,7 @@
           touchRing.style.display = 'none';
         }
 
-        if (musicState.audio && !musicState.failed && musicState.started) {
-          musicState.audio.pause();
-        }
+        musicState.paused = true;
         levelToastEl.classList.remove('visible');
         pauseBtnEl.classList.remove('visible');
         pauseScreenEl.classList.add('visible');
@@ -5273,11 +5549,7 @@
           levelToastEl.classList.add('visible');
         }
         clock.getDelta();
-
-        if (musicState.audio && !musicState.failed && musicState.started && !musicState.muted && !document.hidden) {
-          const p = musicState.audio.play();
-          if (p && p.catch) p.catch(function () {});
-        }
+        musicState.paused = false;
       }
 
       function formatRunTime(sec) {
@@ -5550,11 +5822,13 @@
           if (touchInput.active) { moveX += touchInput.dx; moveZ += touchInput.dy; }
           const mag = Math.hypot(moveX, moveZ); if (mag > 1) { moveX /= mag; moveZ /= mag; }
         }
-        // Speed multipliers: combo flow + Rocket Glide (+Long Glide / Solar Wings) + Ready + Sprint + Quick Recovery!
-        const comboBoost = 1 + (gameState.combo - 1) * 0.04;
+        // Speed multipliers: combo flow (capped cleanly for uncapped combos!) + Glide + Overdrive!
+        const comboBoost = Math.min(1.36, 1 + (gameState.combo - 1) * 0.035);
         const lgStack = getUpgradeStack('longGlide');
         const lgSpeedMult = lgStack > 0 ? TUNING.upgradeLongGlideSpeed[Math.min(lgStack, TUNING.upgradeLongGlideSpeed.length) - 1] : 1.0;
-        const solarWingsMult = getUpgradeStack('rareSolarWings') > 0 ? 1.12 : 1.0;
+        const solarWingsMult = getUpgradeStack('rareSolarWings') > 0 ? 1.15 : 1.0;
+        const overdriveSpeed = player.overdriveTimer > 0 ? 1.18 : 1.0;
+        if (player.overdriveTimer > 0) player.overdriveTimer = Math.max(0, player.overdriveTimer - dt);
         const glideBoost = player.isGliding ? (SETTINGS.player.glideSpeedMult * lgSpeedMult) : 1.0;
         const readyBoost = gameState.phase === 'levelTransition' ? TUNING.readyTransitionSpeedMult : 1.0;
         const sprintBoost = (gameState.activeModifier === 'sprint') ? TUNING.modSprintMult : 1.0;
@@ -5564,13 +5838,13 @@
           const rSt = getUpgradeStack('quickRecovery');
           if (rSt > 0) recoveryBoost = TUNING.upgradeRecoverySpeed[Math.min(rSt, TUNING.upgradeRecoverySpeed.length) - 1];
         }
-        const totalSpeed = SETTINGS.player.moveSpeed * comboBoost * glideBoost * readyBoost * sprintBoost * solarWingsMult * recoveryBoost;
+        const totalSpeed = SETTINGS.player.moveSpeed * comboBoost * glideBoost * readyBoost * sprintBoost * solarWingsMult * recoveryBoost * overdriveSpeed;
         const blend = 1 - Math.exp(-SETTINGS.player.accel * dt);
         player.vx += (moveX * totalSpeed - player.vx) * blend;
         player.vz += (moveZ * totalSpeed - player.vz) * blend;
         player.x += player.vx * dt; player.z += player.vz * dt;
 
-        const maxR = SETTINGS.world.islandRadius - SETTINGS.player.boundaryMargin;
+        const maxR = R - SETTINGS.player.boundaryMargin;
         const dC = Math.hypot(player.x, player.z);
         if (dC > maxR) {
           const nx = player.x / dC, nz = player.z / dC;
@@ -5583,21 +5857,23 @@
         if (player.onGround) {
           player.coyoteTimer = TUNING.coyoteTimeMs / 1000;
           player.isGliding = false;
+          player.glideFuel = Math.min(SETTINGS.player.glideMaxFuel, player.glideFuel + SETTINGS.player.glideRecharge * dt);
         } else {
           if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
-          // Hold Space (or mobile JUMP) while airborne near apex/descending to GLIDE smoothly across the stadium!
-          player.isGliding = (gameState.phase === 'playing') && player.jumpHeld && player.vy <= 1.6;
+          player.isGliding = (gameState.phase === 'playing') && player.jumpHeld && player.vy <= 1.6 && player.glideFuel > 0.02;
           const lowGravMult = (gameState.activeModifier === 'lowGravity') ? TUNING.modLowGravityMult : 1.0;
           if (player.isGliding) {
+            const drainScale = getUpgradeStack('rareSolarWings') > 0 ? 0.65 : 1.0;
+            player.glideFuel = Math.max(0, player.glideFuel - dt * drainScale);
             const lgSt = getUpgradeStack('longGlide');
             let fallMult = lgSt > 0 ? TUNING.upgradeLongGlideFall[Math.min(lgSt, TUNING.upgradeLongGlideFall.length) - 1] : 1.0;
-            if (getUpgradeStack('rareSolarWings') > 0) fallMult *= 0.65;
+            if (getUpgradeStack('rareSolarWings') > 0) fallMult *= 0.72;
             player.vy -= SETTINGS.player.glideGravity * lowGravMult * fallMult * dt;
             const maxFall = SETTINGS.player.glideMaxFall * fallMult;
             if (player.vy < maxFall) player.vy = maxFall;
             player.glideSoundTimer -= dt;
             if (player.glideSoundTimer <= 0) {
-              player.glideSoundTimer = 0.16;
+              player.glideSoundTimer = 0.22;
               SFX.glideTick();
             }
           } else {
@@ -5675,9 +5951,9 @@
       function updateOrbs(dt) {
         const collectR2 = SETTINGS.gameplay.collectRadius * SETTINGS.gameplay.collectRadius;
         const stepT = Math.floor(elapsed * SETTINGS.pixel.stepFps) / SETTINGS.pixel.stepFps;
-        const magnetMult = (gameState.comebackActive ? TUNING.comebackMagnetMult : 1.0) * getUpgradeMagnetMult();
+        const magnetMult = (gameState.comebackActive ? TUNING.comebackMagnetMult : 1.0) * getUpgradeMagnetMult() * (player.overdriveTimer > 0 ? 2.6 : 1.0);
         const spec = getDifficulty(gameState.level);
-        const orbScoreMult = getUpgradeOrbScoreMult();
+        const orbScoreMult = getUpgradeOrbScoreMult() * (player.overdriveTimer > 0 ? 2.0 : 1.0);
         const maxHp = getMaxHealth();
 
         // 6f. Pity timer: if no good pickup (Sky Orb) collected for N seconds, bias a Sky Orb near the player!
@@ -5766,10 +6042,18 @@
           camTarget.lerp(new THREE.Vector3(0, 1.0, 0), 1 - Math.exp(-4.0 * dt));
           camera.lookAt(camTarget);
         } else {
-          camDesired.set(player.x * 0.92, SETTINGS.camera.offsetY + player.y * 0.42, player.z + SETTINGS.camera.offsetZ);
+          // Dynamic camera movement: velocity look-ahead + gentle stage-size pullback + airborne zoom!
+          const sizePull = Math.max(0, (R - BASE_ISLAND_R) * 0.24);
+          const leadX = player.vx * 0.32;
+          const leadZ = player.vz * 0.30;
+          camDesired.set(
+            player.x + leadX * 0.85,
+            SETTINGS.camera.offsetY + sizePull * 0.75 + player.y * 0.55,
+            player.z + SETTINGS.camera.offsetZ + sizePull + leadZ * 0.55
+          );
           const cb = 1 - Math.exp(-SETTINGS.camera.smoothness * dt);
           camera.position.lerp(camDesired, cb);
-          camTarget.lerp(new THREE.Vector3(player.x, 1.2 + player.y * 0.35, player.z - 1.5), cb);
+          camTarget.lerp(new THREE.Vector3(player.x + leadX * 0.55, 1.2 + player.y * 0.35, player.z - 1.5 + leadZ * 0.45), cb);
           if (screenShake > 0.01) {
             camera.position.x += (Math.random() - 0.5) * 2 * screenShake;
             camera.position.y += (Math.random() - 0.5) * 2 * screenShake;
@@ -5838,7 +6122,9 @@
           }
         } else if (gameState.phase === 'playing') {
           gameState.runTimeSec += dt;
-          gameState.timeLeft -= dt;
+          if (!bonusState.active) {
+            gameState.timeLeft -= dt;
+          }
           if (gameState.comboTimer > 0) { gameState.comboTimer -= dt; if (gameState.comboTimer <= 0) { gameState.comboTimer = 0; gameState.combo = 1; } }
 
           // L15 Finale "Mothership Run" mid-run event at 30s: short comet storm + extra HP heal!
@@ -5880,10 +6166,13 @@
         updateLevelAtmosphere(dt);
         updatePlayer(dt);
         updatePixelGhosts(dt);
-        updateOrbs(dt);
-        updateShieldOrb(dt);
-        updateRelayBeacon(dt);
-        updateObstacles(dt);
+        if (!bonusState.active) {
+          updateOrbs(dt);
+          updateShieldOrb(dt);
+          updateRelayBeacon(dt);
+          updateObstacles(dt);
+        }
+        updatePortalsAndBonus(dt);
         updateSpaceBackdrop(dt);
         updateShockwaves(dt);
         updateParticles(dt);

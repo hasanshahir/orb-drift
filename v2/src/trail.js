@@ -309,27 +309,27 @@ export function createTrailSystem() {
 
   // Render smoke puffs + angular neon shards BEHIND obstacles and pickups!
   function renderTrail(ctx, camX, camY, logicalW, logicalH) {
-    // 1. Soft pixelated purple smoke puffs (first, behind shards)
+    // 1. Soft atmospheric purple smoke puffs (smooth vector circles at native HD!)
     for (let i = 0; i < MAX_SMOKE; i++) {
       const p = smoke[i];
       if (!p.active) continue;
-      const sx = Math.round(p.x - camX);
-      const sy = Math.round(logicalH - (p.y - camY));
-      if (sx < -14 || sx > logicalW + 14 || sy < -14 || sy > logicalH + 14) continue;
+      const sx = p.x - camX;
+      const sy = logicalH - (p.y - camY);
+      if (sx < -16 || sx > logicalW + 16 || sy < -16 || sy > logicalH + 16) continue;
 
       const t = p.age / p.life;
       const a = p.alpha * (1 - t) * (1 - t);
-      if (a <= 0.02) continue;
+      if (a <= 0.015) continue;
 
-      const r = Math.max(1, Math.round(p.radius));
-      ctx.globalAlpha = Math.min(0.45, a);
+      const r = Math.max(0.8, p.radius);
+      ctx.globalAlpha = Math.min(0.32, a * 0.85);
       ctx.fillStyle = p.color;
-      // Pixelated octagonal puff (crossed rects — crisp hard pixel silhouette, zero smooth blur!)
-      ctx.fillRect(sx - r, sy - Math.max(1, r - 1), r * 2, Math.max(2, (r - 1) * 2));
-      ctx.fillRect(sx - Math.max(1, r - 1), sy - r, Math.max(2, (r - 1) * 2), r * 2);
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // 2. Angular translucent neon shards (skewed parallelograms + white-hot 1px core!)
+    // 2. Angular translucent neon shards (crisp HD skewed parallelograms + luminous core!)
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < MAX_SHARDS; i++) {
@@ -337,22 +337,21 @@ export function createTrailSystem() {
       if (!s.active) continue;
       const sx = s.x - camX;
       const sy = logicalH - (s.y - camY);
-      if (sx < -14 || sx > logicalW + 14 || sy < -14 || sy > logicalH + 14) continue;
+      if (sx < -16 || sx > logicalW + 16 || sy < -16 || sy > logicalH + 16) continue;
 
       const t = s.age / s.life;
       const shrink = 1 - t * 0.62;
       const alpha = Math.min(TUNING.trailAlphaCap, s.alpha * (1 - t));
-      if (alpha <= 0.03) continue;
+      if (alpha <= 0.02) continue;
 
-      const halfL = Math.max(1.2, s.len * 0.5 * shrink);
-      const halfT = Math.max(0.7, s.thick * 0.5 * shrink);
+      const halfL = Math.max(1.0, s.len * 0.5 * shrink);
+      const halfT = Math.max(0.55, s.thick * 0.5 * shrink);
       const skewOff = s.skew * halfL;
 
       // World angle (+y up) -> canvas angle (+y down) is -angle
       const c = Math.cos(-s.angle);
       const sn = Math.sin(-s.angle);
 
-      // 4 corners of skewed parallelogram in local space, rotated into pixel space
       const lx0 = -halfL + skewOff, ly0 = -halfT;
       const lx1 =  halfL + skewOff, ly1 = -halfT;
       const lx2 =  halfL - skewOff, ly2 =  halfT;
@@ -361,21 +360,21 @@ export function createTrailSystem() {
       ctx.globalAlpha = alpha;
       ctx.fillStyle = s.color;
       ctx.beginPath();
-      ctx.moveTo(Math.round(sx + lx0 * c - ly0 * sn), Math.round(sy + lx0 * sn + ly0 * c));
-      ctx.lineTo(Math.round(sx + lx1 * c - ly1 * sn), Math.round(sy + lx1 * sn + ly1 * c));
-      ctx.lineTo(Math.round(sx + lx2 * c - ly2 * sn), Math.round(sy + lx2 * sn + ly2 * c));
-      ctx.lineTo(Math.round(sx + lx3 * c - ly3 * sn), Math.round(sy + lx3 * sn + ly3 * c));
+      ctx.moveTo(sx + lx0 * c - ly0 * sn, sy + lx0 * sn + ly0 * c);
+      ctx.lineTo(sx + lx1 * c - ly1 * sn, sy + lx1 * sn + ly1 * c);
+      ctx.lineTo(sx + lx2 * c - ly2 * sn, sy + lx2 * sn + ly2 * c);
+      ctx.lineTo(sx + lx3 * c - ly3 * sn, sy + lx3 * sn + ly3 * c);
       ctx.closePath();
       ctx.fill();
 
-      // White-hot 1px inner core along the shard spine while fresh!
+      // Luminous inner core along the shard spine while fresh
       if (s.hasCore && t < 0.65) {
-        ctx.globalAlpha = Math.min(TUNING.trailAlphaCap, alpha * 1.15);
+        ctx.globalAlpha = Math.min(TUNING.trailAlphaCap, alpha * 1.1);
         ctx.strokeStyle = s.coreColor;
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 0.65;
         ctx.beginPath();
-        ctx.moveTo(Math.round(sx - halfL * 0.65 * c), Math.round(sy - halfL * 0.65 * sn));
-        ctx.lineTo(Math.round(sx + halfL * 0.65 * c), Math.round(sy + halfL * 0.65 * sn));
+        ctx.moveTo(sx - halfL * 0.65 * c, sy - halfL * 0.65 * sn);
+        ctx.lineTo(sx + halfL * 0.65 * c, sy + halfL * 0.65 * sn);
         ctx.stroke();
       }
     }
@@ -383,18 +382,25 @@ export function createTrailSystem() {
     ctx.globalAlpha = 1.0;
   }
 
-  // Render crisp burst sparkles in front of the ship
+  // Render crisp glowing sparkles in front of the ship
   function renderSparkles(ctx, camX, camY, logicalW, logicalH) {
     for (let i = 0; i < MAX_SPARKLES; i++) {
       const sp = sparkles[i];
       if (!sp.active) continue;
-      const sx = Math.round(sp.x - camX);
-      const sy = Math.round(logicalH - (sp.y - camY));
-      if (sx < -4 || sx > logicalW + 4 || sy < -4 || sy > logicalH + 4) continue;
+      const sx = sp.x - camX;
+      const sy = logicalH - (sp.y - camY);
+      if (sx < -6 || sx > logicalW + 6 || sy < -6 || sy > logicalH + 6) continue;
       const t = sp.age / sp.life;
+      const r = sp.size * 0.72 * (1 - t * 0.45);
       ctx.globalAlpha = Math.max(0, 1 - t);
       ctx.fillStyle = sp.color;
-      ctx.fillRect(sx, sy, sp.size, sp.size);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - r * 1.4);
+      ctx.lineTo(sx + r, sy);
+      ctx.lineTo(sx, sy + r * 1.4);
+      ctx.lineTo(sx - r, sy);
+      ctx.closePath();
+      ctx.fill();
     }
     ctx.globalAlpha = 1.0;
   }

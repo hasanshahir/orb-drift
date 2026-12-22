@@ -41,9 +41,9 @@ export function createCamera() {
     cam.x += (targetX - cam.x) * alphaX;
     cam.y += (targetY - cam.y) * alphaY;
 
-    if (cam.shakeMag > 0.08 && TUNING.enableScreenShake) {
-      cam.shakeX = Math.round((Math.random() * 2 - 1) * cam.shakeMag);
-      cam.shakeY = Math.round((Math.random() * 2 - 1) * cam.shakeMag);
+    if (cam.shakeMag > 0.05 && TUNING.enableScreenShake) {
+      cam.shakeX = (Math.random() * 2 - 1) * cam.shakeMag;
+      cam.shakeY = (Math.random() * 2 - 1) * cam.shakeMag;
       cam.shakeMag = Math.max(0, cam.shakeMag - dt * 16);
     } else {
       cam.shakeMag = 0;
