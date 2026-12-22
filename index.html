@@ -2995,8 +2995,9 @@
         }));
         halo.scale.set(isSkyOrb ? 2.5 : 2.2, isSkyOrb ? 2.5 : 2.2, 1);
         group.add(halo);
+        let beam = null;
         if (isSkyOrb) {
-          const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
+          beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
             color: hex, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
           }));
           beam.position.y = 1.8;
@@ -3036,7 +3037,8 @@
         const hex = orb.isSkyOrb ? SETTINGS.colors.skyOrbColor : SETTINGS.colors.orbColors[Math.floor(Math.random() * SETTINGS.colors.orbColors.length)];
         orb.color = hex;
         orb.diamond.material.color.set(hex); orb.diamond.material.emissive.set(hex);
-        orb.halo.material.color.set(hex); orb.beam.material.color.set(hex);
+        orb.halo.material.color.set(hex);
+        if (orb.beam) orb.beam.material.color.set(hex);
         // Pity timer or hidden comeback assist can bias spawns within a friendly reachable range
         const pos = forceNearPlayer
           ? pickSafeStadiumPos(TUNING.pitySpawnMinDist, R - 3.4, TUNING.pitySpawnMaxDist)
