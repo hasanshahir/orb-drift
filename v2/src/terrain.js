@@ -57,17 +57,20 @@ function computeControlPointY(seed, idx, stepX, baseY) {
 
   let motifOffset = 0;
   if (motif === 0) {
-    // Alto Signature: deep downhill swoop into a tall sky launch ramp!
-    motifOffset = (-Math.sin(localT * Math.PI * 2) * 34 + Math.sin(localT * Math.PI * 4) * 9) * win * ampScale;
+    // Alto Signature: deep downhill swoop into a crisp sky launch kicker!
+    const kicker = Math.exp(-Math.pow((localT - 0.66) * 10.5, 2)) * 28;
+    motifOffset = (-Math.sin(localT * Math.PI * 2) * 38 + kicker) * win * ampScale;
   } else if (motif === 1) {
-    // Rolling double humps (tap-hop rhythm section)
-    motifOffset = (Math.sin(localT * Math.PI * 4) * 20 - Math.cos(localT * Math.PI * 2) * 14) * win * ampScale;
+    // Rolling double humps (snappy tap-hop & natural crest airtime)
+    motifOffset = (Math.sin(localT * Math.PI * 4) * 26 - Math.cos(localT * Math.PI * 2) * 14) * win * ampScale;
   } else if (motif === 2) {
-    // High plateau crest plunging into a fast valley dive
-    motifOffset = (Math.sin(localT * Math.PI * 2 + 0.65) * 32) * win * ampScale;
+    // High plateau crest plunging into a fast valley dive + exit lip
+    const lip = Math.exp(-Math.pow((localT - 0.78) * 11.0, 2)) * 24;
+    motifOffset = (Math.sin(localT * Math.PI * 2 + 0.65) * 34 + lip) * win * ampScale;
   } else {
-    // Sweeping long bowl (big speed build -> soaring ramp exit)
-    motifOffset = (-Math.sin(localT * Math.PI) * 38 + Math.sin(localT * Math.PI * 3) * 10) * ampScale;
+    // Sweeping long bowl (big downhill speed build -> soaring ramp launch!)
+    const launchLip = Math.exp(-Math.pow((localT - 0.72) * 10.0, 2)) * 30;
+    motifOffset = (-Math.sin(localT * Math.PI) * 44 + launchLip) * ampScale;
   }
 
   // Secondary deterministic organic ridge variation

@@ -413,9 +413,22 @@ export function createPhysics(terrain) {
         }
       }
 
-      // Natural launch off crests / ramps if outward normal velocity exceeds lift-off threshold
-      if (vn > TUNING.takeoffMinNormalVel) {
+      // Natural Newtonian crest lift-off: if the ridge curves downward beneath the ship faster
+      // than gravity pulls it down (centrifugal accel v^2 * curvature > g * cos(slope)), the
+      // normal force drops to zero and the ship launches smoothly off the ramp into free air!
+      const convexCurvature = Math.max(0, (sRear.angle - sFront.angle) / (2 * halfSpan));
+      const centrifugalLift = (vt * vt) * convexCurvature;
+      const normalGrav = effGravity * Math.max(0.2, ny);
+
+      if (vn > TUNING.takeoffMinNormalVel || (wasGrounded && vt > 95 && centrifugalLift > normalGrav * 0.72)) {
         ship.grounded = false;
+        // Preserve upward ramp-lip tangent trajectory cleanly off the crest
+        if (wasGrounded && centrifugalLift > normalGrav * 0.72) {
+          const lipAngle = Math.max(sRear.angle, slopeAngle);
+          ship.y += 1.6;
+          ship.vx = Math.cos(lipAngle) * vt;
+          ship.vy = Math.sin(lipAngle) * vt;
+        }
       } else {
         // Stay glued & slide along the ridge tangent
         ship.grounded = true;
@@ -424,11 +437,20 @@ export function createPhysics(terrain) {
         ship.flipping = false;
         ship.coyoteTimer = TUNING.coyoteTimeMs / 1000;
 
-        // Rolling friction along tangent
+        // Rolling friction along tangent (mild so downhill momentum carries up ramps!)
         vt *= Math.max(0, 1 - TUNING.rollingFriction * dt);
 
-        // Gravity component along the slope: noticeably accelerates downhill, slows uphill!
-        vt += -effGravity * Math.sin(slopeAngle) * TUNING.slopeGravityMult * dt;
+        // NOTE: effGravity was already integrated into (vx, vy) before projection, which
+        // already applied -g * sin(slope) along the tangent once. Here we tune only the
+        // net delta: boost downhill thrill (slopeGravityMult) & soften uphill drag so
+        // downhill momentum launches effortlessly off crests and ramps!
+        const sinSlope = Math.sin(slopeAngle);
+        if (slopeAngle < 0) {
+          vt += -effGravity * sinSlope * Math.max(0, TUNING.slopeGravityMult - 1.0) * dt;
+        } else {
+          // Soften uphill deceleration by compensating 55% of raw gravity along the slope
+          vt += effGravity * sinSlope * 0.55 * dt;
+        }
 
         // Gentle cruise assist so uphill climbs never stall (downhills still blast past cruiseSpeed!)
         if (ship.wipeoutTimer <= 0 && vt < TUNING.cruiseSpeed) {

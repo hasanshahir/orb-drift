@@ -33,20 +33,20 @@ const _TUNING_DEFAULTS = {
   flipCompleteDeg:       320,     // Cumulative CCW rotation (deg) to count as a completed flip
 
   // --- Attitude Stabilizer (active when thrust released or post-flip) ---
-  stabilizerStiffness:   14.5,    // Spring stiffness aligning nose toward velocity vector
-  stabilizerDamping:     5.4,     // Angular damping to prevent oscillation
+  stabilizerStiffness:   10.5,    // Spring stiffness aligning nose toward velocity vector
+  stabilizerDamping:     4.4,     // Angular damping to prevent oscillation
   airDrag:               0.065,   // Mild aerodynamic drag in air (1/s)
 
   // --- Ground Contact, Slopes & Cruise Assist ---
   skidHalfSpan:          6.5,     // Half-distance between front and rear skid contact points (px)
   skidClearance:         4.0,     // Ship center height above ground skids (px)
-  rollingFriction:       0.14,    // Gentle rolling drag along terrain tangent (1/s)
-  slopeGravityMult:      1.25,    // Extra downhill acceleration thrill on steep slopes
+  rollingFriction:       0.09,    // Gentle rolling drag along terrain tangent (1/s)
+  slopeGravityMult:      1.85,    // Extra downhill acceleration thrill on steep slopes
   cruiseSpeed:           136,     // Target baseline forward speed so uphill climbs never stall (px/s)
   cruiseAssist:          115,     // Gentle forward push force toward cruiseSpeed on ground (px/s^2)
-  minGroundSpeed:        72,      // Hard minimum forward speed while grounded (px/s)
-  maxSpeed:              330,     // Terminal velocity cap (px/s)
-  takeoffMinNormalVel:   18,      // Upward normal velocity needed to cleanly lift off crests
+  minGroundSpeed:        74,      // Hard minimum forward speed while grounded (px/s)
+  maxSpeed:              335,     // Terminal velocity cap (px/s)
+  takeoffMinNormalVel:   6,       // Upward normal velocity needed to cleanly lift off crests
 
   // --- Coyote Time & Input Buffering ---
   coyoteTimeMs:          100,     // Grace window after leaving ridge to still get take-off kick
