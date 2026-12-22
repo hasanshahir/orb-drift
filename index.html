@@ -6,6 +6,9 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ORB DRIFT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     @font-face {
       font-family: 'Press Start 2P';
@@ -36,7 +39,7 @@
       --ui-outer: #163e7a;
       --ui-glow: rgba(125, 211, 252, 0.28);
       --crimson-storm: 0;
-      --pixel-font: 'Press Start 2P', 'Courier New', Courier, monospace;
+      --pixel-font: 'Silkscreen', 'Press Start 2P', 'Courier New', Courier, monospace;
     }
 
     * {
@@ -372,6 +375,45 @@
       height: 100%;
       background: #4ade80;
     }
+
+    /* Varied Font Thickness Hierarchy (matching blocky squared arcade style!)
+       - Heavy (700 + crisp stroke): main titles, HUD numbers, big stat values
+       - Bold (700): buttons, HUD labels, card names, banners, popups
+       - Regular (400): descriptions, subtitles, key tips, metadata, powerup timers */
+    .card-title, #toast-title {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      -webkit-text-stroke: 0.8px currentColor;
+    }
+    .hud-value, .score-box-value {
+      font-weight: 700;
+      font-size: 18px !important;
+      letter-spacing: 0.05em;
+      line-height: 1.05;
+      -webkit-text-stroke: 0.5px currentColor;
+    }
+    .hud-label {
+      font-weight: 700;
+      font-size: 10px !important;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+    }
+    .btn-pixel, .upg-name, #event-banner, #comet-warning, .pixel-popup {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .btn-pixel { font-size: 13px !important; }
+    .upg-name  { font-size: 13px !important; }
+    .upg-desc, .upgrade-subtitle, .key-tip, #toast-badge, #toast-meta,
+    .score-box-label, .upg-key, .upg-stacks, .upg-chip, .pwr-timer-pill {
+      font-weight: 400 !important;
+      letter-spacing: 0.05em;
+    }
+    .upg-desc { font-size: 10px !important; line-height: 1.45 !important; }
+    .upgrade-subtitle, .key-tip, .score-box-label { font-size: 10px !important; }
+    .pwr-timer-pill { font-size: 9px !important; }
 
     /* Compact Event Banner */
     #event-banner {
