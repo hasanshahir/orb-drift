@@ -180,53 +180,53 @@
       }
     }
 
-    /* Compact Level-Up & Next-Level Starting Notification Card */
+    /* Non-Intrusive Top Next-Level Indicator Banner (NEVER covers center gameplay!) */
     #level-toast {
       position: fixed;
-      top: 50%;
+      top: max(76px, calc(env(safe-area-inset-top, 10px) + 68px));
       left: 50%;
-      transform: translate(-50%, -50%) scale(0.88);
-      min-width: 260px;
-      max-width: 90vw;
-      padding: 16px 22px 14px;
+      transform: translate(-50%, -14px);
+      min-width: 240px;
+      max-width: min(440px, 86vw);
+      padding: 8px 18px 7px;
       background: rgba(10, 22, 48, 0.94);
       border: 3px solid var(--gold-ship);
-      box-shadow: 0 0 0 3px #060d1f, 0 0 0 6px var(--crimson), 0 0 32px rgba(255, 209, 102, 0.45);
+      box-shadow: 0 0 0 3px #060d1f, 0 6px 20px rgba(0, 0, 0, 0.55);
       text-align: center;
       z-index: 18;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.18s steps(4), transform 0.18s steps(4);
+      transition: opacity 0.2s steps(4), transform 0.2s steps(4);
     }
 
     #level-toast.visible {
       opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(-50%, 0);
     }
 
     #toast-badge {
-      font-size: 8px;
+      font-size: 9px;
       color: var(--hp-good);
-      margin-bottom: 8px;
-      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+      letter-spacing: 0.08em;
     }
 
     #toast-title {
-      font-size: 16px;
+      font-size: 14px;
       color: var(--gold-ship);
       text-shadow: 2px 2px 0 #060d1f;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
     #toast-meta {
-      font-size: 8px;
+      font-size: 9px;
       color: var(--ice);
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     #toast-bar-outer {
       width: 100%;
-      height: 6px;
+      height: 5px;
       background: #060d1f;
       border: 1px solid var(--cobalt);
     }
@@ -254,7 +254,6 @@
       box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.85), inset 0 -3px 0 0 #cbd5e1 !important;
       color: #080914 !important;
       border-radius: 0 !important;
-      position: relative;
     }
 
     #upgrade-screen .pixel-panel,
@@ -263,8 +262,14 @@
     #victory-screen .pixel-panel,
     #tutorial-prompt-screen .pixel-panel,
     #tutorial-step-modal .pixel-panel {
+      position: relative;
       padding-top: 44px !important;
       background: linear-gradient(180deg, #ffffff 0px, #ffffff 28px, #000000 28px, #000000 31px, #c7d2fe 31px, #c7d2fe 100%) !important;
+    }
+
+    #level-toast,
+    #event-banner {
+      position: fixed !important;
     }
 
     /* Pixel OS window control glyphs (- □ ×) in top-right of dialog titlebar */
@@ -479,46 +484,140 @@
       background: #4ade80 !important;
     }
 
-    /* Compact Active Powerup Duration Timers (top-left, non-intrusive!) */
+    /* Active Powerup Duration Time Sliders (top-left, non-intrusive!) */
     #powerup-timers {
       position: fixed;
       top: max(12px, env(safe-area-inset-top, 12px));
       left: max(12px, env(safe-area-inset-left, 12px));
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       pointer-events: none;
       z-index: 15;
     }
     .pwr-timer-pill {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      min-width: 112px;
-      padding: 5px 8px;
-      background: #ffffff;
-      border: 2px solid #000000;
-      box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.8);
-      color: #080914;
+      gap: 5px;
+      min-width: 150px;
+      padding: 6px 10px 7px;
+      background: rgba(5, 9, 22, 0.92);
+      border: 2px solid #c4e0ec;
+      box-shadow: 3px 3px 0 0 #000000;
+      color: #ffffff;
       font-family: var(--pixel-font);
-      font-size: 7px;
+      font-size: 9px;
     }
     .pwr-timer-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      letter-spacing: 0.06em;
+    }
+    .pwr-timer-label {
+      font-weight: 700;
+    }
+    .pwr-timer-val {
+      font-weight: 400;
+      color: #fde047;
     }
     .pwr-timer-bar {
+      position: relative;
       width: 100%;
-      height: 5px;
-      background: #e2e8f0;
-      border: 1px solid #000000;
-      overflow: hidden;
+      height: 8px;
+      background: #0f172a;
+      border: 2px solid #475569;
+      overflow: visible;
     }
     .pwr-timer-fill {
       height: 100%;
       background: #4ade80;
+    }
+    .pwr-slider-thumb {
+      position: absolute;
+      top: -3px;
+      width: 6px;
+      height: 10px;
+      margin-left: -3px;
+      background: #ffffff;
+      border: 1px solid #000000;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+    }
+
+    /* Separate Dedicated Mid-Air Flight Duration Slider (bottom-center, clear of controls) */
+    #air-fuel-meter {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      transform: translateX(-50%);
+      width: min(256px, calc(100vw - 180px));
+      padding: 7px 12px 8px;
+      background: rgba(5, 9, 22, 0.90);
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 0 2px #000000, 0 4px 16px rgba(0, 0, 0, 0.55);
+      color: #e0f2fe;
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      transition: bottom 0.16s ease, border-color 0.16s ease;
+    }
+    #air-fuel-meter.visible {
+      display: flex;
+    }
+    #air-fuel-meter.above-tut {
+      bottom: calc(max(18px, env(safe-area-inset-bottom, 18px)) + 84px);
+    }
+    #air-fuel-meter.flying {
+      border-color: #fde047;
+      box-shadow: 0 0 0 2px #000000, 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+    #air-fuel-meter.low {
+      border-color: #ef4444;
+    }
+    .air-fuel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+    .air-fuel-label {
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+    #air-fuel-val {
+      font-weight: 700;
+      color: #ffffff;
+    }
+    #air-fuel-meter.low #air-fuel-val {
+      color: #f87171;
+    }
+    .air-fuel-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      overflow: visible;
+    }
+    #air-fuel-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+    }
+    #air-fuel-thumb {
+      position: absolute;
+      top: -3px;
+      left: 100%;
+      width: 7px;
+      height: 12px;
+      margin-left: -3px;
+      background: #ffffff;
+      border: 2px solid #000000;
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.9);
     }
 
     /* Crystal-Clear OperiusArcade Font Hierarchy (True Bold 700 + Crisp Regular 400, zero blurry stroke!) */
@@ -1395,6 +1494,22 @@
         padding: 8px 10px;
       }
 
+      #air-fuel-meter {
+        bottom: max(22px, env(safe-area-inset-bottom, 22px));
+        width: min(176px, calc(100vw - 186px));
+        padding: 5px 8px 6px;
+      }
+
+      #air-fuel-meter.above-tut {
+        bottom: calc(max(22px, env(safe-area-inset-bottom, 22px)) + 178px);
+      }
+
+      .pwr-timer-pill {
+        min-width: 124px;
+        padding: 4px 7px 5px;
+        font-size: 8px;
+      }
+
       #tut-hud-text {
         font-size: 10px;
       }
@@ -1663,6 +1778,18 @@
         <button id="tut-skip-btn" class="btn-pixel btn-secondary btn-sm" type="button">SKIP TUTORIAL</button>
       </div>
       <div class="tut-hint-foot" id="tut-modal-foot">GAME IS PAUSED · PRESS &lt;SPACE&gt; OR CLICK CONTINUE</div>
+    </div>
+  </div>
+
+  <!-- Dedicated Mid-Air Flight Duration Slider -->
+  <div id="air-fuel-meter" aria-live="polite">
+    <div class="air-fuel-row">
+      <span class="air-fuel-label">AIR TIME</span>
+      <span id="air-fuel-val">2.2S</span>
+    </div>
+    <div class="air-fuel-track">
+      <div id="air-fuel-fill"></div>
+      <div id="air-fuel-thumb"></div>
     </div>
   </div>
 
@@ -2255,8 +2382,12 @@
             noise(0.30 * scale, 950, 110, 0.19 * scale);
           },
           hit: function () {
-            tone('square', 220, 68, 0.18, 0.20);
-            noise(0.16, 900, 140, 0.15);
+            // Visceral layered arcade getting-hurt SFX (crunch + downward hurt groan + hull thud + alert chirp)
+            noise(0.18, 1650, 220, 0.24);
+            tone('sawtooth', 340, 118, 0.14, 0.24, 0.0);
+            tone('sawtooth', 175, 62, 0.20, 0.22, 0.07);
+            tone('triangle', 118, 36, 0.24, 0.30, 0.0);
+            tone('square', 220, 88, 0.12, 0.16, 0.055);
           },
           levelUp: function () {
             const notes = [523.25, 659.25, 783.99, 1046.5];
@@ -3108,6 +3239,89 @@
         bgShips.push(shipObj);
       }
 
+      // --- Charming Pixel-Art Floating Astronauts drifting in deep space background ---
+      function createPixelAstronautTexture(visorHex, accentHex) {
+        const w = 24, h = 32;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        const grid = [
+          '........oooooo..........',
+          '.......oWWWWWWo.........',
+          '......oWWvvvvWWo........',
+          '......oWvvGGvvWo........',
+          '......oWvvvvvvWo........',
+          '......oWWvvvvWWo........',
+          '.......oWWWWWWo.........',
+          '.....oooWWWWWWooo.......',
+          '...ooWWoWWWWWWoWWoo.....',
+          '..oWWBoWWWaRWWoBWWo.....',
+          '..oWBo.oWWWWWWo.oBWo....',
+          '..oWo..oWWaaWWo..oWo....',
+          '...o...oWWWWWWo...o.....',
+          '.......oWWBWWWoo........',
+          '......ooWWWWWWoBo.......',
+          '.....oWBoWWWWo.oBo......',
+          '.....oWWoWWWWo..oo......',
+          '.....oWWo.ooWWo.........',
+          '......oWo...oWWo........',
+          '......oBo....oWWo.......',
+          '.....oBBo.....oBo.......',
+          '.....ooo......oBBo......',
+          '..............ooo.......'
+        ];
+        const pal = {
+          'o': '#060a16',
+          'W': '#e2e8f0',
+          'B': '#94a3b8',
+          'v': visorHex,
+          'G': '#ffffff',
+          'a': accentHex,
+          'R': '#ef4444'
+        };
+        for (let r = 0; r < grid.length; r++) {
+          const row = grid[r];
+          for (let col = 0; col < row.length; col++) {
+            const ch = row[col];
+            if (pal[ch]) {
+              ctx.fillStyle = pal[ch];
+              ctx.fillRect(col, r + 3, 1, 1);
+            }
+          }
+        }
+        // Tiny trailing zero-G tether cable pixel dots
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(17, 17, 1, 1);
+        ctx.fillRect(19, 18, 1, 1);
+        ctx.fillRect(21, 20, 1, 1);
+        ctx.fillRect(22, 22, 1, 1);
+        return makePixelTex(c);
+      }
+
+      const bgAstronauts = [];
+      const astroSpecs = [
+        { visor: '#38bdf8', accent: '#f59e0b', x: -34, y: 2, z: -50, vx: 1.55, vy: 0.28, spin: 0.18, sc: 4.4 },
+        { visor: '#fde047', accent: '#38bdf8', x: 32, y: -7, z: -56, vx: -1.35, vy: -0.22, spin: -0.15, sc: 4.1 },
+        { visor: '#f472b6', accent: '#4ade80', x: 4, y: 7, z: -64, vx: 1.15, vy: -0.16, spin: 0.12, sc: 3.7 }
+      ];
+      const astroCount = IS_MOBILE ? 2 : 3;
+      for (let i = 0; i < astroCount; i++) {
+        const spec = astroSpecs[i];
+        const tex = createPixelAstronautTexture(spec.visor, spec.accent);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: tex, color: '#ffffff', transparent: true, opacity: 0.92, fog: false, depthWrite: false
+        }));
+        sp.scale.set(spec.sc, spec.sc * (32 / 24), 1);
+        sp.position.set(spec.x, spec.y, spec.z);
+        scene.add(sp);
+        bgAstronauts.push({
+          sprite: sp,
+          x: spec.x, y: spec.y, baseY: spec.y, z: spec.z,
+          vx: spec.vx, vy: spec.vy, spin: spec.spin,
+          phase: i * 2.1, puffTimer: randomRange(0.4, 1.4)
+        });
+      }
+
       function spawnBgShipExplosion(x, y, z) {
         SFX.bgShipBoom();
         const cols = ['#cf3452', '#ffd166', '#fff2c6'];
@@ -3465,7 +3679,7 @@
         facingAngle: 0,
         facingDir: 'up', facingVecX: 0, facingVecZ: -1, scaleX: 1, scaleY: 1,
         trailTimer: 0, ghostTimer: 0, invulnTimer: 0,
-        shieldCharges: 0, recoveryBoostTimer: 0
+        shieldCharges: 0, shieldTimer: 0, recoveryBoostTimer: 0
       };
       const DIR_VECTORS = {
         'up': { x: 0, z: -1 }, 'up-right': { x: 0.7071, z: -0.7071 }, 'right': { x: 1, z: 0 }, 'down-right': { x: 0.7071, z: 0.7071 },
@@ -3888,6 +4102,7 @@
           } else if (kind.id === 'shield') {
             SFX.shieldPickup();
             player.shieldCharges = Math.min(3, player.shieldCharges + 1);
+            player.shieldTimer = 16.0;
           } else if (kind.id === 'overdrive') {
             SFX.powerup();
             player.overdriveTimer = 6.5;
@@ -5725,25 +5940,28 @@
       const toastBarFillEl = document.getElementById('toast-bar-fill');
 
       function beginLevelNotice(badge, title, meta, durationSec) {
-        gameState.phase = 'levelTransition';
-        gameState.transitionTotal = durationSec;
-        gameState.transitionLeft = durationSec;
-        lockUiInput();
+        // Non-intrusive top indicator: gameplay keeps flowing smoothly without pausing or covering the center!
+        gameState.levelBannerTotal = Math.max(0.8, durationSec || 2.4);
+        gameState.levelBannerLeft = gameState.levelBannerTotal;
         toastBadgeEl.textContent = badge;
         toastTitleEl.textContent = title;
         toastMetaEl.textContent = meta;
         toastBarFillEl.style.width = '100%';
         levelToastEl.classList.add('visible');
+        gameState.phase = 'playing';
+        player.invulnTimer = Math.max(player.invulnTimer, 1.2);
+        SFX.levelStart();
+        if (tutorialState.enabled && gameState.level === 1 && !tutorialState.completedAll) {
+          beginLevel1Tutorial();
+        }
       }
 
       function finishLevelTransition() {
         levelToastEl.classList.remove('visible');
         levelToastEl.classList.remove('ui-locked');
-        gameState.phase = 'playing';
-        player.invulnTimer = Math.max(player.invulnTimer, 0.9);
-        SFX.levelStart();
-        if (tutorialState.enabled && gameState.level === 1 && !tutorialState.completedAll) {
-          beginLevel1Tutorial();
+        gameState.levelBannerLeft = 0;
+        if (gameState.phase === 'levelTransition') {
+          gameState.phase = 'playing';
         }
       }
 
@@ -5807,6 +6025,7 @@
         player.jumpHeld = false;
         for (const k in keys) keys[k] = false;
         levelToastEl.classList.remove('visible');
+        if (airFuelMeterEl) airFuelMeterEl.classList.remove('visible');
         pauseBtnEl.classList.remove('visible');
 
         upgradeTitleEl.textContent = isRare ? '★ RARE UPGRADE ★' : 'CHOOSE UPGRADE';
@@ -5946,22 +6165,22 @@
 
         const badge = isSectorStart
           ? ('SECTOR ' + secNum + ' · ' + secName)
-          : (clearedLvl > 0 ? ('LVL ' + clearedLvl + ' CLEAR!') : ('SECTOR ' + secNum + ' · ' + secName));
+          : (clearedLvl > 0 ? ('LVL ' + clearedLvl + ' CLEAR! · NEXT STAGE') : ('SECTOR ' + secNum + ' · ' + secName));
 
         const title = spec.setPieceTitle
-          ? ('LVL ' + lvl + ': ' + spec.setPieceTitle)
-          : ('LEVEL ' + lvl + ' STARTING');
+          ? ('★ LVL ' + lvl + ': ' + spec.setPieceTitle)
+          : (clearedLvl > 0 ? ('★ LEVEL ' + lvl + ' REACHED!') : ('LEVEL ' + lvl + ' STARTING'));
 
         let meta = '';
         if (spec.objective === 'collect') meta = 'GOAL ' + spec.quota + ' PTS';
-        else if (spec.objective === 'survive') meta = 'SURVIVE ' + Math.round(spec.durationSec) + 's';
-        else if (spec.objective === 'relay') meta = 'RELAY: ' + spec.beaconsTotal + ' BEACONS (+' + TUNING.relayBeaconTimeBonus + 's)';
+        else if (spec.objective === 'survive') meta = 'SURVIVE ' + Math.round(spec.durationSec) + 'S';
+        else if (spec.objective === 'relay') meta = 'RELAY: ' + spec.beaconsTotal + ' BEACONS (+' + TUNING.relayBeaconTimeBonus + 'S)';
 
         if (spec.modifier && MODIFIERS[spec.modifier]) {
           meta += ' · MOD: ' + MODIFIERS[spec.modifier].name;
         }
 
-        beginLevelNotice(badge, title, meta, isSectorStart ? 2.4 : (clearedLvl > 0 ? SETTINGS.levels.transitionSec : SETTINGS.levels.firstReadySec));
+        beginLevelNotice(badge, title, meta, clearedLvl > 0 ? 2.6 : 2.1);
         updateHud();
       }
 
@@ -6549,6 +6768,35 @@
           }
         }
 
+        // 6. Floating Zero-G Pixel Astronauts drifting across deep space nebula!
+        for (let i = 0; i < bgAstronauts.length; i++) {
+          const ast = bgAstronauts[i];
+          ast.x += ast.vx * dt;
+          ast.baseY += ast.vy * dt;
+          if (ast.x > 64) ast.x = -64;
+          if (ast.x < -64) ast.x = 64;
+          if (ast.baseY > 11) ast.vy = -Math.abs(ast.vy);
+          if (ast.baseY < -18) ast.vy = Math.abs(ast.vy);
+          ast.y = ast.baseY + Math.sin(elapsed * 0.9 + ast.phase) * 1.4;
+          ast.sprite.position.set(ast.x, ast.y, ast.z);
+          ast.sprite.material.rotation = Math.sin(elapsed * 0.45 + ast.phase) * 0.42 + elapsed * ast.spin * 0.25;
+          ast.puffTimer -= dt;
+          if (ast.puffTimer <= 0) {
+            ast.puffTimer = randomRange(1.4, 2.8);
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+              map: pixelSqTex, color: '#bae6fd', transparent: true, opacity: 0.65, fog: false, depthWrite: false
+            }));
+            sp.position.set(ast.x - Math.sign(ast.vx) * 1.2, ast.y - 0.3, ast.z + 0.5);
+            sp.scale.set(0.7, 0.7, 1);
+            scene.add(sp);
+            bgExplosions.push({
+              sprite: sp, age: 0, life: 0.85,
+              vx: -ast.vx * 1.6 + randomRange(-0.5, 0.5),
+              vy: randomRange(-0.4, 0.6), vz: 0
+            });
+          }
+        }
+
         // Update tiny distant background ship explosion sparks
         for (let i = bgExplosions.length - 1; i >= 0; i--) {
           const ex = bgExplosions[i]; ex.age += dt;
@@ -6594,6 +6842,35 @@
         padTimer: 0, noteTimer: 0.4, chordIdx: 0, arpIdx: 0,
         padBus: null
       };
+
+      // Background Music MP3 (Hollow Knight OST) with automatic graceful fallback to Alto synth!
+      try {
+        const bgmEl = new Audio('vendor/bgm.mp3');
+        bgmEl.loop = true;
+        bgmEl.preload = 'auto';
+        bgmEl.volume = 0.36;
+        bgmEl.addEventListener('error', function () {
+          musicState.failed = true;
+        });
+        musicState.audio = bgmEl;
+      } catch (_) {
+        musicState.failed = true;
+      }
+
+      function syncBgmPlayback() {
+        if (!musicState.audio || musicState.failed) return;
+        musicState.audio.muted = musicState.muted;
+        if (musicState.started && !musicState.paused && !musicState.muted && !document.hidden) {
+          if (musicState.audio.paused) {
+            const p = musicState.audio.play();
+            if (p && p.catch) p.catch(function () { });
+          }
+        } else {
+          if (!musicState.audio.paused) {
+            try { musicState.audio.pause(); } catch (_) { }
+          }
+        }
+      }
 
       // Peaceful Alto-style D-major / B-minor chord progression (Hz)
       const ALTO_CHORDS = [
@@ -6672,6 +6949,11 @@
 
       function updateMusicTempo(dt) {
         if (!musicState.started || musicState.muted || musicState.paused || document.hidden) return;
+        // When vendor/bgm.mp3 is playing cleanly, let the MP3 soundtrack shine without overlapping synth!
+        if (musicState.audio && !musicState.failed) {
+          if (musicState.audio.paused && musicState.unlocked) syncBgmPlayback();
+          return;
+        }
         musicState.padTimer -= dt;
         if (musicState.padTimer <= 0) {
           musicState.padTimer = 5.4;
@@ -6691,6 +6973,7 @@
       function unlockAudioOnGesture() {
         SFX.unlock();
         musicState.unlocked = true;
+        if (musicState.started) syncBgmPlayback();
       }
 
       window.addEventListener('pointerdown', unlockAudioOnGesture, { capture: true, passive: true });
@@ -6707,11 +6990,13 @@
         SFX.unlock();
         musicState.started = true;
         musicState.paused = false;
+        syncBgmPlayback();
       }
 
       function toggleMute() {
         musicState.muted = !musicState.muted;
         SFX.setMuted(musicState.muted);
+        syncBgmPlayback();
         updateMuteIcon();
       }
 
@@ -6719,6 +7004,7 @@
 
       function handleAutoPause() {
         musicState.paused = true;
+        syncBgmPlayback();
         if (gameState.phase === 'playing' || gameState.phase === 'levelTransition') {
           pauseGame();
         }
@@ -7052,6 +7338,7 @@
         clearHeldInputsForPause();
         gameState.phase = 'tutorialPause';
         tutHudEl.classList.remove('visible');
+        if (airFuelMeterEl) airFuelMeterEl.classList.remove('visible');
         pauseBtnEl.classList.remove('visible');
         tutModalBadgeEl.textContent = cfg.badge;
         tutModalBadgeEl.classList.toggle('complete', !!cfg.isCompleteBadge);
@@ -7324,6 +7611,7 @@
         runTimeSec: 0,
         combo: 1, bestCombo: 1, comboTimer: 0, comboPopTimeout: null, scorePopTimeout: null,
         transitionLeft: 0, transitionTotal: 1,
+        levelBannerLeft: 0, levelBannerTotal: 2.4,
         lastChanceUsedThisLevel: false,
         nearMissCountThisLevel: 0,
         totalNearMisses: 0,
@@ -7398,8 +7686,10 @@
         }
 
         musicState.paused = true;
+        syncBgmPlayback();
         levelToastEl.classList.remove('visible');
         tutHudEl.classList.remove('visible');
+        if (airFuelMeterEl) airFuelMeterEl.classList.remove('visible');
         pauseBtnEl.classList.remove('visible');
         pauseScreenEl.classList.add('visible');
         lockUiInput();
@@ -7413,7 +7703,7 @@
         pauseScreenEl.classList.remove('visible');
         pauseBtnEl.classList.add('visible');
         gameState.phase = gameState.phaseBeforePause || 'playing';
-        if (gameState.phase === 'levelTransition') {
+        if (gameState.levelBannerLeft > 0) {
           levelToastEl.classList.add('visible');
         }
         if (tutorialState.active && gameState.phase === 'playing') {
@@ -7421,6 +7711,7 @@
         }
         clock.getDelta();
         musicState.paused = false;
+        syncBgmPlayback();
       }
 
       function formatRunTime(sec) {
@@ -7431,9 +7722,39 @@
       }
 
       const powerupTimersEl = document.getElementById('powerup-timers');
+      const airFuelMeterEl = document.getElementById('air-fuel-meter');
+      const airFuelValEl = document.getElementById('air-fuel-val');
+      const airFuelFillEl = document.getElementById('air-fuel-fill');
+      const airFuelThumbEl = document.getElementById('air-fuel-thumb');
       let lastPowerupRenderKey = '';
 
+      function updateAirFuelSliderUI() {
+        if (!airFuelMeterEl) return;
+        const show = (gameState.phase === 'playing');
+        airFuelMeterEl.classList.toggle('visible', show);
+        if (!show) return;
+        const tutVisible = tutHudEl && tutHudEl.classList.contains('visible');
+        airFuelMeterEl.classList.toggle('above-tut', tutVisible);
+
+        const maxFuel = SETTINGS.player.glideMaxFuel;
+        const drainScale = getUpgradeStack('rareSolarWings') > 0 ? 0.68 : 1.0;
+        const effectiveRemaining = Math.max(0, player.glideFuel / drainScale);
+        const pct = Math.max(0, Math.min(100, (player.glideFuel / Math.max(0.01, maxFuel)) * 100));
+        const isFlying = !player.onGround;
+        const isLow = pct < 28;
+        airFuelMeterEl.classList.toggle('flying', isFlying);
+        airFuelMeterEl.classList.toggle('low', isLow);
+
+        airFuelValEl.textContent = pct >= 99.5 ? (effectiveRemaining.toFixed(1) + 'S MAX') : (effectiveRemaining.toFixed(1) + 'S');
+        airFuelFillEl.style.width = pct.toFixed(1) + '%';
+        airFuelFillEl.style.background = isLow
+          ? 'linear-gradient(90deg, #ef4444, #f97316)'
+          : (isFlying ? 'linear-gradient(90deg, #38bdf8, #fde047)' : 'linear-gradient(90deg, #38bdf8, #4ade80)');
+        airFuelThumbEl.style.left = pct.toFixed(1) + '%';
+      }
+
       function updatePowerupTimersUI() {
+        updateAirFuelSliderUI();
         if (!powerupTimersEl) return;
         if (gameState.phase !== 'playing') {
           if (lastPowerupRenderKey !== '') {
@@ -7443,20 +7764,56 @@
           return;
         }
         const items = [];
-        if (bonusState.active) {
-          items.push({ label: '★ BONUS', val: bonusState.timeLeft.toFixed(1) + 's', pct: Math.min(100, (bonusState.timeLeft / 10.0) * 100), col: '#fde047' });
-        }
-        if (player.rainbowTrailTimer > 0) {
-          items.push({ label: '✦ PRISM', val: player.rainbowTrailTimer.toFixed(1) + 's', pct: Math.min(100, (player.rainbowTrailTimer / 7.0) * 100), col: '#f472b6' });
+        if (gameState.combo > 1 && gameState.comboTimer > 0) {
+          const maxCWin = SETTINGS.gameplay.comboWindow + (gameState.comebackActive ? TUNING.comebackComboGraceSec : 0) + getUpgradeComboWindowAdd();
+          const cCol = gameState.combo >= 6 ? '#c084fc' : (gameState.combo >= 3 ? '#fb923c' : '#e2e8f0');
+          items.push({
+            label: 'COMBO X' + gameState.combo,
+            val: gameState.comboTimer.toFixed(1) + 'S',
+            pct: Math.min(100, (gameState.comboTimer / Math.max(0.1, maxCWin)) * 100),
+            col: cCol
+          });
         }
         if (player.overdriveTimer > 0) {
-          items.push({ label: '⚡ BOOST', val: player.overdriveTimer.toFixed(1) + 's', pct: Math.min(100, (player.overdriveTimer / 6.5) * 100), col: '#a855f7' });
-        }
-        if (player.recoveryBoostTimer > 0) {
-          items.push({ label: '🚀 SURGE', val: player.recoveryBoostTimer.toFixed(1) + 's', pct: Math.min(100, (player.recoveryBoostTimer / 3.0) * 100), col: '#38bdf8' });
+          items.push({
+            label: 'MAGNET',
+            val: player.overdriveTimer.toFixed(1) + 'S',
+            pct: Math.min(100, (player.overdriveTimer / 6.5) * 100),
+            col: '#a855f7'
+          });
         }
         if (player.shieldCharges > 0) {
-          items.push({ label: '🛡 SHIELD', val: 'x' + player.shieldCharges, pct: Math.min(100, (player.shieldCharges / 3) * 100), col: '#4ade80' });
+          const hasTimer = player.shieldTimer > 0;
+          items.push({
+            label: 'SHIELD X' + player.shieldCharges,
+            val: hasTimer ? (player.shieldTimer.toFixed(1) + 'S') : 'READY',
+            pct: hasTimer ? Math.min(100, (player.shieldTimer / 16.0) * 100) : Math.min(100, (player.shieldCharges / 3) * 100),
+            col: '#4ade80'
+          });
+        }
+        if (player.rainbowTrailTimer > 0) {
+          items.push({
+            label: 'PRISM',
+            val: player.rainbowTrailTimer.toFixed(1) + 'S',
+            pct: Math.min(100, (player.rainbowTrailTimer / 7.0) * 100),
+            col: '#f472b6'
+          });
+        }
+        if (player.recoveryBoostTimer > 0) {
+          items.push({
+            label: 'SURGE',
+            val: player.recoveryBoostTimer.toFixed(1) + 'S',
+            pct: Math.min(100, (player.recoveryBoostTimer / 3.0) * 100),
+            col: '#38bdf8'
+          });
+        }
+        if (bonusState.active) {
+          items.push({
+            label: 'BONUS',
+            val: bonusState.timeLeft.toFixed(1) + 'S',
+            pct: Math.min(100, (bonusState.timeLeft / 10.0) * 100),
+            col: '#fde047'
+          });
         }
         if (items.length === 0) {
           if (lastPowerupRenderKey !== '') {
@@ -7468,8 +7825,11 @@
         let html = '';
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
-          html += '<div class="pwr-timer-pill"><div class="pwr-timer-row"><span>' + it.label + '</span><span>' + it.val + '</span></div>' +
-            '<div class="pwr-timer-bar"><div class="pwr-timer-fill" style="width:' + Math.max(0, it.pct).toFixed(0) + '%;background:' + it.col + '"></div></div></div>';
+          const pClamped = Math.max(0, Math.min(100, it.pct)).toFixed(1);
+          html += '<div class="pwr-timer-pill">' +
+            '<div class="pwr-timer-row"><span class="pwr-timer-label">' + it.label + '</span><span class="pwr-timer-val">' + it.val + '</span></div>' +
+            '<div class="pwr-timer-bar"><div class="pwr-timer-fill" style="width:' + pClamped + '%;background:' + it.col + '"></div>' +
+            '<div class="pwr-slider-thumb" style="left:' + pClamped + '%"></div></div></div>';
         }
         if (html !== lastPowerupRenderKey) {
           powerupTimersEl.innerHTML = html;
@@ -7573,7 +7933,7 @@
         player.onGround = true; player.jumpBuffer = 0; player.coyoteTimer = 0; player.jumpHeld = false; player.isGliding = false;
         player.facingDir = 'up'; player.facingVecX = 0; player.facingVecZ = -1;
         player.scaleX = 1; player.scaleY = 1; player.invulnTimer = 1.0;
-        player.shieldCharges = 0; player.recoveryBoostTimer = 0;
+        player.shieldCharges = 0; player.shieldTimer = 0; player.recoveryBoostTimer = 0;
         setShipFrame('up');
 
         applyStarterKitForStart(chosenLvl, !!isCheckpoint);
@@ -7761,6 +8121,12 @@
         const overdriveSpeed = player.overdriveTimer > 0 ? 1.18 : 1.0;
         if (player.overdriveTimer > 0) player.overdriveTimer = Math.max(0, player.overdriveTimer - dt);
         if (player.rainbowTrailTimer > 0) player.rainbowTrailTimer = Math.max(0, player.rainbowTrailTimer - dt);
+        if (player.shieldTimer > 0) {
+          player.shieldTimer = Math.max(0, player.shieldTimer - dt);
+          if (player.shieldTimer === 0 && player.shieldCharges > getUpgradeStartingShields()) {
+            player.shieldCharges = Math.max(getUpgradeStartingShields(), player.shieldCharges - 1);
+          }
+        }
         const glideBoost = player.isGliding ? (SETTINGS.player.glideSpeedMult * lgSpeedMult) : 1.0;
         const readyBoost = gameState.phase === 'levelTransition' ? TUNING.readyTransitionSpeedMult : 1.0;
         const sprintBoost = (gameState.activeModifier === 'sprint') ? TUNING.modSprintMult : 1.0;
@@ -8115,6 +8481,15 @@
           }
         } else if (gameState.phase === 'playing') {
           gameState.runTimeSec += dt;
+          // Non-blocking next-level indicator countdown (never interferes with gameplay!)
+          if (gameState.levelBannerLeft > 0) {
+            gameState.levelBannerLeft = Math.max(0, gameState.levelBannerLeft - dt);
+            const bPct = (gameState.levelBannerLeft / Math.max(0.1, gameState.levelBannerTotal || 2.4)) * 100;
+            toastBarFillEl.style.width = bPct.toFixed(1) + '%';
+            if (gameState.levelBannerLeft <= 0) {
+              levelToastEl.classList.remove('visible');
+            }
+          }
           if (!bonusState.active && !tutorialState.active) {
             gameState.timeLeft -= dt;
           }
