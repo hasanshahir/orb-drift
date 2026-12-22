@@ -207,7 +207,108 @@
       background: linear-gradient(90deg, var(--gold-ship), var(--ice));
     }
 
-    /* Compact Event Banner (mid-level Shift) */
+    /* =====================================================================
+       CRISP BLACK & WHITE PIXELATED DIALOG BOXES (Intro #start-screen stays original!)
+       ===================================================================== */
+    #upgrade-screen .pixel-panel,
+    #pause-screen .pixel-panel,
+    #gameover-screen .pixel-panel,
+    #victory-screen .pixel-panel,
+    #level-toast,
+    #event-banner {
+      background: #000000 !important;
+      border: 4px solid #ffffff !important;
+      box-shadow: 0 0 0 4px #000000, 6px 6px 0 0 #ffffff !important;
+      color: #ffffff !important;
+      border-radius: 0 !important;
+    }
+
+    #upgrade-screen .card-title,
+    #pause-screen .card-title,
+    #gameover-screen .card-title,
+    #victory-screen .card-title,
+    #toast-title {
+      color: #ffffff !important;
+      text-shadow: 3px 3px 0 #000000 !important;
+    }
+
+    #upgrade-screen .upgrade-subtitle,
+    #toast-badge,
+    #toast-meta,
+    #gameover-screen .score-box-label,
+    #victory-screen .score-box-label {
+      color: #c8c8c8 !important;
+      text-shadow: none !important;
+    }
+
+    #upgrade-screen .upgrade-card {
+      background: #000000 !important;
+      border: 3px solid #ffffff !important;
+      box-shadow: 4px 4px 0 0 #ffffff !important;
+      color: #ffffff !important;
+    }
+    #upgrade-screen .upgrade-card:hover {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border-color: #ffffff !important;
+      transform: translate(-2px, -2px);
+    }
+    #upgrade-screen .upgrade-card:hover .upg-key,
+    #upgrade-screen .upgrade-card:hover .upg-name,
+    #upgrade-screen .upgrade-card:hover .upg-desc,
+    #upgrade-screen .upgrade-card:hover .upg-stacks {
+      color: #000000 !important;
+    }
+    #upgrade-screen .upg-key,
+    #upgrade-screen .upg-name,
+    #upgrade-screen .upg-desc,
+    #upgrade-screen .upg-stacks {
+      color: #ffffff !important;
+    }
+    #upgrade-screen .upg-desc { color: #cccccc !important; }
+    #upgrade-screen .upg-icon { filter: grayscale(1) contrast(1.4); }
+
+    #upgrade-screen .upg-chip,
+    #gameover-screen .upg-chip,
+    #victory-screen .upg-chip,
+    #gameover-screen .score-box,
+    #victory-screen .score-box,
+    #victory-screen .stat-badge {
+      background: #000000 !important;
+      border: 2px solid #ffffff !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+    #gameover-screen .score-box-value,
+    #victory-screen .score-box-value {
+      color: #ffffff !important;
+      text-shadow: none !important;
+    }
+
+    #pause-screen .btn-pixel,
+    #gameover-screen .btn-pixel,
+    #victory-screen .btn-pixel {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: 3px solid #ffffff !important;
+      box-shadow: 0 0 0 3px #000000, 4px 4px 0 0 #ffffff !important;
+      text-shadow: none !important;
+    }
+    #pause-screen .btn-pixel.btn-secondary,
+    #gameover-screen .btn-pixel.btn-secondary,
+    #victory-screen .btn-pixel.btn-secondary {
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+    #toast-bar-outer {
+      background: #000000 !important;
+      border: 2px solid #ffffff !important;
+    }
+    #toast-bar-fill {
+      background: #ffffff !important;
+    }
+
+    /* Compact Event Banner */
     #event-banner {
       position: fixed;
       top: 112px;
@@ -979,7 +1080,7 @@
   <div id="nearmiss-flash"></div>
   <div id="damage-flash"></div>
   <div id="comet-warning">⚠ COMET</div>
-  <div id="event-banner">SHIFT!</div>
+  <div id="event-banner"></div>
   <div id="level-toast">
     <div id="toast-badge">READY</div>
     <div id="toast-title">LEVEL 1 STARTING</div>
@@ -1294,14 +1395,17 @@
 
         player: {
           moveSpeed: 13.8,
-          glideSpeedMult: 1.12, // Mild air boost while gliding (fuel-limited!)
+          glideSpeedMult: 1.12, // Mild air boost while flying (fuel-limited!)
           accel: 12.5,
-          jumpForce: 14.2,
-          gravity: 31.0,
-          glideGravity: 5.2,  // Controlled glide (requires timing & fuel!)
-          glideMaxFall: -1.9, // Moderate descent so you can't float forever
-          glideMaxFuel: 1.55, // Max continuous glide seconds before needing to land
-          glideRecharge: 1.50, // Fast recharge on the ground
+          jumpForce: 8.8,       // Crisp initial rocket takeoff; hold Space to climb higher!
+          climbThrust: 34.0,    // Upward rocket acceleration while holding Space!
+          maxClimbVy: 9.6,      // Smooth max upward climb speed
+          maxFlightY: 6.2,      // Hard altitude ceiling limit!
+          gravity: 28.0,
+          glideGravity: 4.5,    // Smooth hover at ceiling
+          glideMaxFall: -1.8,
+          glideMaxFuel: 2.15,   // Max flight fuel before needing to land or hit a Sky Ring
+          glideRecharge: 1.65,  // Fast recharge on the ground
           hoverBaseY: 1.35,
           skyOrbHeight: 3.75,
           boundaryMargin: 1.4,
@@ -2673,7 +2777,7 @@
         }
       }
 
-      function spawnPixelGhost(x, y, z, sx, sy, dirName) {
+      function spawnPixelGhost(x, y, z, sx, sy, dirName, tintHex) {
         if (!shipTexture || ghostPool.length === 0) return;
         const g = ghostPool[nextGhostSlot]; nextGhostSlot = (nextGhostSlot + 1) % MAX_GHOSTS;
         const idx = SETTINGS.ship.frameOrder.indexOf(dirName); if (idx === -1) return;
@@ -2681,7 +2785,8 @@
         g.tex.offset.set((idx % SETTINGS.ship.columns) / SETTINGS.ship.columns, (SETTINGS.ship.rows - 1 - Math.floor(idx / SETTINGS.ship.columns)) / SETTINGS.ship.rows);
         g.sprite.position.set(x, y, z);
         g.sprite.scale.set(SETTINGS.ship.spriteSize * sx, SETTINGS.ship.spriteSize * sy, 1);
-        g.sprite.material.opacity = 0.42; g.sprite.visible = true; g.age = 0; g.active = true;
+        if (tintHex) g.sprite.material.color.set(tintHex);
+        g.sprite.material.opacity = 0.52; g.sprite.visible = true; g.age = 0; g.active = true;
       }
 
       function updatePixelGhosts(dt) {
@@ -2803,7 +2908,7 @@
       particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
       particleGeo.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
       const particleSystem = new THREE.Points(particleGeo, new THREE.PointsMaterial({
-        size: 0.6, map: pixelSqTex, vertexColors: true, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false
+        size: 0.74, map: pixelSqTex, vertexColors: true, transparent: true, opacity: 0.96, blending: THREE.NormalBlending, depthWrite: false
       }));
       particleSystem.frustumCulled = false;
       scene.add(particleSystem);
@@ -3428,6 +3533,110 @@
         }
       }
 
+      // Roaming Mid-Air Interceptor Bots — interfere with the spaceship's aerial range of motion!
+      const MAX_AIR_BOTS = 3;
+      const airBots = [];
+      const airBotCoreGeo = new THREE.OctahedronGeometry(0.76, 0);
+      const airBotRingGeo = new THREE.TorusGeometry(1.12, 0.08, 6, 16);
+      for (let i = 0; i < MAX_AIR_BOTS; i++) {
+        const ag = new THREE.Group();
+        const body = new THREE.Mesh(airBotCoreGeo, new THREE.MeshStandardMaterial({
+          color: '#2b0b18', emissive: '#ff2e5b', emissiveIntensity: 0.75, flatShading: true
+        }));
+        const ring = new THREE.Mesh(airBotRingGeo, new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+        ring.rotation.x = Math.PI * 0.42;
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 0.35), new THREE.MeshBasicMaterial({ color: '#ff3b6b' }));
+        wingL.position.x = -0.95;
+        const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 0.35), new THREE.MeshBasicMaterial({ color: '#ff3b6b' }));
+        wingR.position.x = 0.95;
+        ag.add(body, ring, wingL, wingR);
+
+        const gShadow = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.2, 2.2),
+          new THREE.MeshBasicMaterial({ map: pixelDashRingTex, color: '#ff3b6b', transparent: true, opacity: 0.40, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        gShadow.rotation.x = -Math.PI / 2; gShadow.position.y = 0.09;
+        ag.visible = false; gShadow.visible = false;
+        scene.add(ag); scene.add(gShadow);
+        airBots.push({
+          group: ag, ring: ring, shadow: gShadow, active: false,
+          x: 0, y: 3.6, z: 0, vx: 0, vz: 0, baseY: 3.6, phase: i * 2.1, hitCooldown: 0
+        });
+      }
+
+      function resetAirBots() {
+        const count = gameState.level <= 1 ? 0 : (gameState.level <= 2 ? 1 : (gameState.level <= 5 ? 2 : MAX_AIR_BOTS));
+        for (let i = 0; i < airBots.length; i++) {
+          const ab = airBots[i];
+          ab.active = i < count;
+          ab.group.visible = ab.active;
+          ab.shadow.visible = ab.active;
+          ab.hitCooldown = 0;
+          if (ab.active) {
+            const pos = pickSafeStadiumPos(8.5, R - 3.6);
+            const a = randomRange(0, Math.PI * 2);
+            const spd = 4.2 + Math.min(3.5, (gameState.level - 2) * 0.45);
+            ab.x = pos.x; ab.z = pos.z;
+            ab.baseY = randomRange(2.9, 4.6);
+            ab.y = ab.baseY;
+            ab.vx = Math.cos(a) * spd;
+            ab.vz = Math.sin(a) * spd;
+            ab.group.position.set(ab.x, ab.y, ab.z);
+            ab.shadow.position.set(ab.x, 0.09, ab.z);
+          }
+        }
+      }
+
+      function updateAirBots(dt) {
+        if (gameState.phase !== 'playing' || bonusState.active) return;
+        const maxR = R - 2.6;
+        for (let i = 0; i < airBots.length; i++) {
+          const ab = airBots[i];
+          if (!ab.active) continue;
+          if (ab.hitCooldown > 0) ab.hitCooldown -= dt;
+
+          // Gently steer toward airborne player to actively challenge flight paths!
+          if (player.y > 1.2) {
+            const dx = player.x - ab.x, dz = player.z - ab.z;
+            const d = Math.hypot(dx, dz) || 1;
+            ab.vx += (dx / d) * 3.8 * dt;
+            ab.vz += (dz / d) * 3.8 * dt;
+            const spd = Math.hypot(ab.vx, ab.vz);
+            const maxSpd = 6.2 + Math.min(3.0, gameState.level * 0.35);
+            if (spd > maxSpd) { ab.vx = (ab.vx / spd) * maxSpd; ab.vz = (ab.vz / spd) * maxSpd; }
+          }
+
+          ab.x += ab.vx * dt;
+          ab.z += ab.vz * dt;
+          const dist = Math.hypot(ab.x, ab.z);
+          if (dist > maxR) {
+            const nx = ab.x / dist, nz = ab.z / dist;
+            ab.x = nx * maxR; ab.z = nz * maxR;
+            const dot = ab.vx * nx + ab.vz * nz;
+            if (dot > 0) { ab.vx -= 2 * dot * nx; ab.vz -= 2 * dot * nz; }
+          }
+          ab.y = ab.baseY + Math.sin(elapsed * 2.6 + ab.phase) * 0.55;
+          ab.group.position.set(ab.x, ab.y, ab.z);
+          ab.group.rotation.y += 2.6 * dt;
+          ab.ring.rotation.z -= 4.2 * dt;
+          ab.shadow.position.set(ab.x, 0.09, ab.z);
+          ab.shadow.rotation.z += 2.2 * dt;
+
+          // Mid-air collision: interferes with ship trajectory (knockback + damage!)
+          const pWorldY = SETTINGS.player.hoverBaseY + player.y;
+          const dHoriz = Math.hypot(player.x - ab.x, player.z - ab.z);
+          if (ab.hitCooldown <= 0 && dHoriz < 1.55 && Math.abs(pWorldY - ab.y) < 1.35) {
+            ab.hitCooldown = 0.85;
+            const kx = (player.x - ab.x) / (dHoriz || 1);
+            const kz = (player.z - ab.z) / (dHoriz || 1);
+            player.vx = kx * 14.0;
+            player.vz = kz * 14.0;
+            player.vy = -5.5;
+            damagePlayer(14, ab.x, ab.y, ab.z);
+          }
+        }
+      }
+
       function setBonusArenaVisibility(inBonus) {
         const showMain = !inBonus;
         for (let i = 0; i < tumblingAsteroids.length; i++) {
@@ -3465,6 +3674,10 @@
         }
         for (let i = 0; i < skyRings.length; i++) {
           skyRings[i].group.visible = showMain && skyRings[i].active;
+        }
+        for (let i = 0; i < airBots.length; i++) {
+          airBots[i].group.visible = showMain && airBots[i].active;
+          airBots[i].shadow.visible = showMain && airBots[i].active;
         }
         for (let i = 0; i < orbs.length; i++) {
           orbs[i].group.visible = showMain && orbs[i].active;
@@ -4738,7 +4951,7 @@
             emitPixelBurst(rx, 1.0, rz, ['#c4e0ec', '#cf3452'], 6, 3.8, 0.36);
           }
         }
-        if (announce) showEventBanner('SHIFT!', 1.1);
+        if (announce) SFX.shuffle();
       }
 
       /* =====================================================================
@@ -5090,6 +5303,7 @@
         resetShieldOrb(6.5);
         placeCornerPortals();
         resetAllSkyRings();
+        resetAirBots();
         configureActiveOrbsForLevel();
         shuffleStadiumObstacles(false);
         if (spec.objective === 'relay') spawnNextRelayBeacon();
@@ -5141,8 +5355,8 @@
 
         SFX.levelUp();
 
-        // First upgrade pick is AFTER Level 2; set-pieces (L5, L10) offer 3 RARE upgrades; Endless offers every level!
-        const shouldOfferUpgrade = (gameState.mode === 'endless') || (clearedLvl >= 2);
+        // Offer Upgrade Pick ONLY after every 5 levels (L5, L10, L15, L20...); rely on onstage powerups in between!
+        const shouldOfferUpgrade = (clearedLvl > 0) && (clearedLvl % 5 === 0);
         if (shouldOfferUpgrade) {
           openUpgradePick(!!spec.isRareReward, clearedLvl);
         } else {
@@ -6543,20 +6757,25 @@
           player.glideFuel = Math.min(SETTINGS.player.glideMaxFuel, player.glideFuel + SETTINGS.player.glideRecharge * dt);
         } else {
           if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
-          player.isGliding = (gameState.phase === 'playing') && player.jumpHeld && player.vy <= 1.6 && player.glideFuel > 0.02;
+          // Hold Space to climb higher and higher with rocket thrust — capped smoothly at maxFlightY!
+          const canThrust = (gameState.phase === 'playing') && player.jumpHeld && player.glideFuel > 0.02;
+          player.isGliding = canThrust;
           const lowGravMult = (gameState.activeModifier === 'lowGravity') ? TUNING.modLowGravityMult : 1.0;
-          if (player.isGliding) {
-            const drainScale = getUpgradeStack('rareSolarWings') > 0 ? 0.65 : 1.0;
+          if (canThrust) {
+            const drainScale = getUpgradeStack('rareSolarWings') > 0 ? 0.68 : 1.0;
             player.glideFuel = Math.max(0, player.glideFuel - dt * drainScale);
-            const lgSt = getUpgradeStack('longGlide');
-            let fallMult = lgSt > 0 ? TUNING.upgradeLongGlideFall[Math.min(lgSt, TUNING.upgradeLongGlideFall.length) - 1] : 1.0;
-            if (getUpgradeStack('rareSolarWings') > 0) fallMult *= 0.72;
-            player.vy -= SETTINGS.player.glideGravity * lowGravMult * fallMult * dt;
-            const maxFall = SETTINGS.player.glideMaxFall * fallMult;
-            if (player.vy < maxFall) player.vy = maxFall;
+            if (player.y < SETTINGS.player.maxFlightY) {
+              // Continuous upward climb while holding Space!
+              player.vy += SETTINGS.player.climbThrust * dt;
+              if (player.vy > SETTINGS.player.maxClimbVy) player.vy = SETTINGS.player.maxClimbVy;
+            } else {
+              // Smooth altitude ceiling hover!
+              player.y = SETTINGS.player.maxFlightY;
+              player.vy = Math.min(player.vy, 0);
+            }
             player.glideSoundTimer -= dt;
             if (player.glideSoundTimer <= 0) {
-              player.glideSoundTimer = 0.22;
+              player.glideSoundTimer = 0.20;
               SFX.glideTick();
             }
           } else {
@@ -6564,6 +6783,10 @@
           }
 
           player.y += player.vy * dt;
+          if (player.y > SETTINGS.player.maxFlightY) {
+            player.y = SETTINGS.player.maxFlightY;
+            if (player.vy > 0) player.vy = 0;
+          }
           if (player.y <= 0) {
             player.y = 0; player.vy = 0; player.onGround = true; player.isGliding = false;
             player.coyoteTimer = TUNING.coyoteTimeMs / 1000;
@@ -6629,9 +6852,12 @@
           const cInt = player.trailColorIntensity;
           const isPrism = player.rainbowTrailTimer > 0;
 
-          const WHITE_TRAIL  = ['#ffffff', '#f1f5f9', '#e0f2fe'];
-          const ORANGE_TRAIL = ['#fb923c', '#f97316', '#fde047'];
-          const PURPLE_TRAIL = ['#c084fc', '#a855f7', '#e879f9'];
+          const WHITE_TRAIL  = ['#ffffff', '#e2e8f0', '#dbeafe'];
+          const ORANGE_TRAIL = ['#ff7b00', '#ff5500', '#ff9900'];
+          const PURPLE_TRAIL = ['#a855f7', '#9333ea', '#d946ef'];
+          const currentGhostTint = isPrism
+            ? RAINBOW_TRAIL_COLORS[Math.floor((elapsed * 12) % RAINBOW_TRAIL_COLORS.length)]
+            : (cInt >= 0.75 ? '#c084fc' : (cInt >= 0.25 ? '#ff7b00' : '#ffffff'));
 
           const bx = -player.facingVecX, bz = -player.facingVecZ, sx = -bz, sz = bx;
           const baseIv = speed > 1.2 ? 0.018 : 0.08;
@@ -6663,7 +6889,7 @@
           }
           if (speed > 7.5 || !player.onGround) {
             player.ghostTimer += dt;
-            if (player.ghostTimer >= SETTINGS.ship.ghostInterval) { player.ghostTimer = 0; spawnPixelGhost(player.x, visualY, player.z, player.scaleX, player.scaleY, player.facingDir); }
+            if (player.ghostTimer >= SETTINGS.ship.ghostInterval) { player.ghostTimer = 0; spawnPixelGhost(player.x, visualY, player.z, player.scaleX, player.scaleY, player.facingDir, currentGhostTint); }
           }
         }
       }
@@ -6900,6 +7126,7 @@
           updateShieldOrb(dt);
           updateRelayBeacon(dt);
           updateSkyRings(dt);
+          updateAirBots(dt);
           updateObstacles(dt);
         }
         updatePortalsAndBonus(dt);
