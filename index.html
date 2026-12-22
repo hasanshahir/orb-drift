@@ -993,7 +993,7 @@
   <!-- Clean Minimal Arcade HUD -->
   <div id="hud" class="pixel-panel" aria-live="polite">
     <div class="hud-block">
-      <span class="hud-label">HP <span id="hud-hp-num">100</span></span>
+      <span class="hud-label" style="color:#4ade80;text-shadow:2px 2px 0 #02030a,0 0 8px rgba(74,222,128,0.55);">+ HP <span id="hud-hp-num">100</span></span>
       <div class="pip-row" id="hp-pips"></div>
     </div>
     <div class="hud-divider"></div>
@@ -3068,6 +3068,15 @@
       const shieldOrbGroup = new THREE.Group();
       const shieldCoreMat = new THREE.MeshStandardMaterial({ color: '#4ce8ff', emissive: '#4ce8ff', emissiveIntensity: 1.0, roughness: 0.15, flatShading: true });
       const shieldCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 0), shieldCoreMat);
+      // Bold glowing green '+' cross icon shown when powerup is Health Repair!
+      const repairPlusGroup = new THREE.Group();
+      const plusMat = new THREE.MeshBasicMaterial({ color: '#4ade80' });
+      const plusEdgeMat = new THREE.MeshBasicMaterial({ color: '#dcfce7' });
+      const plusV = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.38, 0.38), plusMat);
+      const plusH = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.38, 0.38), plusMat);
+      const plusCore = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.44), plusEdgeMat);
+      repairPlusGroup.add(plusV, plusH, plusCore);
+      repairPlusGroup.visible = false;
       const shieldRingAMat = new THREE.MeshBasicMaterial({ color: '#e0fbff' });
       const shieldHaloRingA = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.09, 6, 20), shieldRingAMat);
       shieldHaloRingA.rotation.x = Math.PI * 0.4;
@@ -3077,7 +3086,7 @@
       const shieldBeamMat = new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
       const shieldBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.55, 14.0, 8, 1, true), shieldBeamMat);
       shieldBeam.position.y = 6.5;
-      shieldOrbGroup.add(shieldCore, shieldHaloRingA, shieldHaloRingB, shieldBeam);
+      shieldOrbGroup.add(shieldCore, repairPlusGroup, shieldHaloRingA, shieldHaloRingB, shieldBeam);
       const shieldGroundRingMat = new THREE.MeshBasicMaterial({ map: pixelDashRingTex, color: '#4ce8ff', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false });
       const shieldGroundRing = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), shieldGroundRingMat);
       shieldGroundRing.rotation.x = -Math.PI / 2; shieldGroundRing.position.y = 0.12;
@@ -3109,6 +3118,9 @@
         shieldOrbState.lifeLeft = 14.0;
         shieldCoreMat.color.set(kind.color);
         shieldCoreMat.emissive.set(kind.color);
+        const isRepair = kind.id === 'repair';
+        shieldCore.visible = !isRepair;
+        repairPlusGroup.visible = isRepair;
         shieldRingAMat.color.set(kind.ring);
         shieldRingBMat.color.set(kind.color);
         shieldBeamMat.color.set(kind.color);
@@ -3131,6 +3143,7 @@
         const stepT = elapsed;
         shieldOrbGroup.position.y = 1.55 + Math.sin(stepT * 3.4) * 0.28;
         shieldCore.rotation.y = stepT * 2.8;
+        repairPlusGroup.rotation.y = stepT * 2.4;
         shieldHaloRingA.rotation.z = stepT * 3.2;
         shieldHaloRingB.rotation.x = -stepT * 2.6;
         shieldGroundRing.rotation.z = stepT * 2.2;
@@ -3413,6 +3426,57 @@
         }
       }
 
+      function setBonusArenaVisibility(inBonus) {
+        const showMain = !inBonus;
+        for (let i = 0; i < tumblingAsteroids.length; i++) {
+          const a = tumblingAsteroids[i];
+          a.group.visible = showMain && a.active;
+          a.ring.visible = showMain && a.active;
+        }
+        for (let i = 0; i < spikeMines.length; i++) {
+          const m = spikeMines[i];
+          m.group.visible = showMain && m.active;
+          m.ring.visible = showMain && m.active;
+        }
+        for (let i = 0; i < shooterBots.length; i++) {
+          const b = shooterBots[i];
+          b.group.visible = showMain && b.active;
+          b.ring.visible = showMain && b.active;
+        }
+        for (let i = 0; i < laserSweepers.length; i++) {
+          const sw = laserSweepers[i];
+          sw.satGroup.visible = showMain && sw.active;
+          sw.beamPivot.visible = showMain && sw.active;
+          sw.pivotRing.visible = showMain && sw.active;
+        }
+        for (let i = 0; i < driftingDebris.length; i++) {
+          const d = driftingDebris[i];
+          d.group.visible = showMain && d.active;
+          d.ring.visible = showMain && d.active;
+          for (let t = 0; t < d.trail.length; t++) d.trail[t].visible = showMain && d.active;
+        }
+        for (let i = 0; i < gravityWells.length; i++) {
+          const g = gravityWells[i];
+          g.group.visible = showMain && g.active;
+          g.pullRing.visible = showMain && g.active;
+          g.innerPullRing.visible = showMain && g.active;
+        }
+        for (let i = 0; i < skyRings.length; i++) {
+          skyRings[i].group.visible = showMain && skyRings[i].active;
+        }
+        for (let i = 0; i < orbs.length; i++) {
+          orbs[i].group.visible = showMain && orbs[i].active;
+          if (orbs[i].jumpPad) orbs[i].jumpPad.visible = showMain && orbs[i].active;
+        }
+        if (inBonus) {
+          shieldOrbGroup.visible = false;
+          shieldGroundRing.visible = false;
+        } else if (shieldOrbState.active) {
+          shieldOrbGroup.visible = true;
+          shieldGroundRing.visible = true;
+        }
+      }
+
       function enterBonusStage() {
         bonusState.active = true;
         bonusState.timeLeft = 10.0;
@@ -3421,6 +3485,7 @@
         clearBotProjectiles();
         clearComets();
         clearSolarFlares();
+        setBonusArenaVisibility(true);
 
         // Completely transform the world into the Golden Astral Vault!
         topDeckSurfaceMat.map = bonusDeckTex;
@@ -3464,7 +3529,8 @@
         bonusState.warpCooldown = 1.6;
         bonusPortal.active = false;
         bonusPortal.group.visible = false;
-        // Restore main space arena visuals!
+        // Restore main space arena visuals & obstacles!
+        setBonusArenaVisibility(false);
         topDeckSurfaceMat.map = normalDeckTex;
         topDeckSurfaceMat.needsUpdate = true;
         bonusSkyDome.visible = false;
@@ -6436,8 +6502,8 @@
           if (touchInput.active) { moveX += touchInput.dx; moveZ += touchInput.dy; }
           const mag = Math.hypot(moveX, moveZ); if (mag > 1) { moveX /= mag; moveZ /= mag; }
         }
-        // Speed multipliers: combo flow (capped cleanly for uncapped combos!) + Glide + Overdrive!
-        const comboBoost = Math.min(1.36, 1 + (gameState.combo - 1) * 0.035);
+        // Speed multipliers: combo flow makes the ship noticeably faster as trail shifts White -> Orange -> Purple!
+        const comboBoost = Math.min(1.52, 1 + Math.max(0, gameState.combo - 1) * 0.045);
         const lgStack = getUpgradeStack('longGlide');
         const lgSpeedMult = lgStack > 0 ? TUNING.upgradeLongGlideSpeed[Math.min(lgStack, TUNING.upgradeLongGlideSpeed.length) - 1] : 1.0;
         const solarWingsMult = getUpgradeStack('rareSolarWings') > 0 ? 1.15 : 1.0;
@@ -6554,25 +6620,39 @@
         playerGroundGlow.rotation.z = stepT * 2.0; groundRingMat.opacity = 0.9 * hF;
 
         if (gameState.phase === 'playing') {
-          // Colorify trail on high combo (x4+) or Prism Trail powerup, and smoothly fade color & intensity away when combo drops!
-          const comboTarget = gameState.combo >= 4 ? Math.min(1.0, (gameState.combo - 3) / 5) : 0.0;
-          const targetColorInt = player.rainbowTrailTimer > 0 ? 1.0 : comboTarget;
-          const fadeSpeed = targetColorInt > player.trailColorIntensity ? 3.5 : 1.15;
-          player.trailColorIntensity += (targetColorInt - player.trailColorIntensity) * (1 - Math.exp(-fadeSpeed * dt));
+          // Trail progression with combo: White (x1-x2) -> Orange (x3-x5) -> Purple (x6+), smoothly fading back as combo drops!
+          const comboTierTarget = gameState.combo >= 6 ? 1.0 : (gameState.combo >= 3 ? 0.5 : 0.0);
+          const fadeSpeed = comboTierTarget > player.trailColorIntensity ? 3.8 : 1.25;
+          player.trailColorIntensity += (comboTierTarget - player.trailColorIntensity) * (1 - Math.exp(-fadeSpeed * dt));
           const cInt = player.trailColorIntensity;
+          const isPrism = player.rainbowTrailTimer > 0;
+
+          const WHITE_TRAIL  = ['#ffffff', '#f1f5f9', '#e0f2fe'];
+          const ORANGE_TRAIL = ['#fb923c', '#f97316', '#fde047'];
+          const PURPLE_TRAIL = ['#c084fc', '#a855f7', '#e879f9'];
 
           const bx = -player.facingVecX, bz = -player.facingVecZ, sx = -bz, sz = bx;
           const baseIv = speed > 1.2 ? 0.018 : 0.08;
-          const iv = baseIv * (1.0 - cInt * 0.42);
+          const iv = baseIv * (1.0 - Math.max(cInt, isPrism ? 1 : 0) * 0.42);
           player.trailTimer += dt;
           while (player.trailTimer >= iv) {
             player.trailTimer -= iv;
             const nz = Math.random() < 0.5 ? -0.26 : 0.26;
-            const useRainbow = Math.random() < cInt;
-            const tCol = useRainbow
-              ? RAINBOW_TRAIL_COLORS[Math.floor((elapsed * 14 + Math.random() * 2) % RAINBOW_TRAIL_COLORS.length)]
-              : SETTINGS.colors.shipTrailColors[Math.floor(Math.random() * SETTINGS.colors.shipTrailColors.length)];
-            const tLife = SETTINGS.orbs.trailLifetime * (1.0 + cInt * 0.45);
+            let tCol;
+            if (isPrism) {
+              tCol = RAINBOW_TRAIL_COLORS[Math.floor((elapsed * 14 + Math.random() * 2) % RAINBOW_TRAIL_COLORS.length)];
+            } else if (cInt < 0.5) {
+              // Smooth blend White -> Orange
+              const w = cInt / 0.5;
+              const pal = Math.random() < w ? ORANGE_TRAIL : WHITE_TRAIL;
+              tCol = pal[Math.floor(Math.random() * pal.length)];
+            } else {
+              // Smooth blend Orange -> Purple
+              const w = (cInt - 0.5) / 0.5;
+              const pal = Math.random() < w ? PURPLE_TRAIL : ORANGE_TRAIL;
+              tCol = pal[Math.floor(Math.random() * pal.length)];
+            }
+            const tLife = SETTINGS.orbs.trailLifetime * (1.0 + Math.max(cInt, isPrism ? 1 : 0) * 0.45);
             spawnParticle(player.x + bx * 0.95 + sx * nz, visualY - 0.12, player.z + bz * 0.95 + sz * nz, bx * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), randomRange(-0.15, 0.5), bz * randomRange(1.4, 3.2) + randomRange(-0.4, 0.4), tCol, tLife, 0);
           }
           if (player.isGliding || player.y > 0.45) {
