@@ -14,10 +14,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ORB DRIFT" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
+    @font-face {
+      font-family: 'OperiusArcade';
+      src: url('vendor/operius-regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: 'OperiusArcade';
+      src: url('vendor/operius-bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+
     @font-face {
       font-family: 'Press Start 2P';
       src: url('vendor/press-start-2p.woff2') format('woff2');
@@ -47,7 +60,7 @@
       --ui-outer: #163e7a;
       --ui-glow: rgba(125, 211, 252, 0.28);
       --crimson-storm: 0;
-      --pixel-font: 'Silkscreen', 'Press Start 2P', 'Courier New', Courier, monospace;
+      --pixel-font: 'OperiusArcade', 'Press Start 2P', 'Courier New', Courier, monospace;
     }
 
     * {
@@ -71,6 +84,10 @@
       color: var(--ice);
       touch-action: none;
       image-rendering: pixelated;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      font-smooth: never;
+      text-rendering: optimizeSpeed;
     }
 
     #game-canvas {
@@ -228,6 +245,8 @@
     #pause-screen .pixel-panel,
     #gameover-screen .pixel-panel,
     #victory-screen .pixel-panel,
+    #tutorial-prompt-screen .pixel-panel,
+    #tutorial-step-modal .pixel-panel,
     #level-toast,
     #event-banner {
       background: #ffffff !important;
@@ -241,7 +260,9 @@
     #upgrade-screen .pixel-panel,
     #pause-screen .pixel-panel,
     #gameover-screen .pixel-panel,
-    #victory-screen .pixel-panel {
+    #victory-screen .pixel-panel,
+    #tutorial-prompt-screen .pixel-panel,
+    #tutorial-step-modal .pixel-panel {
       padding-top: 44px !important;
       background: linear-gradient(180deg, #ffffff 0px, #ffffff 28px, #000000 28px, #000000 31px, #c7d2fe 31px, #c7d2fe 100%) !important;
     }
@@ -250,13 +271,16 @@
     #upgrade-screen .pixel-panel::after,
     #pause-screen .pixel-panel::after,
     #gameover-screen .pixel-panel::after,
-    #victory-screen .pixel-panel::after {
+    #victory-screen .pixel-panel::after,
+    #tutorial-prompt-screen .pixel-panel::after,
+    #tutorial-step-modal .pixel-panel::after {
       content: '─  □  ×';
       position: absolute;
       top: 7px;
       right: 12px;
       font-family: var(--pixel-font);
-      font-size: 9px;
+      font-size: 10px;
+      font-weight: 400;
       color: #000000;
       letter-spacing: 0.08em;
       pointer-events: none;
@@ -266,6 +290,8 @@
     #pause-screen .card-title,
     #gameover-screen .card-title,
     #victory-screen .card-title,
+    #tutorial-prompt-screen .card-title,
+    #tutorial-step-modal .card-title,
     #toast-title {
       color: #080914 !important;
       text-shadow: 2px 2px 0 #ffffff !important;
@@ -323,7 +349,9 @@
 
     #pause-screen .btn-pixel,
     #gameover-screen .btn-pixel,
-    #victory-screen .btn-pixel {
+    #victory-screen .btn-pixel,
+    #tutorial-prompt-screen .btn-pixel,
+    #tutorial-step-modal .btn-pixel {
       background: #4ade80 !important;
       color: #080914 !important;
       border: 3px solid #000000 !important;
@@ -332,9 +360,116 @@
     }
     #pause-screen .btn-pixel.btn-secondary,
     #gameover-screen .btn-pixel.btn-secondary,
-    #victory-screen .btn-pixel.btn-secondary {
+    #victory-screen .btn-pixel.btn-secondary,
+    #tutorial-prompt-screen .btn-pixel.btn-secondary,
+    #tutorial-step-modal .btn-pixel.btn-secondary {
       background: #f472b6 !important;
       color: #080914 !important;
+    }
+
+    /* Guided Level 1 Tutorial UI (Crisp Retro OS Modal + Live On-Screen Objective Bar) */
+    .tut-badge {
+      display: inline-block;
+      padding: 7px 12px;
+      margin-bottom: 12px;
+      background: #080914;
+      color: #fde047;
+      border: 2px solid #000000;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.55;
+      letter-spacing: 0.08em;
+    }
+    .tut-badge.complete {
+      background: #14532d;
+      color: #86efac;
+    }
+    .tut-body {
+      background: #ffffff;
+      border: 3px solid #000000;
+      box-shadow: 3px 3px 0 0 #000000;
+      padding: 14px 16px;
+      margin: 0 auto 14px;
+      color: #080914;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.75;
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+    .tut-goal-line {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 2px dashed #94a3b8;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+    .tut-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+    .tut-hint-foot {
+      margin-top: 12px;
+      font-size: 10px;
+      font-weight: 400;
+      color: #334155;
+      letter-spacing: 0.06em;
+    }
+
+    #tutorial-hud {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      transform: translateX(-50%);
+      width: min(520px, calc(100vw - 148px));
+      padding: 10px 14px;
+      background: rgba(6, 10, 24, 0.94);
+      border: 3px solid #fde047;
+      box-shadow: 0 0 0 3px #000000, 0 6px 22px rgba(0, 0, 0, 0.65);
+      color: #ffffff;
+      z-index: 16;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      text-align: center;
+    }
+    #tutorial-hud.visible {
+      display: flex;
+    }
+    .tut-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fde047;
+      letter-spacing: 0.08em;
+    }
+    #tut-hud-text {
+      font-size: 12px;
+      font-weight: 400;
+      color: #ffffff;
+      line-height: 1.45;
+      letter-spacing: 0.06em;
+    }
+    .tut-hud-bar-outer {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border: 2px solid #94a3b8;
+      overflow: hidden;
+    }
+    #tut-hud-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4ade80, #fde047);
+      transition: width 0.12s linear;
     }
     #toast-bar-outer {
       background: #ffffff !important;
@@ -386,43 +521,39 @@
       background: #4ade80;
     }
 
-    /* Varied Font Thickness Hierarchy (matching blocky squared arcade style!)
-       - Heavy (700 + crisp stroke): main titles, HUD numbers, big stat values
-       - Bold (700): buttons, HUD labels, card names, banners, popups
-       - Regular (400): descriptions, subtitles, key tips, metadata, powerup timers */
+    /* Crystal-Clear OperiusArcade Font Hierarchy (True Bold 700 + Crisp Regular 400, zero blurry stroke!) */
     .card-title, #toast-title {
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      -webkit-text-stroke: 0.8px currentColor;
+      line-height: 1.25;
     }
     .hud-value, .score-box-value {
       font-weight: 700;
-      font-size: 18px !important;
-      letter-spacing: 0.05em;
-      line-height: 1.05;
-      -webkit-text-stroke: 0.5px currentColor;
+      font-size: 16px !important;
+      letter-spacing: 0.06em;
+      line-height: 1.15;
     }
     .hud-label {
-      font-weight: 700;
+      font-weight: 400;
       font-size: 10px !important;
-      letter-spacing: 0.10em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
     }
     .btn-pixel, .upg-name, #event-banner, #comet-warning, .pixel-popup {
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
     }
-    .btn-pixel { font-size: 13px !important; }
-    .upg-name  { font-size: 13px !important; }
+    .btn-pixel { font-size: 13px !important; line-height: 1.3; }
+    .upg-name  { font-size: 12px !important; line-height: 1.35; }
     .upg-desc, .upgrade-subtitle, .key-tip, #toast-badge, #toast-meta,
     .score-box-label, .upg-key, .upg-stacks, .upg-chip, .pwr-timer-pill {
       font-weight: 400 !important;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
     }
-    .upg-desc { font-size: 10px !important; line-height: 1.45 !important; }
-    .upgrade-subtitle, .key-tip, .score-box-label { font-size: 10px !important; }
+    .upg-desc { font-size: 10px !important; line-height: 1.65 !important; }
+    .upgrade-subtitle, .key-tip, .score-box-label { font-size: 10px !important; line-height: 1.5; }
     .pwr-timer-pill { font-size: 9px !important; }
 
     /* Compact Event Banner */
@@ -1255,7 +1386,22 @@
       .btn-pixel {
         min-width: 196px;
         padding: 12px 18px;
-        font-size: 12px !important;
+        font-size: 11px !important;
+      }
+
+      #tutorial-hud {
+        bottom: calc(max(22px, env(safe-area-inset-bottom, 22px)) + 98px);
+        width: calc(100vw - 20px);
+        padding: 8px 10px;
+      }
+
+      #tut-hud-text {
+        font-size: 10px;
+      }
+
+      .tut-body {
+        font-size: 10px;
+        padding: 11px 12px;
       }
     }
 
@@ -1484,6 +1630,51 @@
         <button id="resume-btn" class="btn-pixel" type="button">► RESUME</button>
         <button id="pause-restart-btn" class="btn-pixel btn-secondary" type="button">↺ RESTART</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Level 1 Tutorial Opt-In Prompt -->
+  <div id="tutorial-prompt-screen" class="overlay">
+    <div class="card pixel-panel">
+      <div class="tut-badge">LEVEL 1 TRAINING</div>
+      <h2 class="card-title">TUTORIAL?</h2>
+      <div class="tut-body">
+        WANT AN ON-SCREEN GUIDED TUTORIAL FOR LEVEL 1?
+        <div class="tut-goal-line">WE WILL PAUSE AT EACH STEP TO GUIDE YOU THROUGH STEERING, FLYING, COMBOS &amp; HAZARDS.</div>
+      </div>
+      <div class="tut-actions">
+        <button id="tut-yes-btn" class="btn-pixel" type="button">► YES, GUIDE ME</button>
+        <button id="tut-no-btn" class="btn-pixel btn-secondary" type="button">NO, SKIP TUTORIAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level 1 Step-by-Step Paused Guidance Modal -->
+  <div id="tutorial-step-modal" class="overlay">
+    <div class="card pixel-panel">
+      <div class="tut-badge" id="tut-modal-badge">TUTORIAL · STEP 1 OF 5</div>
+      <h2 class="card-title" id="tut-modal-title">STEER YOUR SHIP</h2>
+      <div class="tut-body">
+        <div id="tut-modal-desc">USE W A S D OR ARROW KEYS TO GLIDE ACROSS THE STADIUM.</div>
+        <div class="tut-goal-line" id="tut-modal-goal">GOAL: MOVE AROUND THE ARENA TO COMPLETE STEP 1.</div>
+      </div>
+      <div class="tut-actions">
+        <button id="tut-continue-btn" class="btn-pixel" type="button">► CONTINUE</button>
+        <button id="tut-skip-btn" class="btn-pixel btn-secondary btn-sm" type="button">SKIP TUTORIAL</button>
+      </div>
+      <div class="tut-hint-foot" id="tut-modal-foot">GAME IS PAUSED · PRESS &lt;SPACE&gt; OR CLICK CONTINUE</div>
+    </div>
+  </div>
+
+  <!-- Live On-Screen Tutorial Objective Bar -->
+  <div id="tutorial-hud" aria-live="polite">
+    <div class="tut-hud-top">
+      <span id="tut-hud-step">STEP 1/5</span>
+      <span id="tut-hud-prog">0%</span>
+    </div>
+    <div id="tut-hud-text">MOVE AROUND THE STADIUM</div>
+    <div class="tut-hud-bar-outer">
+      <div id="tut-hud-bar-fill"></div>
     </div>
   </div>
 
@@ -5474,7 +5665,8 @@
         }
 
         player.invulnTimer = diff.invulnTime;
-        gameState.hp = Math.max(0, nextHp);
+        // During guided Level 1 tutorial, keep HP >= 40 so training can never unexpectedly kill the pilot!
+        gameState.hp = tutorialState.active ? Math.max(40, nextHp) : Math.max(0, nextHp);
         emitPixelBurst(hitX, hitY, hitZ, ['#cf3452', '#ffd166', '#c4e0ec'], 26, 8.0, 0.75);
         spawnShockwave(hitX, hitZ, '#cf3452', 3.8, 0.35, false);
         showWorldPopup(player.x, SETTINGS.player.hoverBaseY + player.y + 1.4, player.z, '-' + amount + ' HP', 'hit');
@@ -5550,6 +5742,9 @@
         gameState.phase = 'playing';
         player.invulnTimer = Math.max(player.invulnTimer, 0.9);
         SFX.levelStart();
+        if (tutorialState.enabled && gameState.level === 1 && !tutorialState.completedAll) {
+          beginLevel1Tutorial();
+        }
       }
 
       // Upgrade Pick Overlay helpers (NEVER shown in in-game HUD — only on pick & end screens!)
@@ -5801,6 +5996,7 @@
 
       function checkLevelAdvance() {
         if (gameState.phase !== 'playing') return;
+        if (tutorialState.active) return;
         const spec = getDifficulty(gameState.level);
         if (spec.objective === 'collect' && gameState.levelScore >= spec.quota) {
           completeCurrentLevel();
@@ -6621,6 +6817,21 @@
         }
         if (gameState.phase === 'paused') return;
 
+        if (gameState.phase === 'tutorialPrompt') {
+          if (!isUiLocked()) {
+            if (code === 'Enter' || code === 'Space') { e.preventDefault(); launchCampaignWithTutorial(true); }
+            else if (code === 'Escape') { e.preventDefault(); launchCampaignWithTutorial(false); }
+          }
+          return;
+        }
+        if (gameState.phase === 'tutorialPause') {
+          if (!isUiLocked() && (code === 'Space' || code === 'Enter')) {
+            e.preventDefault();
+            continueFromTutorialModal();
+          }
+          return;
+        }
+
         // Upgrade Pick Screen keyboard selection (keys 1 / 2 / 3)
         if (gameState.phase === 'upgradePick') {
           if (!isUiLocked()) {
@@ -6633,7 +6844,7 @@
 
         if (gameState.phase === 'start' && (code === 'Space' || code === 'Enter')) {
           e.preventDefault();
-          if (!isUiLocked()) startGame('campaign', DEBUG_START_LEVEL, false);
+          if (!isUiLocked()) requestCampaignStart();
           return;
         }
         if (gameState.phase === 'gameover' && (code === 'Space' || code === 'Enter')) {
@@ -6772,6 +6983,295 @@
       const resumeBtnEl = document.getElementById('resume-btn');
       const pauseRestartBtnEl = document.getElementById('pause-restart-btn');
 
+      // Guided Level 1 Tutorial DOM & State
+      const tutPromptEl = document.getElementById('tutorial-prompt-screen');
+      const tutYesBtnEl = document.getElementById('tut-yes-btn');
+      const tutNoBtnEl = document.getElementById('tut-no-btn');
+      const tutStepModalEl = document.getElementById('tutorial-step-modal');
+      const tutModalBadgeEl = document.getElementById('tut-modal-badge');
+      const tutModalTitleEl = document.getElementById('tut-modal-title');
+      const tutModalDescEl = document.getElementById('tut-modal-desc');
+      const tutModalGoalEl = document.getElementById('tut-modal-goal');
+      const tutContinueBtnEl = document.getElementById('tut-continue-btn');
+      const tutSkipBtnEl = document.getElementById('tut-skip-btn');
+      const tutModalFootEl = document.getElementById('tut-modal-foot');
+      const tutHudEl = document.getElementById('tutorial-hud');
+      const tutHudStepEl = document.getElementById('tut-hud-step');
+      const tutHudProgEl = document.getElementById('tut-hud-prog');
+      const tutHudTextEl = document.getElementById('tut-hud-text');
+      const tutHudBarFillEl = document.getElementById('tut-hud-bar-fill');
+
+      const tutorialState = {
+        enabled: false,
+        active: false,
+        step: 0, // 1..5
+        movedDist: 0,
+        lastX: 0,
+        lastZ: 0,
+        orbsCollected: 0,
+        step5Timer: 0,
+        step5StartOrbs: 0,
+        completedAll: false,
+        pendingFinalDone: false
+      };
+
+      function clearHeldInputsForPause() {
+        player.jumpHeld = false;
+        jumpBtn.classList.remove('pressed');
+        for (const k in keys) keys[k] = false;
+        if (touchInput.active) {
+          touchInput.active = false; touchInput.id = null; touchInput.dx = 0; touchInput.dy = 0;
+          touchRing.style.display = 'none';
+        }
+      }
+
+      function requestCampaignStart() {
+        if (DEBUG_START_LEVEL > 1) {
+          tutorialState.enabled = false;
+          startGame('campaign', DEBUG_START_LEVEL, false);
+          return;
+        }
+        startAudioIfNeeded();
+        gameState.phase = 'tutorialPrompt';
+        startScreenEl.classList.remove('visible');
+        tutPromptEl.classList.add('visible');
+        lockUiInput();
+      }
+
+      function launchCampaignWithTutorial(wantTutorial) {
+        tutPromptEl.classList.remove('visible');
+        tutorialState.enabled = !!wantTutorial;
+        tutorialState.active = false;
+        tutorialState.step = 0;
+        tutorialState.completedAll = false;
+        tutorialState.pendingFinalDone = false;
+        startGame('campaign', 1, false);
+      }
+
+      function showTutorialPauseModal(cfg) {
+        clearHeldInputsForPause();
+        gameState.phase = 'tutorialPause';
+        tutHudEl.classList.remove('visible');
+        pauseBtnEl.classList.remove('visible');
+        tutModalBadgeEl.textContent = cfg.badge;
+        tutModalBadgeEl.classList.toggle('complete', !!cfg.isCompleteBadge);
+        tutModalTitleEl.textContent = cfg.title;
+        tutModalDescEl.textContent = cfg.desc;
+        tutModalGoalEl.textContent = cfg.goal;
+        tutContinueBtnEl.textContent = cfg.btnText || '► CONTINUE';
+        tutSkipBtnEl.style.display = cfg.hideSkip ? 'none' : 'inline-block';
+        if (tutModalFootEl) {
+          tutModalFootEl.textContent = IS_MOBILE
+            ? 'GAME IS PAUSED · TAP CONTINUE TO RESUME'
+            : 'GAME IS PAUSED · PRESS <SPACE> OR CLICK CONTINUE';
+        }
+        tutStepModalEl.classList.add('visible');
+        lockUiInput();
+      }
+
+      function beginLevel1Tutorial() {
+        tutorialState.active = true;
+        tutorialState.step = 1;
+        tutorialState.movedDist = 0;
+        tutorialState.lastX = player.x;
+        tutorialState.lastZ = player.z;
+        tutorialState.orbsCollected = 0;
+        tutorialState.step5Timer = 0;
+        tutorialState.pendingFinalDone = false;
+        showTutorialPauseModal({
+          badge: 'TUTORIAL · STEP 1 OF 5',
+          isCompleteBadge: false,
+          title: 'STEER YOUR SHIP',
+          desc: IS_MOBILE
+            ? 'DRAG ANYWHERE ON THE SCREEN TO STEER YOUR SPACECRAFT ACROSS THE STADIUM.'
+            : 'USE W A S D OR ARROW KEYS TO STEER YOUR SPACECRAFT ACROSS THE STADIUM.',
+          goal: 'GOAL: MOVE AROUND THE ARENA TO COMPLETE STEP 1.',
+          btnText: '► START STEP 1'
+        });
+      }
+
+      function updateTutorialHud() {
+        if (!tutorialState.active || gameState.phase !== 'playing') {
+          tutHudEl.classList.remove('visible');
+          return;
+        }
+        tutHudEl.classList.add('visible');
+        let pct = 0;
+        let stepTxt = 'STEP ' + tutorialState.step + '/5';
+        let progTxt = '0%';
+        let label = '';
+        if (tutorialState.step === 1) {
+          pct = Math.min(100, (tutorialState.movedDist / 6.5) * 100);
+          progTxt = Math.round(pct) + '%';
+          label = IS_MOBILE ? 'DRAG ON SCREEN TO MOVE AROUND' : 'USE WASD / ARROWS TO MOVE AROUND';
+        } else if (tutorialState.step === 2) {
+          pct = Math.min(100, (tutorialState.orbsCollected / 2) * 100);
+          progTxt = Math.min(2, tutorialState.orbsCollected) + ' / 2';
+          label = 'FLY NEAR GLOWING ORBS TO COLLECT 2';
+        } else if (tutorialState.step === 3) {
+          pct = Math.min(100, (player.y / 2.1) * 100);
+          progTxt = Math.round(pct) + '% ALT';
+          label = IS_MOBILE ? 'HOLD THE <FLY> BUTTON TO CLIMB HIGH' : 'HOLD <SPACE> TO FLY & CLIMB HIGH';
+        } else if (tutorialState.step === 4) {
+          pct = Math.min(100, (Math.max(0, gameState.combo - 1) / 2) * 100);
+          progTxt = 'X' + gameState.combo + ' / X3';
+          label = 'COLLECT ORBS QUICKLY TO REACH X3 COMBO';
+        } else if (tutorialState.step === 5) {
+          pct = Math.min(100, (tutorialState.step5Timer / 4.0) * 100);
+          progTxt = Math.min(4.0, tutorialState.step5Timer).toFixed(1) + 'S / 4.0S';
+          label = 'DODGE ASTEROIDS, BOTS & LASER FOR 4 SECONDS';
+        }
+        tutHudStepEl.textContent = stepTxt;
+        tutHudProgEl.textContent = progTxt;
+        tutHudTextEl.textContent = label;
+        tutHudBarFillEl.style.width = pct.toFixed(0) + '%';
+      }
+
+      function completeTutorialStep(completedStep) {
+        SFX.skyOrb();
+        emitPixelBurst(player.x, SETTINGS.player.hoverBaseY + player.y + 0.4, player.z, ['#4ade80', '#fde047', '#ffffff'], 24, 7.5, 0.7);
+        spawnShockwave(player.x, player.z, '#4ade80', 4.8, 0.4, false);
+
+        if (completedStep === 1) {
+          tutorialState.step = 2;
+          tutorialState.orbsCollected = 0;
+          showTutorialPauseModal({
+            badge: '✓ STEP 1 COMPLETE! · NEXT: STEP 2 OF 5',
+            isCompleteBadge: true,
+            title: 'COLLECT ENERGY ORBS',
+            desc: 'GREAT STEERING! FLY NEAR GLOWING ENERGY ORBS — YOUR MAGNET PULLS THEM IN TO FILL THE LVL 1 GOAL BAR AT THE TOP.',
+            goal: 'GOAL: COLLECT 2 ENERGY ORBS.',
+            btnText: '► CONTINUE TO STEP 2'
+          });
+        } else if (completedStep === 2) {
+          tutorialState.step = 3;
+          showTutorialPauseModal({
+            badge: '✓ STEP 2 COMPLETE! · NEXT: STEP 3 OF 5',
+            isCompleteBadge: true,
+            title: 'HOLD TO FLY & CLIMB',
+            desc: IS_MOBILE
+              ? 'NICE PICKUPS! HOLD THE <FLY> BUTTON TO LAUNCH AND CLIMB MID-AIR. FLYING DODGES GROUND LASERS AND REACHES SKY RINGS!'
+              : 'NICE PICKUPS! HOLD <SPACE> TO LAUNCH AND CLIMB MID-AIR. FLYING DODGES GROUND HAZARDS AND REACHES SKY RINGS!',
+            goal: 'GOAL: HOLD FLY UNTIL YOU SOAR HIGH MID-AIR.',
+            btnText: '► CONTINUE TO STEP 3'
+          });
+        } else if (completedStep === 3) {
+          tutorialState.step = 4;
+          // Bring 3 orbs near the player so chaining an x3 combo feels super responsive!
+          let placed = 0;
+          for (let i = 0; i < orbs.length && placed < 3; i++) {
+            if (orbs[i].active && !orbs[i].isSkyOrb) {
+              const ang = (placed / 3) * Math.PI * 2 + 0.4;
+              const ox = Math.max(-R + 4, Math.min(R - 4, player.x + Math.cos(ang) * 5.2));
+              const oz = Math.max(-R + 4, Math.min(R - 4, player.z + Math.sin(ang) * 5.2));
+              orbs[i].x = ox; orbs[i].z = oz;
+              orbs[i].group.position.x = ox; orbs[i].group.position.z = oz;
+              placed++;
+            }
+          }
+          showTutorialPauseModal({
+            badge: '✓ STEP 3 COMPLETE! · NEXT: STEP 4 OF 5',
+            isCompleteBadge: true,
+            title: 'CHAIN COMBOS & TRAIL',
+            desc: 'AWESOME FLIGHT! COLLECT ORBS IN A ROW TO GROW YOUR COMBO (X2, X3...). HIGHER COMBOS TURN YOUR TRAIL ORANGE -> PURPLE AND BOOST SPEED!',
+            goal: 'GOAL: REACH A X3 COMBO.',
+            btnText: '► CONTINUE TO STEP 4'
+          });
+        } else if (completedStep === 4) {
+          tutorialState.step = 5;
+          tutorialState.step5Timer = 0;
+          tutorialState.step5StartOrbs = tutorialState.orbsCollected;
+          showTutorialPauseModal({
+            badge: '✓ STEP 4 COMPLETE! · FINAL STEP 5 OF 5',
+            isCompleteBadge: true,
+            title: 'HAZARDS & POWERUPS',
+            desc: 'WATCH OUT FOR RED ASTEROIDS, BOTS & THE SWEEPING LASER — THEY DRAIN YOUR GREEN + HP BAR. GRAB GREEN + ORBS TO HEAL AND BLUE SHIELDS FOR ARMOR!',
+            goal: 'GOAL: FLY & DODGE FOR 4 SECONDS TO FINISH TRAINING.',
+            btnText: '► CONTINUE TO STEP 5'
+          });
+        } else if (completedStep === 5) {
+          tutorialState.pendingFinalDone = true;
+          showTutorialPauseModal({
+            badge: '✓ STEP 5 COMPLETE! · TRAINING DONE',
+            isCompleteBadge: true,
+            title: 'READY FOR LAUNCH!',
+            desc: 'YOU MASTERED STEERING, FLYING, COMBOS & DODGING! FILL THE LVL 1 GOAL BAR BEFORE TIME RUNS OUT TO ADVANCE.',
+            goal: 'TIMER & FULL GAMEPLAY NOW ACTIVE — GOOD LUCK, PILOT!',
+            btnText: '► PLAY LEVEL 1',
+            hideSkip: true
+          });
+        }
+      }
+
+      function finishTutorialAndPlay() {
+        tutorialState.active = false;
+        tutorialState.enabled = false;
+        tutorialState.completedAll = true;
+        tutorialState.pendingFinalDone = false;
+        tutStepModalEl.classList.remove('visible');
+        tutHudEl.classList.remove('visible');
+        pauseBtnEl.classList.add('visible');
+        gameState.hp = getMaxHealth();
+        gameState.timeLeft = Math.max(gameState.timeLeft, 42.0);
+        gameState.phase = 'playing';
+        player.invulnTimer = Math.max(player.invulnTimer, 1.2);
+        clock.getDelta();
+        updateHud();
+        checkLevelAdvance();
+      }
+
+      function continueFromTutorialModal() {
+        if (gameState.phase !== 'tutorialPause' || isUiLocked()) return;
+        if (tutorialState.pendingFinalDone) {
+          finishTutorialAndPlay();
+          return;
+        }
+        tutStepModalEl.classList.remove('visible');
+        pauseBtnEl.classList.add('visible');
+        gameState.phase = 'playing';
+        player.invulnTimer = Math.max(player.invulnTimer, 1.0);
+        tutorialState.lastX = player.x;
+        tutorialState.lastZ = player.z;
+        clock.getDelta();
+        updateTutorialHud();
+      }
+
+      function updateTutorialProgress(dt) {
+        if (!tutorialState.active || gameState.phase !== 'playing') return;
+        if (tutorialState.step === 1) {
+          const d = Math.hypot(player.x - tutorialState.lastX, player.z - tutorialState.lastZ);
+          tutorialState.movedDist += d;
+          tutorialState.lastX = player.x;
+          tutorialState.lastZ = player.z;
+          if (tutorialState.movedDist >= 6.5) {
+            completeTutorialStep(1);
+            return;
+          }
+        } else if (tutorialState.step === 2) {
+          if (tutorialState.orbsCollected >= 2) {
+            completeTutorialStep(2);
+            return;
+          }
+        } else if (tutorialState.step === 3) {
+          if (player.y >= 2.1) {
+            completeTutorialStep(3);
+            return;
+          }
+        } else if (tutorialState.step === 4) {
+          if (gameState.combo >= 3) {
+            completeTutorialStep(4);
+            return;
+          }
+        } else if (tutorialState.step === 5) {
+          tutorialState.step5Timer += dt;
+          if (tutorialState.step5Timer >= 4.0) {
+            completeTutorialStep(5);
+            return;
+          }
+        }
+        updateTutorialHud();
+      }
+
       const hpPipEls = [];
       for (let i = 0; i < 10; i++) { const p = document.createElement('div'); p.className = 'hp-pip good'; hpPipsEl.appendChild(p); hpPipEls.push(p); }
       const timePipEls = [];
@@ -6869,6 +7369,10 @@
         pauseRestartBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'paused');
         victoryEndlessBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'victory');
         victoryReplayBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'victory');
+        tutYesBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'tutorialPrompt');
+        tutNoBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'tutorialPrompt');
+        tutContinueBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'tutorialPause');
+        tutSkipBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'tutorialPause');
         const upgCards = upgradeGridEl.querySelectorAll('.upgrade-card');
         for (let i = 0; i < upgCards.length; i++) {
           upgCards[i].classList.toggle('ui-locked', locked && gameState.phase === 'upgradePick');
@@ -6895,6 +7399,7 @@
 
         musicState.paused = true;
         levelToastEl.classList.remove('visible');
+        tutHudEl.classList.remove('visible');
         pauseBtnEl.classList.remove('visible');
         pauseScreenEl.classList.add('visible');
         lockUiInput();
@@ -6910,6 +7415,9 @@
         gameState.phase = gameState.phaseBeforePause || 'playing';
         if (gameState.phase === 'levelTransition') {
           levelToastEl.classList.add('visible');
+        }
+        if (tutorialState.active && gameState.phase === 'playing') {
+          updateTutorialHud();
         }
         clock.getDelta();
         musicState.paused = false;
@@ -7079,6 +7587,13 @@
         pauseScreenEl.classList.remove('visible');
         upgradeScreenEl.classList.remove('visible');
         victoryScreenEl.classList.remove('visible');
+        tutPromptEl.classList.remove('visible');
+        tutStepModalEl.classList.remove('visible');
+        tutHudEl.classList.remove('visible');
+        if (chosenLvl !== 1) {
+          tutorialState.enabled = false;
+          tutorialState.active = false;
+        }
         hudEl.classList.add('visible');
         pauseBtnEl.classList.add('visible');
 
@@ -7202,7 +7717,11 @@
         gameoverScreenEl.classList.add('visible');
       }
 
-      playBtnEl.addEventListener('click', function () { if (!isUiLocked()) startGame('campaign', DEBUG_START_LEVEL, false); });
+      playBtnEl.addEventListener('click', function () { if (!isUiLocked()) requestCampaignStart(); });
+      tutYesBtnEl.addEventListener('click', function (e) { e.stopPropagation(); if (!isUiLocked()) launchCampaignWithTutorial(true); });
+      tutNoBtnEl.addEventListener('click', function (e) { e.stopPropagation(); if (!isUiLocked()) launchCampaignWithTutorial(false); });
+      tutContinueBtnEl.addEventListener('click', function (e) { e.stopPropagation(); continueFromTutorialModal(); });
+      tutSkipBtnEl.addEventListener('click', function (e) { e.stopPropagation(); if (!isUiLocked()) finishTutorialAndPlay(); });
       endlessBtnEl.addEventListener('click', function () {
         if (!isUiLocked() && persistentData.endlessUnlocked) startGame('endless', Math.max(16, DEBUG_START_LEVEL), false);
       });
@@ -7462,6 +7981,7 @@
             }
 
             if (horizDist2 < collectR2 && canReach) {
+              if (tutorialState.active) tutorialState.orbsCollected += 1;
               if (gameState.comboTimer > 0) gameState.combo = Math.min(SETTINGS.gameplay.maxCombo, gameState.combo + 1);
               else gameState.combo = 1;
               gameState.bestCombo = Math.max(gameState.bestCombo, gameState.combo);
@@ -7557,8 +8077,8 @@
         const rawDt = Math.min(clock.getDelta(), 0.05);
         updateUiLockVisual();
 
-        // 8. Full game-loop freeze while paused OR choosing an upgrade!
-        if (gameState.phase === 'paused' || gameState.phase === 'upgradePick') {
+        // 8. Full game-loop freeze while paused, choosing an upgrade, or reading a tutorial step!
+        if (gameState.phase === 'paused' || gameState.phase === 'upgradePick' || gameState.phase === 'tutorialPause' || gameState.phase === 'tutorialPrompt') {
           renderer.render(scene, camera);
           return;
         }
@@ -7595,10 +8115,15 @@
           }
         } else if (gameState.phase === 'playing') {
           gameState.runTimeSec += dt;
-          if (!bonusState.active) {
+          if (!bonusState.active && !tutorialState.active) {
             gameState.timeLeft -= dt;
           }
-          if (gameState.comboTimer > 0) { gameState.comboTimer -= dt; if (gameState.comboTimer <= 0) { gameState.comboTimer = 0; gameState.combo = 1; } }
+          if (gameState.comboTimer > 0) {
+            // Slightly gentler combo decay during Step 4 training so chaining x3 feels great
+            const comboDecay = (tutorialState.active && tutorialState.step === 4) ? dt * 0.55 : dt;
+            gameState.comboTimer -= comboDecay;
+            if (gameState.comboTimer <= 0) { gameState.comboTimer = 0; gameState.combo = 1; }
+          }
 
           // L15 Finale "Mothership Run" mid-run event at 30s: short comet storm + extra HP heal!
           const spec = getDifficulty(gameState.level);
@@ -7637,6 +8162,7 @@
 
         updateLevelAtmosphere(dt);
         updatePlayer(dt);
+        updateTutorialProgress(dt);
         updatePixelGhosts(dt);
         if (!bonusState.active) {
           updateOrbs(dt);

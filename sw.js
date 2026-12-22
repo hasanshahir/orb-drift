@@ -1,4 +1,4 @@
-const CACHE_NAME = 'orb-drift-v1';
+const CACHE_NAME = 'orb-drift-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,9 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './vendor/three.min.js',
-  './vendor/press-start-2p.woff2'
+  './vendor/press-start-2p.woff2',
+  './vendor/operius-bold.ttf',
+  './vendor/operius-regular.ttf'
 ];
 
 self.addEventListener('install', (e) => {
