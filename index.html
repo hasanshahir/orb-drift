@@ -991,13 +991,32 @@
       align-items: center;
     }
 
+    .pip-row.compact {
+      gap: 2px;
+    }
+
+    .pip-row.compact .heart-pip {
+      width: 13px;
+      height: 12px;
+    }
+
     .heart-pip {
       width: 15px;
       height: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 0 4px rgba(255, 46, 85, 0.55));
+      filter: drop-shadow(0 0 4px rgba(255, 20, 20, 0.65));
+    }
+
+    .heart-pip.new-heart {
+      animation: heartMaxPop 0.55s steps(4);
+    }
+
+    @keyframes heartMaxPop {
+      0% { transform: scale(0.3); filter: drop-shadow(0 0 10px #fde047); }
+      55% { transform: scale(1.45); filter: drop-shadow(0 0 12px #ff1a1a); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(255, 20, 20, 0.65)); }
     }
 
     .heart-pip.empty {
@@ -1564,6 +1583,11 @@
         height: 10px;
       }
 
+      .pip-row.compact .heart-pip {
+        width: 9px;
+        height: 8px;
+      }
+
       .lvl-bar-outer {
         width: 52px;
       }
@@ -1756,7 +1780,7 @@
   <!-- Clean Minimal Arcade HUD -->
   <div id="hud" class="pixel-panel" aria-live="polite">
     <div class="hud-block">
-      <span class="hud-label" style="color:#ff4d6d;text-shadow:2px 2px 0 #02030a,0 0 8px rgba(255,46,85,0.65);">LIVES <span id="hud-hp-num">5</span></span>
+      <span class="hud-label" style="color:#ff3b3b;text-shadow:2px 2px 0 #02030a,0 0 8px rgba(255,20,20,0.72);">LIVES <span id="hud-hp-num">5/5</span></span>
       <div class="pip-row" id="hp-pips"></div>
     </div>
     <div class="hud-divider"></div>
@@ -1997,7 +2021,7 @@
       'use strict';
 
       const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || Math.min(window.innerWidth, window.innerHeight) < 760;
-      const MUSIC_SRC = 'alto-ambient-synth';
+      const MUSIC_SRC = 'upbeat-arcade-synth';
 
       /* =====================================================================
          1. SETTINGS & COLOURS BLOCK (IMAGE 1 PALETTE -> IMAGE 4 INTENSITY)
@@ -2479,6 +2503,13 @@
           powerup: function () {
             tone('square', 523.25, 659.25, 0.08, 0.14, 0.0);
             tone('square', 783.99, 1046.5, 0.14, 0.15, 0.065);
+          },
+          maxHeartUp: function () {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+            for (let i = 0; i < notes.length; i++) {
+              tone('square', notes[i], notes[i], i === 4 ? 0.26 : 0.085, 0.15, i * 0.055);
+              tone('triangle', notes[i] * 0.5, notes[i] * 0.5, 0.12, 0.10, i * 0.055);
+            }
           },
           botShoot: function () {
             const f0 = 520 + Math.random() * 380;
@@ -4185,11 +4216,12 @@
          10B. STAGE POWERUPS (DISTINCT 3D SILHOUETTES + RARE NOVA SHIP WIPE!)
          ===================================================================== */
       const POWERUP_TYPES = [
-        { id: 'prism',     label: 'NEON PRISM!',   color: '#8b5cf6', ring: '#38bdf8' },
-        { id: 'shield',    label: 'SHIELD +1!',    color: '#38bdf8', ring: '#e0fbff' },
-        { id: 'overdrive', label: 'MAGNET 2X!',    color: '#ef4444', ring: '#c084fc' },
-        { id: 'repair',    label: 'HEART +1 ♥!',   color: '#ff2e55', ring: '#fda4af' },
-        { id: 'nova',      label: '★ NOVA WIPE!',  color: '#fde047', ring: '#38bdf8', rare: true }
+        { id: 'prism',     label: 'NEON PRISM!',        color: '#8b5cf6', ring: '#38bdf8' },
+        { id: 'shield',    label: 'SHIELD +1!',         color: '#38bdf8', ring: '#e0fbff' },
+        { id: 'overdrive', label: 'MAGNET 2X!',         color: '#ef4444', ring: '#c084fc' },
+        { id: 'repair',    label: 'HEART +1 ♥!',        color: '#ff1414', ring: '#ff4d4d' },
+        { id: 'maxHeart',  label: 'MAX LIVES +1 ♥+!',   color: '#ff1414', ring: '#fde047' },
+        { id: 'nova',      label: '★ NOVA WIPE!',       color: '#fde047', ring: '#38bdf8', rare: true }
       ];
       // Gorgeous Neon Purplish-Blueish Prism Trail Palette!
       const RAINBOW_TRAIL_COLORS = ['#38bdf8', '#60a5fa', '#818cf8', '#a855f7', '#c084fc', '#e879f9'];
@@ -4236,23 +4268,75 @@
       magTipR.position.set(0.46, 0.62, 0);
       magnetMeshGroup.add(magLeft, magRight, magBridge, magTipL, magTipR);
 
-      // 4) HEART (REPAIR): Chunky 3D Pixel Red Heart!
-      const repairHeartGroup = new THREE.Group();
-      const heartMat = new THREE.MeshStandardMaterial({ color: '#ff2e55', emissive: '#e11d48', emissiveIntensity: 1.05, flatShading: true });
-      const heartHiMat = new THREE.MeshBasicMaterial({ color: '#fda4af' });
-      const hPts = [
-        [-0.42, 0.34], [-0.14, 0.34], [0.14, 0.34], [0.42, 0.34],
-        [-0.56, 0.06], [-0.28, 0.06], [0, 0.06], [0.28, 0.06], [0.56, 0.06],
-        [-0.42, -0.22], [-0.14, -0.22], [0.14, -0.22], [0.42, -0.22],
-        [-0.22, -0.50], [0.22, -0.50],
-        [0, -0.74]
-      ];
-      const hCubeGeo = new THREE.BoxGeometry(0.30, 0.30, 0.36);
-      for (let i = 0; i < hPts.length; i++) {
-        const b = new THREE.Mesh(hCubeGeo, i === 0 ? heartHiMat : heartMat);
-        b.position.set(hPts[i][0], hPts[i][1] + 0.1, 0);
-        repairHeartGroup.add(b);
+      // 4) RED HEART POWERUPS: Vivid Red 3D Pixel Heart (Heal) + Red Heart with '+' Symbol (Max Lives +1)!
+      function createPixelPlusBadgeTexture() {
+        const s = 24, c = document.createElement('canvas');
+        c.width = s; c.height = s;
+        const ctx = c.getContext('2d');
+        // Bold dark red outline around crisp bright white/gold '+' symbol
+        ctx.fillStyle = '#5c0000';
+        ctx.fillRect(8, 2, 8, 20);
+        ctx.fillRect(2, 8, 20, 8);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(9, 3, 6, 18);
+        ctx.fillRect(3, 9, 18, 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(10, 4, 4, 16);
+        ctx.fillRect(4, 10, 16, 4);
+        return makePixelTex(c);
       }
+      const pixelPlusBadgeTex = createPixelPlusBadgeTexture();
+
+      function createRedPixelHeartGroup(withPlus) {
+        const grp = new THREE.Group();
+        const heartRedMat = new THREE.MeshStandardMaterial({
+          color: '#ff0808', emissive: '#dc0000', emissiveIntensity: 1.35, roughness: 0.35, flatShading: true
+        });
+        const heartShineMat = new THREE.MeshBasicMaterial({ color: '#ff6666' });
+        // Iconic 7x6 notched pixel heart grid (distinct cleft between upper lobes!)
+        const grid = [
+          [-2, 2], [-1, 2], [1, 2], [2, 2],
+          [-3, 1], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1], [3, 1],
+          [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0],
+          [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1],
+          [-1, -2], [0, -2], [1, -2],
+          [0, -3]
+        ];
+        const step = 0.23;
+        const hCubeGeo = new THREE.BoxGeometry(step + 0.015, step + 0.015, 0.36);
+        for (let i = 0; i < grid.length; i++) {
+          const gx = grid[i][0], gy = grid[i][1];
+          const isShine = (gx === -2 && gy === 1);
+          const b = new THREE.Mesh(hCubeGeo, isShine ? heartShineMat : heartRedMat);
+          b.position.set(gx * step, gy * step + 0.08, 0);
+          grp.add(b);
+        }
+        if (withPlus) {
+          grp.scale.setScalar(1.08);
+          // Crisp 3D '+' symbol embossed through both front & back faces of the red heart
+          const plusBackMat = new THREE.MeshBasicMaterial({ color: '#5c0000' });
+          const plusCoreMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+          const pBackV = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.78, 0.44), plusBackMat);
+          const pBackH = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.28, 0.44), plusBackMat);
+          pBackV.position.set(0, 0.04, 0); pBackH.position.set(0, 0.04, 0);
+          const pCoreV = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.68, 0.54), plusCoreMat);
+          const pCoreH = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.54), plusCoreMat);
+          pCoreV.position.set(0, 0.04, 0); pCoreH.position.set(0, 0.04, 0);
+          grp.add(pBackV, pBackH, pCoreV, pCoreH);
+
+          // Always-facing crisp '+' corner badge so it stays unmistakable even edge-on!
+          const plusSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: pixelPlusBadgeTex, transparent: true, depthWrite: false
+          }));
+          plusSprite.scale.set(0.86, 0.86, 1);
+          plusSprite.position.set(0.88, 0.72, 0);
+          grp.add(plusSprite);
+        }
+        return grp;
+      }
+
+      const repairHeartGroup = createRedPixelHeartGroup(false);
+      const maxHeartGroup = createRedPixelHeartGroup(true);
 
       // 5) RARE NOVA WIPE: Miniature 3D Winged Starfighter Icon!
       const novaShipGroup = new THREE.Group();
@@ -4276,20 +4360,21 @@
       const shieldBeamMat = new THREE.MeshBasicMaterial({ color: '#4ce8ff', transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
       const shieldBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.55, 14.0, 8, 1, true), shieldBeamMat);
       shieldBeam.position.y = 6.5;
-      shieldOrbGroup.add(prismMeshGroup, shieldEmblemGroup, magnetMeshGroup, repairHeartGroup, novaShipGroup, shieldHaloRingA, shieldHaloRingB, shieldBeam);
+      shieldOrbGroup.add(prismMeshGroup, shieldEmblemGroup, magnetMeshGroup, repairHeartGroup, maxHeartGroup, novaShipGroup, shieldHaloRingA, shieldHaloRingB, shieldBeam);
       const shieldGroundRingMat = new THREE.MeshBasicMaterial({ map: pixelDashRingTex, color: '#4ce8ff', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false });
       const shieldGroundRing = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), shieldGroundRingMat);
       shieldGroundRing.rotation.x = -Math.PI / 2; shieldGroundRing.position.y = 0.12;
       shieldOrbGroup.visible = false; shieldGroundRing.visible = false;
       scene.add(shieldOrbGroup); scene.add(shieldGroundRing);
 
-      const shieldOrbState = { active: false, kind: POWERUP_TYPES[0], x: 0, z: 0, lifeLeft: 0, spawnTimer: 7.5, novaSpawnedThisLevel: false };
+      const shieldOrbState = { active: false, kind: POWERUP_TYPES[0], x: 0, z: 0, lifeLeft: 0, spawnTimer: 7.5, novaSpawnedThisLevel: false, maxHeartSpawnedThisLevel: false };
 
       function setPowerupVisualKind(kind) {
         prismMeshGroup.visible = kind.id === 'prism';
         shieldEmblemGroup.visible = kind.id === 'shield';
         magnetMeshGroup.visible = kind.id === 'overdrive';
         repairHeartGroup.visible = kind.id === 'repair';
+        maxHeartGroup.visible = kind.id === 'maxHeart';
         novaShipGroup.visible = kind.id === 'nova';
         shieldRingAMat.color.set(kind.ring);
         shieldRingBMat.color.set(kind.color);
@@ -4312,10 +4397,14 @@
           kind = POWERUP_TYPES.find(function (k) { return k.id === forcedKindId; }) || POWERUP_TYPES[0];
         } else if (!shieldOrbState.novaSpawnedThisLevel && gameState.level >= 2 && Math.random() < 0.08) {
           // Very rare & limited to max 1 per level: Spaceship Nova Wipe!
-          kind = POWERUP_TYPES[4];
+          kind = POWERUP_TYPES[5];
           shieldOrbState.novaSpawnedThisLevel = true;
-        } else if (gameState.hp <= getMaxHealth() - 1.5 && Math.random() < 0.45) {
-          kind = POWERUP_TYPES[3]; // Red Heart Repair!
+        } else if (!shieldOrbState.maxHeartSpawnedThisLevel && getMaxHealth() < 10 && Math.random() < 0.24) {
+          // Red Heart+ Powerup: permanently expands max available lives for the run (e.g. 5 -> 6)!
+          kind = POWERUP_TYPES[4];
+          shieldOrbState.maxHeartSpawnedThisLevel = true;
+        } else if (gameState.hp <= getMaxHealth() - 1.0 && Math.random() < 0.45) {
+          kind = POWERUP_TYPES[3]; // Vivid Red Heart Repair!
         } else {
           kind = POWERUP_TYPES[Math.floor(Math.random() * 4)];
         }
@@ -4406,6 +4495,7 @@
         shieldEmblemGroup.rotation.y = stepT * 2.4;
         magnetMeshGroup.rotation.y = stepT * 2.5;
         repairHeartGroup.rotation.y = stepT * 2.6;
+        maxHeartGroup.rotation.y = stepT * 2.4;
         novaShipGroup.rotation.y = stepT * 3.0;
         novaShipGroup.rotation.z = Math.sin(stepT * 4.0) * 0.18;
         shieldHaloRingA.rotation.z = stepT * 3.2;
@@ -4426,6 +4516,7 @@
         const dist = Math.hypot(player.x - shieldOrbState.x, player.z - shieldOrbState.z);
         if (dist < SETTINGS.gameplay.collectRadius + 0.65 && player.y < 3.6) {
           const kind = shieldOrbState.kind;
+          let popupText = kind.label;
           if (kind.id === 'prism') {
             SFX.powerup();
             player.rainbowTrailTimer = 7.5;
@@ -4439,18 +4530,41 @@
             player.overdriveTimer = 7.0;
           } else if (kind.id === 'repair') {
             SFX.powerup();
+            const wasFull = gameState.hp >= getMaxHealth();
             gameState.hp = Math.min(getMaxHealth(), gameState.hp + 1.0);
+            if (wasFull) {
+              gameState.score += 50;
+              gameState.levelScore += 50;
+              popupText = 'FULL ♥ +50 PTS!';
+            }
             syncComebackAssist();
             updateHud();
             if (tutorialState.active && tutorialState.step === 5) {
               tutorialState.pickedHeart = true;
             }
+          } else if (kind.id === 'maxHeart') {
+            SFX.maxHeartUp();
+            const prevMax = getMaxHealth();
+            if (prevMax < 10) {
+              gameState.bonusMaxHearts = (gameState.bonusMaxHearts || 0) + 1;
+              const newMax = getMaxHealth();
+              gameState.hp = Math.min(newMax, gameState.hp + 1.0);
+              popupText = 'MAX LIVES ' + prevMax + '→' + newMax + ' ♥+!';
+              showEventBanner('♥+ MAX LIVES INCREASED: ' + prevMax + ' → ' + newMax + ' HEARTS!', 2.3);
+            } else {
+              gameState.hp = Math.min(10, gameState.hp + 1.5);
+              gameState.score += 150;
+              gameState.levelScore += 150;
+              popupText = 'MAX ♥ +150 PTS!';
+            }
+            syncComebackAssist();
+            updateHud();
           } else if (kind.id === 'nova') {
             triggerNovaStageClear();
           }
           emitPixelBurst(shieldOrbState.x, 1.5, shieldOrbState.z, [kind.color, kind.ring, '#ffffff'], IS_MOBILE ? 20 : 32, 8.0, 0.8);
           spawnShockwave(shieldOrbState.x, shieldOrbState.z, kind.color, 5.6, 0.45, false);
-          showWorldPopup(shieldOrbState.x, 2.7, shieldOrbState.z, kind.label, 'dodge');
+          showWorldPopup(shieldOrbState.x, 2.7, shieldOrbState.z, popupText, 'dodge');
           resetShieldOrb();
         }
       }
@@ -5600,7 +5714,7 @@
       const STANDARD_UPGRADES = [
         { id: 'startingShield', icon: '🛡', name: 'SHIELD', short: 'SHLD', desc: 'Block 1 hit every level' },
         { id: 'magnetPlus', icon: '🧲', name: 'MAGNET', short: 'MAG', desc: 'Pull orbs from farther away' },
-        { id: 'hullPlating', icon: '♥', name: 'MAX HP', short: 'HP+', desc: '+25 Max HP & heal now' },
+        { id: 'hullPlating', icon: '♥+', name: 'MAX LIVES', short: '♥+1', desc: '+1 Max Heart & heal +1 ♥' },
         { id: 'comboWindow', icon: '⚡', name: 'COMBO+', short: 'CMBO', desc: 'More time to keep combos' },
         { id: 'richOrbs', icon: '★', name: '2X ORBS', short: 'PTS+', desc: '+25% more points per orb' }
       ];
@@ -5620,13 +5734,13 @@
       }
 
       function getMaxHealth() {
-        let maxHp = SETTINGS.gameplay.maxHealth;
+        let maxHp = SETTINGS.gameplay.maxHealth + ((gameState && gameState.bonusMaxHearts) || 0);
         const hullStacks = getUpgradeStack('hullPlating');
         for (let i = 0; i < hullStacks && i < TUNING.upgradeHullPlatingStep.length; i++) {
           maxHp += TUNING.upgradeHullPlatingStep[i];
         }
         if (getUpgradeStack('rareAegis') > 0) maxHp += getUpgradeStack('rareAegis');
-        return Math.min(8, maxHp);
+        return Math.min(10, maxHp);
       }
 
       function getUpgradeMagnetMult() {
@@ -6582,6 +6696,7 @@
         player.rainbowTrailTimer = 0;
         gameState.novaClearTimer = 0;
         shieldOrbState.novaSpawnedThisLevel = false;
+        shieldOrbState.maxHeartSpawnedThisLevel = false;
         resetShieldOrb(6.5);
         placeCornerPortals();
         resetAllSkyRings();
@@ -7269,8 +7384,9 @@
       }
 
       /* =====================================================================
-         14. ALTO'S ADVENTURE-STYLE GENERATIVE AMBIENT MUSIC + MUTE BUTTON
-             Warm felt-piano pentatonic arpeggios + lush drifting string pads!
+         14. UPBEAT SPACE-ARCADE SYNTH SOUNDTRACK + BONUS STAGE BEAT + MUTE
+             Driving 134 BPM upbeat main-stage synth groove (distinct from the
+             frantic 158 BPM Bonus Vault synth beat, with ZERO overlap!)
          ===================================================================== */
       const muteBtn = document.getElementById('mute-btn');
       const iconSoundOn = document.getElementById('icon-sound-on');
@@ -7286,26 +7402,190 @@
 
       const musicState = {
         audio: null, started: false, unlocked: false, muted: false, failed: false,
-        paused: false, levelElapsedSec: 0, currentRate: 1.12,
-        padTimer: 0, noteTimer: 0.4, chordIdx: 0, arpIdx: 0,
+        paused: false, levelElapsedSec: 0, currentRate: 1.0,
+        mainTimer: 0.02, mainStep: 0,
         bonusTimer: 0, bonusStep: 0,
-        padBus: null
+        drumNoiseBuf: null
       };
 
-      // Upbeat Background Music MP3 (Hollow Knight OST @ 1.12x upbeat tempo!) + zero overlap in Bonus Stage!
-      try {
-        const bgmEl = new Audio('vendor/bgm.mp3');
-        bgmEl.loop = true;
-        bgmEl.preload = 'auto';
-        bgmEl.volume = 0.36;
-        bgmEl.playbackRate = 1.12;
-        if ('preservesPitch' in bgmEl) bgmEl.preservesPitch = true;
-        bgmEl.addEventListener('error', function () {
-          musicState.failed = true;
-        });
-        musicState.audio = bgmEl;
-      } catch (_) {
-        musicState.failed = true;
+      function getMusicNoiseBuf(ac) {
+        if (!musicState.drumNoiseBuf || musicState.drumNoiseBuf.sampleRate !== ac.sampleRate) {
+          const len = Math.floor(ac.sampleRate * 0.25);
+          const buf = ac.createBuffer(1, len, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          musicState.drumNoiseBuf = buf;
+        }
+        return musicState.drumNoiseBuf;
+      }
+
+      // 8-bar (128 sixteenth-step) uplifting C-major space-arcade groove!
+      // Progression: C -> G -> Am7 -> Fmaj7 | Fmaj7 -> G -> Em7/Am7 -> Dm7/G7
+      const MAIN_BAR_BASS = [
+        130.81, 98.00, 110.00, 87.31,
+        87.31, 98.00, 110.00, 98.00
+      ];
+      const MAIN_BAR_CHORDS = [
+        [261.63, 329.63, 392.00, 523.25], // C
+        [196.00, 246.94, 293.66, 392.00], // G
+        [220.00, 261.63, 329.63, 440.00], // Am7
+        [174.61, 220.00, 261.63, 349.23], // Fmaj7
+        [174.61, 220.00, 261.63, 392.00], // Fadd9
+        [196.00, 246.94, 293.66, 440.00], // G6
+        [220.00, 261.63, 329.63, 493.88], // Am9
+        [196.00, 246.94, 349.23, 392.00]  // G7
+      ];
+      // Catchy, joyful, bouncy 8-bar lead melody (0 = rest, Hz = note)
+      const MAIN_LEAD_SEQ = [
+        // Bar 0 (C): bright upbeat hook
+        523.25, 0, 659.25, 0, 783.99, 0, 659.25, 783.99, 1046.50, 0, 783.99, 0, 659.25, 0, 587.33, 0,
+        // Bar 1 (G): bouncy answer
+        587.33, 0, 783.99, 0, 880.00, 0, 783.99, 0, 659.25, 0, 587.33, 659.25, 783.99, 0, 0, 0,
+        // Bar 2 (Am7): uplifting climb
+        880.00, 0, 783.99, 0, 659.25, 0, 523.25, 659.25, 783.99, 0, 880.00, 0, 1046.50, 0, 880.00, 0,
+        // Bar 3 (Fmaj7): joyful bounce
+        698.46, 0, 880.00, 0, 783.99, 0, 659.25, 0, 587.33, 0, 659.25, 0, 523.25, 0, 587.33, 0,
+        // Bar 4 (Fadd9): soaring chorus lift!
+        1046.50, 0, 880.00, 1046.50, 1174.66, 0, 1046.50, 0, 880.00, 0, 783.99, 0, 698.46, 0, 783.99, 0,
+        // Bar 5 (G6): sparkling high arcade run
+        783.99, 0, 987.77, 0, 1174.66, 0, 987.77, 1174.66, 1318.51, 0, 1174.66, 0, 987.77, 0, 783.99, 0,
+        // Bar 6 (Am9): groovy syncopation
+        1046.50, 0, 987.77, 0, 880.00, 0, 783.99, 880.00, 1046.50, 0, 880.00, 0, 659.25, 0, 783.99, 0,
+        // Bar 7 (G7): crisp energetic turnaround back to C!
+        659.25, 0, 783.99, 0, 880.00, 0, 987.77, 0, 1174.66, 0, 987.77, 0, 783.99, 0, 659.25, 587.33
+      ];
+
+      function playMainStageBeat(step) {
+        const ac = SFX.getContext();
+        if (!ac || musicState.muted || musicState.paused) return;
+        const now = ac.currentTime;
+        const vol = Math.max(0.15, SETTINGS.music.volume || 0.30);
+        const s = step & 15;
+        const bar = (step >> 4) & 7;
+        const rootHz = (bar === 6 && s < 8) ? 82.41 : ((bar === 7 && s < 8) ? 146.83 : MAIN_BAR_BASS[bar]);
+        const chord = MAIN_BAR_CHORDS[bar];
+
+        // 1) Punchy upbeat 4-on-the-floor kick (+ syncopated bounce on odd bars)
+        if (s === 0 || s === 4 || s === 8 || s === 12 || (s === 14 && (bar & 1) === 1)) {
+          const kOsc = ac.createOscillator();
+          const kGain = ac.createGain();
+          kOsc.type = 'sine';
+          kOsc.frequency.setValueAtTime(150, now);
+          kOsc.frequency.exponentialRampToValueAtTime(44, now + 0.095);
+          kGain.gain.setValueAtTime(0.0001, now);
+          kGain.gain.linearRampToValueAtTime(0.32 * vol, now + 0.006);
+          kGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.115);
+          kOsc.connect(kGain); kGain.connect(ac.destination);
+          kOsc.start(now); kOsc.stop(now + 0.125);
+        }
+
+        // 2) Crisp backbeat snare / clap on beats 2 & 4 (steps 4 & 12)
+        if (s === 4 || s === 12) {
+          const nSrc = ac.createBufferSource();
+          nSrc.buffer = getMusicNoiseBuf(ac);
+          const nFlt = ac.createBiquadFilter();
+          nFlt.type = 'bandpass';
+          nFlt.frequency.setValueAtTime(1950, now);
+          nFlt.Q.setValueAtTime(0.9, now);
+          const nGain = ac.createGain();
+          nGain.gain.setValueAtTime(0.0001, now);
+          nGain.gain.linearRampToValueAtTime(0.18 * vol, now + 0.004);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+          nSrc.connect(nFlt); nFlt.connect(nGain); nGain.connect(ac.destination);
+          nSrc.start(now); nSrc.stop(now + 0.105);
+
+          const sOsc = ac.createOscillator();
+          const sGain = ac.createGain();
+          sOsc.type = 'triangle';
+          sOsc.frequency.setValueAtTime(210, now);
+          sOsc.frequency.exponentialRampToValueAtTime(115, now + 0.055);
+          sGain.gain.setValueAtTime(0.0001, now);
+          sGain.gain.linearRampToValueAtTime(0.12 * vol, now + 0.004);
+          sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+          sOsc.connect(sGain); sGain.connect(ac.destination);
+          sOsc.start(now); sOsc.stop(now + 0.07);
+        }
+
+        // 3) Sparkling upbeat hi-hats (crisp offbeats + light 16th shimmer)
+        if ((s & 1) === 0 || s === 3 || s === 7 || s === 11 || s === 15) {
+          const isOffbeat = (s === 2 || s === 6 || s === 10 || s === 14);
+          const hSrc = ac.createBufferSource();
+          hSrc.buffer = getMusicNoiseBuf(ac);
+          const hFlt = ac.createBiquadFilter();
+          hFlt.type = 'highpass';
+          hFlt.frequency.setValueAtTime(7600, now);
+          const hGain = ac.createGain();
+          const hDur = (s === 14) ? 0.065 : (isOffbeat ? 0.036 : 0.022);
+          const hPeak = (isOffbeat ? 0.095 : 0.042) * vol;
+          hGain.gain.setValueAtTime(0.0001, now);
+          hGain.gain.linearRampToValueAtTime(hPeak, now + 0.002);
+          hGain.gain.exponentialRampToValueAtTime(0.0001, now + hDur);
+          hSrc.connect(hFlt); hFlt.connect(hGain); hGain.connect(ac.destination);
+          hSrc.start(now); hSrc.stop(now + hDur + 0.008);
+        }
+
+        // 4) Bouncy octave-hopping arcade synth bass
+        if (s === 0 || s === 2 || s === 3 || s === 4 || s === 6 || s === 8 || s === 10 || s === 11 || s === 12 || s === 14) {
+          const isOct = (s === 2 || s === 6 || s === 10 || s === 14);
+          const isFifth = (s === 3 || s === 11);
+          const bFreq = isOct ? rootHz * 2 : (isFifth ? rootHz * 1.5 : rootHz);
+          const bOsc = ac.createOscillator();
+          const bFlt = ac.createBiquadFilter();
+          const bGain = ac.createGain();
+          bOsc.type = 'sawtooth';
+          bOsc.frequency.setValueAtTime(bFreq, now);
+          bFlt.type = 'lowpass';
+          bFlt.frequency.setValueAtTime(isOct ? 920 : 680, now);
+          bFlt.frequency.exponentialRampToValueAtTime(340, now + 0.10);
+          bGain.gain.setValueAtTime(0.0001, now);
+          bGain.gain.linearRampToValueAtTime(0.20 * vol, now + 0.008);
+          bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.105);
+          bOsc.connect(bFlt); bFlt.connect(bGain); bGain.connect(ac.destination);
+          bOsc.start(now); bOsc.stop(now + 0.115);
+        }
+
+        // 5) Cheerful sparkling synth chord arpeggio plucks
+        if (s === 0 || s === 3 || s === 6 || s === 8 || s === 11 || s === 14) {
+          const cFreq = chord[(s + bar) % chord.length] * (s >= 8 ? 1.0 : 1.0);
+          const cOsc = ac.createOscillator();
+          const cFlt = ac.createBiquadFilter();
+          const cGain = ac.createGain();
+          cOsc.type = 'triangle';
+          cOsc.frequency.setValueAtTime(cFreq, now);
+          cFlt.type = 'lowpass';
+          cFlt.frequency.setValueAtTime(2200, now);
+          cGain.gain.setValueAtTime(0.0001, now);
+          cGain.gain.linearRampToValueAtTime(0.11 * vol, now + 0.007);
+          cGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+          cOsc.connect(cFlt); cFlt.connect(cGain); cGain.connect(ac.destination);
+          cOsc.start(now); cOsc.stop(now + 0.15);
+        }
+
+        // 6) Catchy upbeat bright arcade lead melody
+        const leadFreq = MAIN_LEAD_SEQ[step % MAIN_LEAD_SEQ.length];
+        if (leadFreq > 0) {
+          const lOsc = ac.createOscillator();
+          const lOsc2 = ac.createOscillator();
+          const lFlt = ac.createBiquadFilter();
+          const lGain = ac.createGain();
+          lOsc.type = 'square';
+          lOsc.frequency.setValueAtTime(leadFreq, now);
+          lOsc2.type = 'triangle';
+          lOsc2.frequency.setValueAtTime(leadFreq * 2, now);
+          const g2 = ac.createGain();
+          g2.gain.value = 0.22;
+          lFlt.type = 'lowpass';
+          lFlt.frequency.setValueAtTime(2600, now);
+          lFlt.frequency.exponentialRampToValueAtTime(1250, now + 0.16);
+          lGain.gain.setValueAtTime(0.0001, now);
+          lGain.gain.linearRampToValueAtTime(0.135 * vol, now + 0.009);
+          lGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.175);
+          lOsc.connect(lFlt);
+          lOsc2.connect(g2); g2.connect(lFlt);
+          lFlt.connect(lGain); lGain.connect(ac.destination);
+          lOsc.start(now); lOsc2.start(now);
+          lOsc.stop(now + 0.185); lOsc2.stop(now + 0.185);
+        }
       }
 
       // Dedicated high-energy 158 BPM Bonus Stage arcade synth beat (plays ONLY during Bonus Stage, zero overlap!)
@@ -7348,105 +7628,26 @@
       }
 
       function syncBgmPlayback() {
-        if (!musicState.audio || musicState.failed) return;
-        const inBonus = (typeof bonusState !== 'undefined' && bonusState.active);
-        musicState.audio.muted = musicState.muted;
-        // ZERO music overlap: pause main MP3 while in Bonus Stage!
-        if (musicState.started && !musicState.paused && !musicState.muted && !document.hidden && !inBonus) {
-          if (musicState.audio.paused) {
-            const p = musicState.audio.play();
-            if (p && p.catch) p.catch(function () { });
-          }
-        } else {
-          if (!musicState.audio.paused) {
-            try { musicState.audio.pause(); } catch (_) { }
+        const ac = SFX.getContext();
+        if (!ac) return;
+        if (musicState.started && !musicState.paused && !musicState.muted && !document.hidden) {
+          if (ac.state === 'suspended') {
+            try { ac.resume(); } catch (_) { }
           }
         }
-      }
-
-      // Peaceful Alto-style D-major / B-minor chord progression (Hz)
-      const ALTO_CHORDS = [
-        [146.83, 220.00, 293.66, 369.99], // Dmaj
-        [123.47, 185.00, 246.94, 293.66], // Bm7
-        [98.00, 196.00, 246.94, 369.99], // Gmaj7
-        [110.00, 220.00, 277.18, 329.63]  // A6
-      ];
-      const ALTO_MELODY = [293.66, 369.99, 440.00, 587.33, 493.88, 440.00, 369.99, 329.63, 587.33, 659.25, 739.99, 587.33];
-
-      function playAltoPadChord(chord) {
-        const ac = SFX.getContext();
-        if (!ac || musicState.muted || musicState.paused) return;
-        const now = ac.currentTime;
-        const flt = ac.createBiquadFilter();
-        flt.type = 'lowpass';
-        flt.frequency.setValueAtTime(620, now);
-        flt.frequency.linearRampToValueAtTime(920, now + 2.8);
-        flt.frequency.linearRampToValueAtTime(520, now + 6.4);
-        const master = ac.createGain();
-        const peak = 0.042 * SETTINGS.music.volume;
-        master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(peak, now + 1.8);
-        master.gain.linearRampToValueAtTime(peak * 0.78, now + 4.4);
-        master.gain.exponentialRampToValueAtTime(0.0001, now + 6.8);
-        flt.connect(master);
-        master.connect(ac.destination);
-
-        for (let i = 0; i < chord.length; i++) {
-          const osc = ac.createOscillator();
-          osc.type = i === 0 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(chord[i], now);
-          osc.detune.setValueAtTime((i - 1.5) * 4, now);
-          osc.connect(flt);
-          osc.start(now);
-          osc.stop(now + 6.9);
-        }
-      }
-
-      function playAltoPianoNote(freq, soft) {
-        const ac = SFX.getContext();
-        if (!ac || musicState.muted || musicState.paused) return;
-        const now = ac.currentTime;
-        const flt = ac.createBiquadFilter();
-        flt.type = 'lowpass';
-        flt.frequency.setValueAtTime(1450, now);
-        flt.frequency.exponentialRampToValueAtTime(420, now + 1.8);
-
-        const gain = ac.createGain();
-        const peak = (soft ? 0.055 : 0.085) * SETTINGS.music.volume;
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(peak, now + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
-
-        const osc1 = ac.createOscillator();
-        osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(freq, now);
-        const osc2 = ac.createOscillator();
-        osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(freq * 2, now);
-        const g2 = ac.createGain();
-        g2.gain.value = 0.16;
-
-        osc1.connect(flt);
-        osc2.connect(g2); g2.connect(flt);
-        flt.connect(gain);
-        gain.connect(ac.destination);
-        osc1.start(now); osc2.start(now);
-        osc1.stop(now + 2.2); osc2.stop(now + 2.2);
       }
 
       function resetMusicTempo() {
         musicState.levelElapsedSec = 0;
         musicState.currentRate = 1.0;
+        musicState.mainTimer = Math.min(musicState.mainTimer, 0.04);
       }
 
       function updateMusicTempo(dt) {
         if (!musicState.started || musicState.muted || musicState.paused || document.hidden) return;
         const inBonus = (typeof bonusState !== 'undefined' && bonusState.active);
         if (inBonus) {
-          // Dedicated intense upbeat bonus beat — main MP3 is paused for ZERO overlap!
-          if (musicState.audio && !musicState.audio.paused) {
-            try { musicState.audio.pause(); } catch (_) { }
-          }
+          // Dedicated intense upbeat bonus beat — main stage sequencer is paused for ZERO overlap!
           musicState.bonusTimer -= dt;
           if (musicState.bonusTimer <= 0) {
             const tempoSec = bonusState.timeLeft <= 3.0 ? 0.145 : 0.175;
@@ -7455,26 +7656,14 @@
           }
           return;
         }
-        // Main stage: upbeat MP3 playback (1.12x base, nudging up slightly with high combo!)
-        if (musicState.audio && !musicState.failed) {
-          const targetRate = Math.min(1.20, 1.12 + Math.min(0.06, Math.max(0, gameState.combo - 1) * 0.008));
-          musicState.audio.playbackRate += (targetRate - musicState.audio.playbackRate) * Math.min(1, dt * 2.5);
-          if (musicState.audio.paused && musicState.unlocked) syncBgmPlayback();
-          return;
-        }
-        musicState.padTimer -= dt;
-        if (musicState.padTimer <= 0) {
-          musicState.padTimer = 5.4;
-          playAltoPadChord(ALTO_CHORDS[musicState.chordIdx % ALTO_CHORDS.length]);
-          musicState.chordIdx = (musicState.chordIdx + 1) % ALTO_CHORDS.length;
-        }
-        musicState.noteTimer -= dt;
-        if (musicState.noteTimer <= 0) {
-          const inBonus = (typeof bonusState !== 'undefined' && bonusState.active);
-          musicState.noteTimer = inBonus ? randomRange(0.45, 0.72) : randomRange(0.75, 1.35);
-          const note = ALTO_MELODY[musicState.arpIdx % ALTO_MELODY.length];
-          musicState.arpIdx = (musicState.arpIdx + 1 + (Math.random() < 0.3 ? 1 : 0)) % ALTO_MELODY.length;
-          playAltoPianoNote(inBonus ? note * 1.25 : note, Math.random() < 0.45);
+        // Main stage: upbeat 134 BPM arcade synth groove (nudges up smoothly with combo!)
+        const targetRate = Math.min(1.10, 1.0 + Math.min(0.10, Math.max(0, gameState.combo - 1) * 0.012));
+        musicState.currentRate += (targetRate - musicState.currentRate) * Math.min(1, dt * 3.0);
+        musicState.mainTimer -= dt;
+        if (musicState.mainTimer <= 0) {
+          const stepSec = 0.1119 / musicState.currentRate;
+          musicState.mainTimer = stepSec;
+          playMainStageBeat(musicState.mainStep++);
         }
       }
 
@@ -8094,7 +8283,7 @@
             badge: '✓ STEP 4 CRUSHED! · FINAL STEP 5 OF 5',
             isCompleteBadge: true,
             title: 'POWERUP SPOTLIGHT: HEART ♥',
-            desc: 'WE DIMMED EVERYTHING ELSE SO YOU CAN SPOT THAT 3D RED HEART! POWERUPS DROP ON STAGE: RED HEARTS (+1 ♥), MAGNETS (2X), CYAN SHIELDS, NEON PRISMS & ULTRA-RARE SPACESHIP NOVAS THAT PIXELATE EVERY ENEMY!',
+            desc: 'WE DIMMED EVERYTHING ELSE SO YOU CAN SPOT THAT 3D RED HEART! POWERUPS DROP ON STAGE: RED HEARTS (+1 ♥), RED HEART+ (INCREASES MAX LIVES 5→6!), MAGNETS (2X), CYAN SHIELDS, NEON PRISMS & ULTRA-RARE SPACESHIP NOVAS!',
             goal: 'MISSION: FLY OVER AND GRAB THAT SPOTLIGHTED RED HEART ♥!',
             btnText: '► GRAB THE HEART!'
           });
@@ -8193,10 +8382,10 @@
         updateTutorialHud();
       }
 
-      // Crisp Red Pixel Heart SVGs (Full, Half, Empty) for Spaceship Lives HUD!
-      const HEART_SVG_FULL = '<svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#ff2e55" d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/><rect x="2" y="2" width="1" height="1" fill="#ffc2d1"/></svg>';
-      const HEART_SVG_HALF = '<svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#33101d" d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/><path fill="#ff2e55" d="M2 0h2v1h1v1h1v8H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/><rect x="2" y="2" width="1" height="1" fill="#ffc2d1"/></svg>';
-      const HEART_SVG_EMPTY = '<svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#33101d" d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/></svg>';
+      // Crisp Vivid Red Pixel Heart SVGs (Full, Half, Empty) for Spaceship Lives HUD!
+      const HEART_SVG_FULL = '<svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#ff1414" d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/><rect x="2" y="2" width="1" height="1" fill="#ff9999"/></svg>';
+      const HEART_SVG_HALF = '<svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#330d0d" d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/><path fill="#ff1414" d="M2 0h2v1h1v1h1v8H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/><rect x="2" y="2" width="1" height="1" fill="#ff9999"/></svg>';
+      const HEART_SVG_EMPTY = '<svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#330d0d" d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/></svg>';
       const hpPipEls = [];
       let lastRenderedMaxHearts = 0;
       let lastRenderedHeartKey = '';
@@ -8206,9 +8395,13 @@
         const key = maxHearts + ':' + curHearts;
         if (key === lastRenderedHeartKey) return;
         lastRenderedHeartKey = key;
-        hudHpNumEl.textContent = (curHearts % 1 === 0) ? String(curHearts) : curHearts.toFixed(1);
+        const curStr = (curHearts % 1 === 0) ? String(curHearts) : curHearts.toFixed(1);
+        hudHpNumEl.textContent = curStr + '/' + maxHearts;
+        const grew = lastRenderedMaxHearts > 0 && maxHearts > lastRenderedMaxHearts;
+        const prevCount = lastRenderedMaxHearts;
         if (maxHearts !== lastRenderedMaxHearts) {
           lastRenderedMaxHearts = maxHearts;
+          hpPipsEl.classList.toggle('compact', maxHearts >= 7);
           hpPipsEl.innerHTML = '';
           hpPipEls.length = 0;
           for (let i = 0; i < maxHearts; i++) {
@@ -8221,15 +8414,16 @@
         const isDanger = curHearts <= 1.5;
         for (let i = 0; i < maxHearts; i++) {
           const el = hpPipEls[i];
+          const isNewPop = grew && i >= prevCount;
           if (curHearts >= i + 1) {
             el.innerHTML = HEART_SVG_FULL;
-            el.className = isDanger ? 'heart-pip danger' : 'heart-pip';
+            el.className = 'heart-pip' + (isDanger ? ' danger' : '') + (isNewPop ? ' new-heart' : '');
           } else if (curHearts >= i + 0.5) {
             el.innerHTML = HEART_SVG_HALF;
-            el.className = isDanger ? 'heart-pip danger' : 'heart-pip';
+            el.className = 'heart-pip' + (isDanger ? ' danger' : '') + (isNewPop ? ' new-heart' : '');
           } else {
             el.innerHTML = HEART_SVG_EMPTY;
-            el.className = 'heart-pip empty';
+            el.className = 'heart-pip empty' + (isNewPop ? ' new-heart' : '');
           }
         }
       }
@@ -8277,7 +8471,7 @@
         mode: 'campaign', // 'campaign' | 'endless'
         isCheckpointRun: false,
         checkpointSector: 1,
-        hp: SETTINGS.gameplay.maxHealth, level: 1, score: 0, levelScore: 0,
+        hp: SETTINGS.gameplay.maxHealth, bonusMaxHearts: 0, level: 1, score: 0, levelScore: 0,
         bestScore: persistentData.campaignBest,
         timeLeft: SETTINGS.gameplay.startTime, levelDuration: SETTINGS.gameplay.startTime,
         runTimeSec: 0,
@@ -8599,6 +8793,7 @@
         gameState.isCheckpointRun = !!isCheckpoint;
         gameState.checkpointSector = getSectorForLevel(chosenLvl);
         gameState.upgrades = {};
+        gameState.bonusMaxHearts = 0;
         gameState.hp = SETTINGS.gameplay.maxHealth;
         gameState.score = 0;
         gameState.levelScore = 0;
@@ -8641,10 +8836,7 @@
         hudEl.classList.add('visible');
         pauseBtnEl.classList.add('visible');
 
-        if (musicState.audio && !musicState.failed && musicState.started && !musicState.muted && !document.hidden) {
-          const p = musicState.audio.play();
-          if (p && p.catch) p.catch(function () { });
-        }
+        syncBgmPlayback();
         launchLevel(chosenLvl, 0);
       }
 
