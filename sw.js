@@ -1,11 +1,19 @@
-const CACHE_NAME = 'orb-drift-v4';
+const CACHE_NAME = 'orb-drift-v7';
 const ASSETS = [
   './',
   './index.html',
+  './menu.css',
+  './menu-scene.js',
   './manifest.json',
   './ship-data.js',
   './icon-192.png',
   './icon-512.png',
+  './assets/orbital-citadel.png',
+  './assets/ringed-planet.png',
+  './assets/orb-emblem.png',
+  './assets/astro-blue.png',
+  './assets/astro-gold.png',
+  './assets/astro-rose.png',
   './vendor/three.min.js',
   './vendor/press-start-2p.woff2',
   './vendor/operius-bold.ttf',

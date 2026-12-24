@@ -187,11 +187,13 @@
         transform: translate(-50%, -14px) scale(0.84);
         clip-path: polygon(0 0, 12% 0, 0 24%, 0 0);
       }
+
       55% {
         opacity: 1;
         transform: translate(-50%, 2px) scale(1.04);
         clip-path: polygon(0 0, 100% 0, 100% 82%, 82% 100%, 0 100%);
       }
+
       100% {
         opacity: 1;
         transform: translate(-50%, 0) scale(1);
@@ -205,11 +207,13 @@
         transform: scale(0.78);
         clip-path: polygon(0 0, 18% 0, 0 18%);
       }
+
       58% {
         opacity: 1;
         transform: scale(1.04);
         clip-path: polygon(0 0, 100% 0, 100% 86%, 86% 100%, 0 100%);
       }
+
       100% {
         opacity: 1;
         transform: scale(1);
@@ -352,6 +356,7 @@
       box-shadow: 4px 4px 0 0 #000000 !important;
       color: #080914 !important;
     }
+
     #upgrade-screen .upgrade-card:hover {
       background: #fde047 !important;
       color: #000000 !important;
@@ -359,16 +364,24 @@
       transform: translate(-2px, -2px);
       box-shadow: 6px 6px 0 0 #000000 !important;
     }
+
     #upgrade-screen .upgrade-card.rare {
       background: #fef08a !important;
     }
+
     #upgrade-screen .upg-key,
     #upgrade-screen .upg-name,
     #upgrade-screen .upg-stacks {
       color: #080914 !important;
     }
-    #upgrade-screen .upg-desc { color: #334155 !important; }
-    #upgrade-screen .upg-icon { filter: none; }
+
+    #upgrade-screen .upg-desc {
+      color: #334155 !important;
+    }
+
+    #upgrade-screen .upg-icon {
+      filter: none;
+    }
 
     #upgrade-screen .upg-chip,
     #gameover-screen .upg-chip,
@@ -381,6 +394,7 @@
       color: #080914 !important;
       box-shadow: 3px 3px 0 0 #000000 !important;
     }
+
     #gameover-screen .score-box-value,
     #victory-screen .score-box-value {
       color: #080914 !important;
@@ -398,6 +412,7 @@
       box-shadow: 3px 3px 0 0 #000000 !important;
       text-shadow: none !important;
     }
+
     #pause-screen .btn-pixel.btn-secondary,
     #gameover-screen .btn-pixel.btn-secondary,
     #victory-screen .btn-pixel.btn-secondary,
@@ -420,10 +435,12 @@
       line-height: 1.55;
       letter-spacing: 0.08em;
     }
+
     .tut-badge.complete {
       background: #14532d;
       color: #86efac;
     }
+
     .tut-body {
       background: #ffffff;
       border: 3px solid #000000;
@@ -437,6 +454,7 @@
       letter-spacing: 0.05em;
       text-align: center;
     }
+
     .tut-goal-line {
       margin-top: 10px;
       padding-top: 10px;
@@ -446,12 +464,14 @@
       font-size: 11px;
       line-height: 1.65;
     }
+
     .tut-actions {
       display: flex;
       flex-direction: column;
       gap: 10px;
       align-items: center;
     }
+
     .tut-hint-foot {
       margin-top: 12px;
       font-size: 10px;
@@ -478,6 +498,7 @@
       gap: 6px;
       text-align: center;
     }
+
     #tutorial-hud.visible {
       display: flex;
       animation: bannerBoomIn 0.26s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
@@ -491,9 +512,11 @@
       z-index: 13;
       display: none;
     }
+
     #tutorial-spotlight.visible {
       display: block;
     }
+
     #tut-focus-ring {
       position: fixed;
       width: 112px;
@@ -507,13 +530,23 @@
       display: none;
       animation: tutFocusPulse 0.85s ease-in-out infinite alternate;
     }
+
     #tut-focus-ring.visible {
       display: block;
     }
+
     @keyframes tutFocusPulse {
-      0% { transform: scale(0.95); border-color: #fde047; }
-      100% { transform: scale(1.07); border-color: #38bdf8; }
+      0% {
+        transform: scale(0.95);
+        border-color: #fde047;
+      }
+
+      100% {
+        transform: scale(1.07);
+        border-color: #38bdf8;
+      }
     }
+
     #tut-pointer-label {
       position: fixed;
       transform: translate(-50%, -100%);
@@ -531,9 +564,11 @@
       z-index: 15;
       display: none;
     }
+
     #tut-pointer-label.visible {
       display: block;
     }
+
     .tut-hud-top {
       display: flex;
       justify-content: space-between;
@@ -544,6 +579,7 @@
       color: #fde047;
       letter-spacing: 0.08em;
     }
+
     #tut-hud-text {
       font-size: 12px;
       font-weight: 400;
@@ -551,6 +587,7 @@
       line-height: 1.45;
       letter-spacing: 0.06em;
     }
+
     .tut-hud-bar-outer {
       width: 100%;
       height: 8px;
@@ -558,16 +595,19 @@
       border: 2px solid #94a3b8;
       overflow: hidden;
     }
+
     #tut-hud-bar-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #4ade80, #fde047);
       transition: width 0.12s linear;
     }
+
     #toast-bar-outer {
       background: #ffffff !important;
       border: 2px solid #000000 !important;
     }
+
     #toast-bar-fill {
       background: #4ade80 !important;
     }
@@ -583,6 +623,7 @@
       pointer-events: none;
       z-index: 15;
     }
+
     .pwr-timer-pill {
       display: flex;
       flex-direction: column;
@@ -596,6 +637,7 @@
       font-family: var(--pixel-font);
       font-size: 9px;
     }
+
     .pwr-timer-row {
       display: flex;
       justify-content: space-between;
@@ -603,13 +645,16 @@
       gap: 8px;
       letter-spacing: 0.06em;
     }
+
     .pwr-timer-label {
       font-weight: 700;
     }
+
     .pwr-timer-val {
       font-weight: 400;
       color: #fde047;
     }
+
     .pwr-timer-bar {
       position: relative;
       width: 100%;
@@ -618,10 +663,12 @@
       border: 2px solid #475569;
       overflow: visible;
     }
+
     .pwr-timer-fill {
       height: 100%;
       background: #4ade80;
     }
+
     .pwr-slider-thumb {
       position: absolute;
       top: -3px;
@@ -651,6 +698,7 @@
       pointer-events: none;
       display: none;
     }
+
     #relay-compass.visible {
       display: block;
     }
@@ -675,9 +723,11 @@
       gap: 6px;
       text-align: center;
     }
+
     #bonus-hud.visible {
       display: flex;
     }
+
     .bonus-hud-row {
       display: flex;
       justify-content: space-between;
@@ -687,10 +737,12 @@
       font-weight: 700;
       letter-spacing: 0.08em;
     }
+
     #bonus-hud-time.urgent {
       color: #ff4d6d;
       animation: pixelBlink 0.3s steps(2) infinite;
     }
+
     .bonus-hud-track {
       width: 100%;
       height: 8px;
@@ -698,6 +750,7 @@
       border: 2px solid #fde047;
       overflow: hidden;
     }
+
     #bonus-hud-fill {
       height: 100%;
       width: 100%;
@@ -723,19 +776,24 @@
       gap: 5px;
       transition: bottom 0.16s ease, border-color 0.16s ease;
     }
+
     #air-fuel-meter.visible {
       display: flex;
     }
+
     #air-fuel-meter.above-tut {
       bottom: calc(max(18px, env(safe-area-inset-bottom, 18px)) + 84px);
     }
+
     #air-fuel-meter.flying {
       border-color: #fde047;
       box-shadow: 0 0 0 2px #000000, 0 0 16px rgba(56, 189, 248, 0.45);
     }
+
     #air-fuel-meter.low {
       border-color: #ef4444;
     }
+
     .air-fuel-row {
       display: flex;
       justify-content: space-between;
@@ -743,17 +801,21 @@
       font-size: 9px;
       letter-spacing: 0.08em;
     }
+
     .air-fuel-label {
       font-weight: 700;
       color: #7dd3fc;
     }
+
     #air-fuel-val {
       font-weight: 700;
       color: #ffffff;
     }
+
     #air-fuel-meter.low #air-fuel-val {
       color: #f87171;
     }
+
     .air-fuel-track {
       position: relative;
       width: 100%;
@@ -762,11 +824,13 @@
       border: 2px solid #334155;
       overflow: visible;
     }
+
     #air-fuel-fill {
       height: 100%;
       width: 100%;
       background: linear-gradient(90deg, #38bdf8, #4ade80);
     }
+
     #air-fuel-thumb {
       position: absolute;
       top: -3px;
@@ -780,39 +844,78 @@
     }
 
     /* Crystal-Clear OperiusArcade Font Hierarchy (True Bold 700 + Crisp Regular 400, zero blurry stroke!) */
-    .card-title, #toast-title {
+    .card-title,
+    #toast-title {
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       line-height: 1.25;
     }
-    .hud-value, .score-box-value {
+
+    .hud-value,
+    .score-box-value {
       font-weight: 700;
       font-size: 16px !important;
       letter-spacing: 0.06em;
       line-height: 1.15;
     }
+
     .hud-label {
       font-weight: 400;
       font-size: 10px !important;
       letter-spacing: 0.09em;
       text-transform: uppercase;
     }
-    .btn-pixel, .upg-name, #event-banner, #comet-warning, .pixel-popup {
+
+    .btn-pixel,
+    .upg-name,
+    #event-banner,
+    #comet-warning,
+    .pixel-popup {
       font-weight: 700;
       letter-spacing: 0.07em;
       text-transform: uppercase;
     }
-    .btn-pixel { font-size: 13px !important; line-height: 1.3; }
-    .upg-name  { font-size: 12px !important; line-height: 1.35; }
-    .upg-desc, .upgrade-subtitle, .key-tip, #toast-badge, #toast-meta,
-    .score-box-label, .upg-key, .upg-stacks, .upg-chip, .pwr-timer-pill {
+
+    .btn-pixel {
+      font-size: 13px !important;
+      line-height: 1.3;
+    }
+
+    .upg-name {
+      font-size: 12px !important;
+      line-height: 1.35;
+    }
+
+    .upg-desc,
+    .upgrade-subtitle,
+    .key-tip,
+    #toast-badge,
+    #toast-meta,
+    .score-box-label,
+    .upg-key,
+    .upg-stacks,
+    .upg-chip,
+    .pwr-timer-pill {
       font-weight: 400 !important;
       letter-spacing: 0.06em;
     }
-    .upg-desc { font-size: 10px !important; line-height: 1.65 !important; }
-    .upgrade-subtitle, .key-tip, .score-box-label { font-size: 10px !important; line-height: 1.5; }
-    .pwr-timer-pill { font-size: 9px !important; }
+
+    .upg-desc {
+      font-size: 10px !important;
+      line-height: 1.65 !important;
+    }
+
+    .upgrade-subtitle,
+    .key-tip,
+    .score-box-label {
+      font-size: 10px !important;
+      line-height: 1.5;
+    }
+
+    .pwr-timer-pill {
+      font-size: 9px !important;
+    }
 
     /* Compact Event Banner (Snappy Diagonal Boom Reveal!) */
     #event-banner {
@@ -1036,9 +1139,20 @@
     }
 
     @keyframes heartMaxPop {
-      0% { transform: scale(0.3); filter: drop-shadow(0 0 10px #fde047); }
-      55% { transform: scale(1.45); filter: drop-shadow(0 0 12px #ff1a1a); }
-      100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(255, 20, 20, 0.65)); }
+      0% {
+        transform: scale(0.3);
+        filter: drop-shadow(0 0 10px #fde047);
+      }
+
+      55% {
+        transform: scale(1.45);
+        filter: drop-shadow(0 0 12px #ff1a1a);
+      }
+
+      100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 4px rgba(255, 20, 20, 0.65));
+      }
     }
 
     .heart-pip.empty {
@@ -1142,6 +1256,7 @@
     #tutorial-step-modal {
       background: rgba(1, 2, 7, 0.18);
     }
+
     @media (min-width: 920px) {
       #tutorial-step-modal {
         justify-content: flex-end;
@@ -1917,11 +2032,6 @@
         margin-bottom: 10px;
       }
 
-      .launchpad-frame {
-        margin: 0 auto 10px;
-        height: 44px;
-      }
-
       .upgrade-grid {
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
@@ -1932,7 +2042,9 @@
         padding: 8px;
       }
     }
+
   </style>
+  <link rel="stylesheet" href="menu.css" />
 </head>
 
 <body>
@@ -1959,7 +2071,8 @@
   <!-- Clean Minimal Arcade HUD -->
   <div id="hud" class="pixel-panel" aria-live="polite">
     <div class="hud-block">
-      <span class="hud-label" style="color:#ff3b3b;text-shadow:2px 2px 0 #02030a,0 0 8px rgba(255,20,20,0.72);">LIVES <span id="hud-hp-num">5/5</span></span>
+      <span class="hud-label" style="color:#ff3b3b;text-shadow:2px 2px 0 #02030a,0 0 8px rgba(255,20,20,0.72);">LIVES
+        <span id="hud-hp-num">5/5</span></span>
       <div class="pip-row" id="hp-pips"></div>
     </div>
     <div class="hud-divider"></div>
@@ -1986,19 +2099,206 @@
     </div>
   </div>
 
-  <!-- Start Screen (Campaign + Unlockable Endless) -->
-  <div id="start-screen" class="overlay visible">
-    <div class="card pixel-panel">
-      <h1 class="card-title">ORB DRIFT</h1>
-      <div class="launchpad-frame">
-        <canvas id="launchpad-canvas" width="120" height="54"></canvas>
+  <!-- Scenic Full-Bleed Pixel-Art Space Main Menu -->
+  <div id="start-screen" class="overlay visible" role="dialog" aria-label="Orb Drift Main Menu">
+    <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+    <div class="menu-vignette" aria-hidden="true"></div>
+    <div class="menu-shell">
+      <div class="menu-main-col">
+        <header class="menu-brand">
+          <h1 class="menu-logo" aria-label="ORB DRIFT">
+            <span class="logo-word">ORB</span>
+            <span class="logo-emblem" aria-hidden="true">
+              <img src="assets/orb-emblem.png" alt="" draggable="false" />
+            </span>
+            <span class="logo-word">DRIFT</span>
+          </h1>
+          <div class="menu-ribbon">
+            <span>ORBITAL EDITION · SECTOR I–XV</span>
+            <span class="menu-ribbon-spark" aria-hidden="true"></span>
+          </div>
+        </header>
+
+        <nav class="menu-nav" id="main-menu-nav" aria-label="Main Menu">
+          <button id="play-btn" class="menu-item is-selected" type="button" data-menu-idx="0">
+            <span class="menu-item-label">PLAY CAMPAIGN</span>
+          </button>
+          <button id="menu-continue-btn" class="menu-item menu-continue" type="button" data-menu-idx="1"
+            style="display:none;">
+            <span class="menu-badge" id="menu-continue-badge">L6</span>
+            <span class="menu-item-label" id="menu-continue-label">CONTINUE SECTOR 2</span>
+          </button>
+          <button id="endless-btn" class="menu-item is-locked" type="button" data-menu-idx="2" disabled>
+            <span class="menu-badge" id="endless-badge">CLEAR L15</span>
+            <span class="menu-item-label">ENDLESS MODE</span>
+          </button>
+          <button id="menu-settings-btn" class="menu-item" type="button" data-menu-idx="3">
+            <span class="menu-item-label">SETTINGS</span>
+          </button>
+          <button id="menu-howto-btn" class="menu-item" type="button" data-menu-idx="4">
+            <span class="menu-item-label">HOW TO PLAY</span>
+          </button>
+        </nav>
       </div>
-      <div class="mode-actions">
-        <button id="play-btn" class="btn-pixel" type="button">► CAMPAIGN</button>
-        <button id="endless-btn" class="btn-pixel btn-cyan btn-locked" type="button" disabled>🔒 ENDLESS (CLEAR
-          L15)</button>
+
+      <footer class="menu-footer">
+        <div class="menu-meta" id="menu-meta">ORB DRIFT v1.0 · BEST 0</div>
+        <div class="menu-tip key-tip" id="menu-tip">WASD / ARROWS TO FLY · HOLD SPACE TO GLIDE · M MUTE</div>
+        <div class="menu-corner-actions">
+          <button id="menu-fullscreen-btn" class="menu-icon-btn" type="button" aria-label="Toggle Fullscreen"
+            title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 4v-4h2v6h-6v-2h4z" />
+            </svg>
+          </button>
+          <button id="menu-mute-btn" class="menu-icon-btn" type="button" aria-label="Toggle audio mute"
+            title="Mute (M)">
+            <svg id="menu-sound-on" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M3 9h4l5-5v16l-5-5H3V9zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4zm2.5 0c0 3.2-1.8 6-4.5 7.4v-2.2c1.5-1.1 2.5-3 2.5-5.2s-1-4.1-2.5-5.2V4.6c2.7 1.4 4.5 4.2 4.5 7.4z" />
+            </svg>
+            <svg id="menu-sound-off" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+              <path
+                d="M3 9h4l5-5v16l-5-5H3V9zm13 1l2 2 2-2 1.5 1.5L19.5 13.5l2 2L20 17l-2-2-2 2-1.5-1.5 2-2-2-2L16 10z" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Main Menu Settings Modal (Synced with Pause Screen Audio & Graphics Settings) -->
+  <div id="menu-settings-modal" class="menu-modal" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="menu-modal-panel">
+      <div class="menu-modal-header">
+        <h2 class="menu-modal-title">SETTINGS</h2>
+        <button id="menu-settings-close" class="menu-modal-close" type="button" aria-label="Close Settings">✕</button>
       </div>
-      <div class="key-tip">WASD · HOLD SPACE GLIDE · M MUTE</div>
+
+      <div class="space-opt-group">
+        <div class="space-opt-title">AUDIO</div>
+        <div class="setting-row">
+          <span>MUSIC</span>
+          <div class="setting-slider-wrap">
+            <input id="mm-music-vol" class="pixel-range" type="range" min="0" max="100" step="5" value="75" />
+            <span id="mm-music-val" class="setting-val">75%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>SFX</span>
+          <div class="setting-slider-wrap">
+            <input id="mm-sfx-vol" class="pixel-range" type="range" min="0" max="100" step="5" value="80" />
+            <span id="mm-sfx-val" class="setting-val">80%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>MUTE ALL</span>
+          <div class="seg-group">
+            <button id="mm-mute-off" class="seg-btn active" type="button">SOUND ON</button>
+            <button id="mm-mute-on" class="seg-btn" type="button">MUTED</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-opt-group">
+        <div class="space-opt-title">GRAPHICS &amp; PERFORMANCE</div>
+        <div class="setting-row">
+          <span>QUALITY</span>
+          <div class="seg-group">
+            <button class="seg-btn" data-gfx-preset="low" type="button">LOW</button>
+            <button class="seg-btn" data-gfx-preset="med" type="button">MED</button>
+            <button class="seg-btn active" data-gfx-preset="high" type="button">HIGH</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>RESOLUTION</span>
+          <div class="seg-group" style="flex-wrap:wrap;justify-content:flex-end;">
+            <button class="seg-btn active" data-gfx-res="auto" type="button">AUTO</button>
+            <button class="seg-btn" data-gfx-res="1280x720" type="button">720P</button>
+            <button class="seg-btn" data-gfx-res="1600x900" type="button">900P</button>
+            <button class="seg-btn" data-gfx-res="1920x1080" type="button">1920×1080</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>TEXTURES</span>
+          <div class="seg-group">
+            <button class="seg-btn" data-gfx-tex="low" type="button">FLAT</button>
+            <button class="seg-btn active" data-gfx-tex="high" type="button">HIGH</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>SHADOWS</span>
+          <div class="seg-group">
+            <button class="seg-btn" data-gfx-shd="off" type="button">OFF</button>
+            <button class="seg-btn active" data-gfx-shd="on" type="button">ON</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>PARTICLES</span>
+          <div class="seg-group">
+            <button class="seg-btn" data-gfx-ptc="low" type="button">LOW</button>
+            <button class="seg-btn" data-gfx-ptc="med" type="button">MED</button>
+            <button class="seg-btn active" data-gfx-ptc="high" type="button">HIGH</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>SHAKE</span>
+          <div class="seg-group">
+            <button class="seg-btn" data-gfx-shk="off" type="button">OFF</button>
+            <button class="seg-btn active" data-gfx-shk="on" type="button">ON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-modal-foot">
+        <button id="menu-settings-done" class="btn-pixel btn-sm" type="button">✓ DONE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu How to Play Modal -->
+  <div id="menu-howto-modal" class="menu-modal" role="dialog" aria-modal="true" aria-label="How to Play">
+    <div class="menu-modal-panel">
+      <div class="menu-modal-header">
+        <h2 class="menu-modal-title">HOW TO PLAY</h2>
+        <button id="menu-howto-close" class="menu-modal-close" type="button" aria-label="Close How to Play">✕</button>
+      </div>
+
+      <div class="howto-grid">
+        <div class="howto-card">
+          <h3>DESKTOP CONTROLS</h3>
+          <p>
+            <span class="howto-pill">WASD</span> or <span class="howto-pill">ARROWS</span> steer.<br />
+            Hold <span class="howto-pill">SPACE</span> to lift off &amp; glide.<br />
+            <span class="howto-pill">ESC</span> pause · <span class="howto-pill">M</span> mute.
+          </p>
+        </div>
+        <div class="howto-card">
+          <h3>MOBILE CONTROLS</h3>
+          <p>
+            Drag anywhere to steer your shuttle.<br />
+            Tap or hold <span class="howto-pill">FLY</span> to climb over hazards &amp; snatch Sky Orbs!
+          </p>
+        </div>
+        <div class="howto-card">
+          <h3>ORBS &amp; COMBOS</h3>
+          <p>
+            Grab gold Orbs &amp; Sky Orbs to hit each sector goal. Chain pickups fast to boost speed &amp; score
+            multipliers!
+          </p>
+        </div>
+        <div class="howto-card">
+          <h3>HAZARDS &amp; UPGRADES</h3>
+          <p>
+            Dodge crimson mines, comets &amp; lasers. Grab cyan Shields, red Hearts &amp; warp portals. Clear L15 to
+            unlock Endless!
+          </p>
+        </div>
+      </div>
+
+      <div class="menu-modal-foot">
+        <button id="menu-howto-done" class="btn-pixel btn-sm" type="button">► GOT IT</button>
+      </div>
     </div>
   </div>
 
@@ -2043,6 +2343,7 @@
       <div class="upgrade-icons-row" id="gameover-upgrades"></div>
       <div class="mode-actions">
         <button id="replay-btn" class="btn-pixel" type="button">► RETRY</button>
+        <button id="gameover-menu-btn" class="btn-pixel btn-secondary btn-sm" type="button">⌂ MAIN MENU</button>
       </div>
       <div class="checkpoint-row" id="checkpoint-row"></div>
     </div>
@@ -2081,6 +2382,7 @@
       <div class="mode-actions">
         <button id="victory-endless-btn" class="btn-pixel btn-cyan" type="button">► PLAY ENDLESS</button>
         <button id="victory-replay-btn" class="btn-pixel btn-secondary" type="button">↺ NEW CAMPAIGN</button>
+        <button id="victory-menu-btn" class="btn-pixel btn-secondary btn-sm" type="button">⌂ MAIN MENU</button>
       </div>
     </div>
   </div>
@@ -2134,6 +2436,15 @@
           </div>
         </div>
         <div class="setting-row">
+          <span>RESOLUTION</span>
+          <div class="seg-group" style="flex-wrap:wrap;justify-content:flex-end;">
+            <button class="seg-btn active" data-gfx-res="auto" type="button">AUTO</button>
+            <button class="seg-btn" data-gfx-res="1280x720" type="button">720P</button>
+            <button class="seg-btn" data-gfx-res="1600x900" type="button">900P</button>
+            <button class="seg-btn" data-gfx-res="1920x1080" type="button">1920×1080</button>
+          </div>
+        </div>
+        <div class="setting-row">
           <span>TEXTURES</span>
           <div class="seg-group">
             <button class="seg-btn" data-gfx-tex="low" type="button">FLAT</button>
@@ -2173,7 +2484,8 @@
       <h2 class="card-title">TUTORIAL?</h2>
       <div class="tut-body">
         WANT AN ON-SCREEN GUIDED TUTORIAL FOR LEVEL 1?
-        <div class="tut-goal-line">WE WILL PAUSE AT EACH STEP TO GUIDE YOU THROUGH STEERING, FLYING, COMBOS &amp; HAZARDS.</div>
+        <div class="tut-goal-line">WE WILL PAUSE AT EACH STEP TO GUIDE YOU THROUGH STEERING, FLYING, COMBOS &amp;
+          HAZARDS.</div>
       </div>
       <div class="tut-actions">
         <button id="tut-yes-btn" class="btn-pixel" type="button">► YES, GUIDE ME</button>
@@ -2270,6 +2582,7 @@
   <script src="vendor/three.min.js"></script>
   <!-- High-Contrast Separate Rocket Sprite Sheet (global SHIP_IMAGE) -->
   <script src="ship-data.js"></script>
+  <script src="menu-scene.js"></script>
 
   <script>
     (function () {
@@ -2660,7 +2973,7 @@
             const data = noiseBuf.getChannelData(0);
             for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
           }
-          if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+          if (ctx.state === 'suspended') ctx.resume().catch(function () { });
           return ctx;
         }
 
@@ -3403,61 +3716,14 @@
         return makePixelTex(c);
       }
 
-      // Start Screen Launchpad Diorama (Image 1 Space Navy + Crimson Sky + Separate Cream-Gold Rocket!)
-      const launchCanvas = document.getElementById('launchpad-canvas');
-      const launchCtx = launchCanvas.getContext('2d');
-      const launchSteam = [];
-      for (let i = 0; i < 16; i++) launchSteam.push({ vx: ((i % 2 === 0 ? -1 : 1) * (4 + (i % 4) * 2)), vy: -(3 + (i % 3) * 2), life: i / 16 });
-
-      function renderLaunchpadBanner(t) {
-        const ctx = launchCtx, W = 120, H = 54;
-        const sky = ['#050b1a', '#0a1936', '#163e7a', '#3d1532', '#6b0f1a'];
-        for (let i = 0; i < sky.length; i++) { ctx.fillStyle = sky[i]; ctx.fillRect(0, i * 11, W, 12); }
-        // Twinkling Image 2 stars + tiny shooting comet
-        for (let i = 0; i < 20; i++) {
-          if (Math.floor(t * 4 + i) % 3 !== 0) {
-            ctx.fillStyle = i % 3 === 0 ? '#cf3452' : '#c4e0ec';
-            ctx.fillRect((i * 23 + 7) % W, (i * 13 + 3) % 32, 1, 1);
-          }
-        }
-        const cx = Math.floor((W - ((t * 28) % (W + 30))) + 10), cy = Math.floor(((t * 14) % 34));
-        ctx.fillStyle = '#c4e0ec'; ctx.fillRect(cx, cy, 2, 2);
-        ctx.fillStyle = '#5ec8ff'; ctx.fillRect(cx + 3, cy - 2, 1, 1); ctx.fillRect(cx + 6, cy - 4, 1, 1);
-
-        ctx.fillStyle = '#0a1936'; ctx.fillRect(0, 43, W, 12);
-        ctx.fillStyle = '#163e7a'; ctx.fillRect(26, 43, 46, 3);
-        ctx.fillStyle = '#ffd166'; for (let rx = 28; rx < 70; rx += 6) ctx.fillRect(rx, 46, 3, 1);
-
-        // Launch Tower
-        ctx.fillStyle = '#060d1f'; ctx.fillRect(62, 9, 14, 34);
-        ctx.fillStyle = '#c8c4a6'; ctx.fillRect(63, 10, 12, 32);
-        ctx.fillStyle = '#1d2b45'; for (let gy = 12; gy < 40; gy += 4) ctx.fillRect(65, gy, 8, 2);
-        ctx.fillStyle = '#cf3452'; ctx.fillRect(72, 16, 2, 12);
-        ctx.fillStyle = Math.floor(t * 5) % 2 === 0 ? '#ffd166' : '#cf3452'; ctx.fillRect(68, 7, 2, 2);
-
-        // Separate Cream-Gold & Plum Rocket on the pad
-        const vib = Math.floor(t * 10) % 2 === 0 ? 0 : -1, sx = 46, sy = 8 + vib;
-        ctx.fillStyle = '#060d1f'; ctx.fillRect(sx - 1, sy, 10, 32);
-        ctx.fillStyle = '#fff2c6'; ctx.fillRect(sx, sy + 1, 8, 30);
-        ctx.fillStyle = '#8d3b5e'; ctx.fillRect(sx + 5, sy + 2, 2, 28);
-        ctx.fillStyle = '#7f9a98'; ctx.fillRect(sx - 3, sy + 9, 3, 21); ctx.fillRect(sx + 8, sy + 9, 3, 21);
-        ctx.fillStyle = '#060d1f'; ctx.fillRect(sx + 1, sy + 11, 6, 21); ctx.fillRect(sx - 5, sy + 23, 18, 8);
-        ctx.fillStyle = '#fff2c6'; ctx.fillRect(sx + 2, sy + 12, 4, 19);
-        ctx.fillStyle = '#8d3b5e'; ctx.fillRect(sx - 4, sy + 24, 16, 6);
-        ctx.fillStyle = '#f5d99b'; ctx.fillRect(sx - 2, sy + 25, 12, 4);
-        ctx.fillStyle = '#060d1f'; ctx.fillRect(sx + 2, sy + 14, 4, 3);
-        ctx.fillStyle = '#c4e0ec'; ctx.fillRect(sx + 3, sy + 15, 2, 1);
-
-        const fh = 2 + (Math.floor(t * 14) % 3);
-        ctx.fillStyle = '#ff9e40'; ctx.fillRect(sx + 2, sy + 31, 4, fh);
-        ctx.fillStyle = '#fff2c6'; ctx.fillRect(sx + 3, sy + 31, 2, Math.max(1, fh - 1));
-
-        for (let i = 0; i < launchSteam.length; i++) {
-          const p = launchSteam[i], ph = (p.life + t * 0.78) % 1;
-          ctx.fillStyle = ph < 0.35 ? '#fff2c6' : (ph < 0.7 ? '#ffd166' : '#cf3452');
-          ctx.fillRect(Math.floor(49 + p.vx * ph * 2.4), Math.floor(42 + p.vy * ph * 0.9), ph < 0.5 ? 3 : 2, ph < 0.5 ? 3 : 2);
-        }
-      }
+      const _menuSceneApi = window.createOrbDriftMenuScene({
+        getPhase: function () { try { return gameState.phase; } catch (_) { return 'start'; } },
+        getResolution: function () { try { return userOptions.resolution || 'auto'; } catch (_) { return 'auto'; } },
+        onAstronautTapSfx: function (n) { try { if (SFX && SFX.orb) SFX.orb(n); } catch (_) { } }
+      });
+      const rebuildMenuSceneLayout = _menuSceneApi.rebuildMenuSceneLayout;
+      const renderMainMenuScene = _menuSceneApi.renderMainMenuScene;
+      const renderLaunchpadBanner = _menuSceneApi.renderLaunchpadBanner;
 
       function randomRange(min, max) { return min + Math.random() * (max - min); }
 
@@ -3470,18 +3736,22 @@
 
       // User-configurable Graphics & Audio Settings (Default = HIGH max quality & performance!)
       const userOptions = {
-        preset: 'high',     // 'low' | 'med' | 'high'
-        textures: 'high',   // 'low' | 'high'
+        preset: 'high',       // 'low' | 'med' | 'high'
+        resolution: 'auto',   // 'auto' | '1280x720' | '1600x900' | '1920x1080'
+        textures: 'high',     // 'low' | 'high'
         shadows: true,
-        particles: 'high',  // 'low' | 'med' | 'high'
+        particles: 'high',    // 'low' | 'med' | 'high'
         shake: true,
-        musicVol: 75,       // 0..100
-        sfxVol: 80          // 0..100
+        musicVol: 75,         // 0..100
+        sfxVol: 80            // 0..100
       };
       try {
         const saved = JSON.parse(localStorage.getItem('orb_drift_settings_v1') || 'null');
         if (saved && typeof saved === 'object') {
           if (saved.preset) userOptions.preset = saved.preset;
+          if (saved.resolution && ['auto', '1280x720', '1600x900', '1920x1080'].indexOf(saved.resolution) !== -1) {
+            userOptions.resolution = saved.resolution;
+          }
           if (saved.textures) userOptions.textures = saved.textures;
           if (typeof saved.shadows === 'boolean') userOptions.shadows = saved.shadows;
           if (saved.particles) userOptions.particles = saved.particles;
@@ -3510,15 +3780,31 @@
       renderer.shadowMap.enabled = !!userOptions.shadows;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-      let lastResW = 0, lastResH = 0;
+      let lastResW = 0, lastResH = 0, lastResMode = '';
       function applyPixelResolution(force) {
-        const w = Math.max(320, Math.round(window.innerWidth));
-        const h = Math.max(200, Math.round(window.innerHeight));
-        if (!force && Math.abs(w - lastResW) < 4 && Math.abs(h - lastResH) < 4) return;
-        lastResW = w;
-        lastResH = h;
-        renderer.setPixelRatio(getTargetDpr());
-        renderer.setSize(w, h, false);
+        const vw = Math.max(320, Math.round(window.innerWidth));
+        const vh = Math.max(200, Math.round(window.innerHeight));
+        const mode = userOptions.resolution || 'auto';
+        let targetW = vw;
+        let targetH = vh;
+        let targetDpr = getTargetDpr();
+
+        if (mode === '1920x1080' || mode === '1600x900' || mode === '1280x720') {
+          const parts = mode.split('x');
+          const rw = parseInt(parts[0], 10) || 1920;
+          const rh = parseInt(parts[1], 10) || 1080;
+          const isPortrait = vh > vw;
+          targetW = isPortrait ? rh : rw;
+          targetH = isPortrait ? rw : rh;
+          targetDpr = 1;
+        }
+
+        if (!force && mode === lastResMode && Math.abs(targetW - lastResW) < 4 && Math.abs(targetH - lastResH) < 4) return;
+        lastResW = targetW;
+        lastResH = targetH;
+        lastResMode = mode;
+        renderer.setPixelRatio(targetDpr);
+        renderer.setSize(targetW, targetH, false);
       }
       applyPixelResolution(true);
 
@@ -3850,27 +4136,41 @@
 
       const bgAstronauts = [];
       const astroSpecs = [
-        { visor: '#38bdf8', accent: '#f59e0b', x: -34, y: 2, z: -50, vx: 1.45, vy: 0.24, spin: 0.14, sc: 4.5 },
-        { visor: '#fde047', accent: '#38bdf8', x: 32, y: -6, z: -56, vx: -1.25, vy: -0.20, spin: -0.12, sc: 4.2 },
-        { visor: '#f472b6', accent: '#4ade80', x: 4, y: 7, z: -64, vx: 1.05, vy: -0.15, spin: 0.10, sc: 3.8 }
+        { visor: '#38bdf8', accent: '#f59e0b', png: 'assets/astro-blue.png', x: -34, y: 2, z: -50, vx: 1.45, vy: 0.24, spin: 0.14, sc: 5.4 },
+        { visor: '#fde047', accent: '#38bdf8', png: 'assets/astro-gold.png', x: 32, y: -6, z: -56, vx: -1.25, vy: -0.20, spin: -0.12, sc: 5.0 },
+        { visor: '#f472b6', accent: '#4ade80', png: 'assets/astro-rose.png', x: 4, y: 7, z: -64, vx: 1.05, vy: -0.15, spin: 0.10, sc: 4.6 }
       ];
+      const astroTexLoader = new THREE.TextureLoader();
       const astroCount = IS_MOBILE ? 2 : 3;
       for (let i = 0; i < astroCount; i++) {
         const spec = astroSpecs[i];
         const texA = createPixelAstronautTexture(spec.visor, spec.accent, false);
         const texB = createPixelAstronautTexture(spec.visor, spec.accent, true);
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: texA, color: '#ffffff', transparent: true, opacity: 0.94, fog: false, depthWrite: false
+          map: texA, color: '#ffffff', transparent: true, opacity: 0.96, fog: false, depthWrite: false
         }));
-        sp.scale.set(spec.sc, spec.sc * (32 / 24), 1);
+        sp.scale.set(spec.sc, spec.sc * (128 / 112), 1);
         sp.position.set(spec.x, spec.y, spec.z);
         scene.add(sp);
-        bgAstronauts.push({
-          sprite: sp, texA: texA, texB: texB, waveUp: false, waveTimer: randomRange(0.2, 0.7),
+        const astroObj = {
+          sprite: sp, texA: texA, texB: texB, sheetTex: null, waveFrame: 0, waveUp: false, waveTimer: randomRange(0.2, 0.7),
           x: spec.x, y: spec.y, baseY: spec.y, z: spec.z,
           vx: spec.vx, vy: spec.vy, spin: spec.spin,
           phase: i * 2.1, puffTimer: randomRange(0.4, 1.4)
+        };
+        astroTexLoader.load(spec.png, function (loadedTex) {
+          loadedTex.magFilter = THREE.NearestFilter;
+          loadedTex.minFilter = THREE.NearestFilter;
+          loadedTex.generateMipmaps = false;
+          loadedTex.encoding = THREE.sRGBEncoding;
+          loadedTex.repeat.set(1 / 3, 1);
+          loadedTex.offset.set(0, 0);
+          loadedTex.needsUpdate = true;
+          astroObj.sheetTex = loadedTex;
+          astroObj.sprite.material.map = loadedTex;
+          astroObj.sprite.material.needsUpdate = true;
         });
+        bgAstronauts.push(astroObj);
       }
 
       function spawnBgShipExplosion(x, y, z) {
@@ -4407,7 +4707,7 @@
         const targetLandscape2 = lvl >= 4 ? Math.min(1.0, (lvl - 3) * 0.45) : 0.0;
         const targetLandscape3 = lvl >= 8 ? Math.min(1.0, (lvl - 7) * 0.45) : 0.0;
         currentStormIntensity += (targetLandscape2 - currentStormIntensity) * Math.min(1, dt * 1.4);
-        currentVoidIntensity  += (targetLandscape3 - currentVoidIntensity)  * Math.min(1, dt * 1.4);
+        currentVoidIntensity += (targetLandscape3 - currentVoidIntensity) * Math.min(1, dt * 1.4);
         const s = currentStormIntensity;
         const v = currentVoidIntensity;
 
@@ -4545,12 +4845,12 @@
          10B. STAGE POWERUPS (DISTINCT 3D SILHOUETTES + RARE NOVA SHIP WIPE!)
          ===================================================================== */
       const POWERUP_TYPES = [
-        { id: 'prism',     label: 'NEON PRISM!',        color: '#8b5cf6', ring: '#38bdf8' },
-        { id: 'shield',    label: 'SHIELD +1!',         color: '#38bdf8', ring: '#e0fbff' },
-        { id: 'overdrive', label: 'MAGNET 2X!',         color: '#ef4444', ring: '#c084fc' },
-        { id: 'repair',    label: 'HEART +1 ♥!',        color: '#ff1414', ring: '#ff4d4d' },
-        { id: 'maxHeart',  label: 'MAX LIVES +1 ♥+!',   color: '#ff1414', ring: '#fde047' },
-        { id: 'nova',      label: '★ NOVA WIPE!',       color: '#fde047', ring: '#38bdf8', rare: true }
+        { id: 'prism', label: 'NEON PRISM!', color: '#8b5cf6', ring: '#38bdf8' },
+        { id: 'shield', label: 'SHIELD +1!', color: '#38bdf8', ring: '#e0fbff' },
+        { id: 'overdrive', label: 'MAGNET 2X!', color: '#ef4444', ring: '#c084fc' },
+        { id: 'repair', label: 'HEART +1 ♥!', color: '#ff1414', ring: '#ff4d4d' },
+        { id: 'maxHeart', label: 'MAX LIVES +1 ♥+!', color: '#ff1414', ring: '#fde047' },
+        { id: 'nova', label: '★ NOVA WIPE!', color: '#fde047', ring: '#38bdf8', rare: true }
       ];
       // Gorgeous Neon Purplish-Blueish Prism Trail Palette!
       const RAINBOW_TRAIL_COLORS = ['#38bdf8', '#60a5fa', '#818cf8', '#a855f7', '#c084fc', '#e879f9'];
@@ -7709,12 +8009,18 @@
           ast.y = ast.baseY + Math.sin(elapsed * 0.9 + ast.phase) * 1.3;
           ast.sprite.position.set(ast.x, ast.y, ast.z);
           ast.sprite.material.rotation = Math.sin(elapsed * 0.45 + ast.phase) * 0.28 + Math.sin(elapsed * 0.18 + ast.phase) * 0.15;
-          // Gentle friendly hand wave animation!
+          // Gentle friendly 3-frame high-bit hand wave animation!
           ast.waveTimer -= dt;
           if (ast.waveTimer <= 0) {
-            ast.waveUp = !ast.waveUp;
-            ast.sprite.material.map = ast.waveUp ? ast.texB : ast.texA;
-            ast.waveTimer = ast.waveUp ? 0.38 : randomRange(0.42, 0.72);
+            if (ast.sheetTex) {
+              ast.waveFrame = (ast.waveFrame + 1) % 3;
+              ast.sheetTex.offset.x = ast.waveFrame / 3;
+              ast.waveTimer = ast.waveFrame === 0 ? randomRange(1.2, 2.2) : 0.34;
+            } else {
+              ast.waveUp = !ast.waveUp;
+              ast.sprite.material.map = ast.waveUp ? ast.texB : ast.texA;
+              ast.waveTimer = ast.waveUp ? 0.38 : randomRange(0.42, 0.72);
+            }
           }
           ast.puffTimer -= dt;
           if (ast.puffTimer <= 0) {
@@ -8054,6 +8360,12 @@
         iconSoundOn.style.display = musicState.muted ? 'none' : 'block';
         iconSoundOff.style.display = musicState.muted ? 'block' : 'none';
         muteBtn.classList.toggle('muted', musicState.muted);
+        const mmOn = document.getElementById('menu-sound-on');
+        const mmOff = document.getElementById('menu-sound-off');
+        const mmBtn = document.getElementById('menu-mute-btn');
+        if (mmOn) mmOn.style.display = musicState.muted ? 'none' : 'block';
+        if (mmOff) mmOff.style.display = musicState.muted ? 'block' : 'none';
+        if (mmBtn) mmBtn.classList.toggle('muted', musicState.muted);
       }
 
       function startAudioIfNeeded() {
@@ -8068,6 +8380,7 @@
         SFX.setMuted(musicState.muted);
         syncBgmPlayback();
         updateMuteIcon();
+        if (typeof applyAudioSettings === 'function') applyAudioSettings();
       }
 
       muteBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleMute(); });
@@ -8097,11 +8410,18 @@
       const touchRing = document.getElementById('touch-ring');
       const touchKnob = document.getElementById('touch-knob');
       const IS_TOUCH_DEVICE = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || IS_MOBILE;
-      if (IS_TOUCH_DEVICE) {
-        jumpBtn.style.display = 'flex';
-        const kt = document.querySelector('#start-screen .key-tip');
-        if (kt) kt.textContent = 'DRAG TO STEER · HOLD FLY TO CLIMB';
+      function updateMenuControlTip() {
+        const kt = document.getElementById('menu-tip');
+        if (!kt) return;
+        const isCoarseOrSmall = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || Math.min(window.innerWidth, window.innerHeight) < 540;
+        kt.textContent = isCoarseOrSmall
+          ? 'DRAG TO STEER · HOLD FLY TO CLIMB & GLIDE'
+          : 'WASD / ARROWS TO FLY · HOLD SPACE TO GLIDE · M MUTE';
       }
+      if (IS_TOUCH_DEVICE) {
+        jumpBtn.style.display = 'none';
+      }
+      updateMenuControlTip();
 
       function triggerHaptic(ms) {
         if (IS_TOUCH_DEVICE && navigator.vibrate) {
@@ -8166,11 +8486,24 @@
 
         if (code === 'Escape') {
           e.preventDefault();
+          if (gameState.phase === 'start' && closeAnyMainMenuModal()) return;
           if (gameState.phase === 'playing' || gameState.phase === 'levelTransition') pauseGame();
           else if (gameState.phase === 'paused' && !isUiLocked()) resumeGame();
           return;
         }
         if (gameState.phase === 'paused') return;
+
+        if (gameState.phase === 'start') {
+          if (isMainMenuModalOpen()) return;
+          if (code === 'ArrowDown' || code === 'KeyS') { e.preventDefault(); moveMainMenuSelection(1); return; }
+          if (code === 'ArrowUp' || code === 'KeyW') { e.preventDefault(); moveMainMenuSelection(-1); return; }
+          if (code === 'Space' || code === 'Enter') {
+            e.preventDefault();
+            if (!isUiLocked()) activateSelectedMainMenuItem();
+            return;
+          }
+          return;
+        }
 
         if (gameState.phase === 'tutorialPrompt') {
           if (!isUiLocked()) {
@@ -8197,11 +8530,6 @@
           return;
         }
 
-        if (gameState.phase === 'start' && (code === 'Space' || code === 'Enter')) {
-          e.preventDefault();
-          if (!isUiLocked()) requestCampaignStart();
-          return;
-        }
         if (gameState.phase === 'gameover' && (code === 'Space' || code === 'Enter')) {
           e.preventDefault();
           if (!isUiLocked()) startGame(gameState.mode, gameState.mode === 'endless' ? 16 : 1, false);
@@ -8332,7 +8660,29 @@
       const dimArenaMaskEl = document.getElementById('dim-arena-mask');
 
       const playBtnEl = document.getElementById('play-btn');
+      const menuContinueBtnEl = document.getElementById('menu-continue-btn');
+      const menuContinueBadgeEl = document.getElementById('menu-continue-badge');
+      const menuContinueLabelEl = document.getElementById('menu-continue-label');
       const endlessBtnEl = document.getElementById('endless-btn');
+      const endlessBadgeEl = document.getElementById('endless-badge');
+      const menuSettingsBtnEl = document.getElementById('menu-settings-btn');
+      const menuHowtoBtnEl = document.getElementById('menu-howto-btn');
+      const menuMetaEl = document.getElementById('menu-meta');
+      const menuFullscreenBtnEl = document.getElementById('menu-fullscreen-btn');
+      const menuSettingsModalEl = document.getElementById('menu-settings-modal');
+      const menuSettingsCloseEl = document.getElementById('menu-settings-close');
+      const menuSettingsDoneEl = document.getElementById('menu-settings-done');
+      const menuHowtoModalEl = document.getElementById('menu-howto-modal');
+      const menuHowtoCloseEl = document.getElementById('menu-howto-close');
+      const menuHowtoDoneEl = document.getElementById('menu-howto-done');
+      const mmMusicVolEl = document.getElementById('mm-music-vol');
+      const mmMusicValEl = document.getElementById('mm-music-val');
+      const mmSfxVolEl = document.getElementById('mm-sfx-vol');
+      const mmSfxValEl = document.getElementById('mm-sfx-val');
+      const mmMuteOffEl = document.getElementById('mm-mute-off');
+      const mmMuteOnEl = document.getElementById('mm-mute-on');
+      const gameoverMenuBtnEl = document.getElementById('gameover-menu-btn');
+      const victoryMenuBtnEl = document.getElementById('victory-menu-btn');
       const replayBtnEl = document.getElementById('replay-btn');
       const pauseBtnEl = document.getElementById('pause-btn');
       const pauseScreenEl = document.getElementById('pause-screen');
@@ -8346,6 +8696,77 @@
       const optMuteOffEl = document.getElementById('opt-mute-off');
       const optMuteOnEl = document.getElementById('opt-mute-on');
 
+      const mainMenuItems = [playBtnEl, menuContinueBtnEl, endlessBtnEl, menuSettingsBtnEl, menuHowtoBtnEl].filter(Boolean);
+      let mainMenuSelectedIdx = 0;
+
+      function getSelectableMenuItems() {
+        return mainMenuItems.filter(function (el) {
+          return el && el.style.display !== 'none' && !el.disabled;
+        });
+      }
+
+      function syncMainMenuSelection(targetEl) {
+        const selectable = getSelectableMenuItems();
+        if (targetEl) {
+          const idx = selectable.indexOf(targetEl);
+          if (idx !== -1) mainMenuSelectedIdx = idx;
+        }
+        if (mainMenuSelectedIdx >= selectable.length) mainMenuSelectedIdx = 0;
+        for (let i = 0; i < mainMenuItems.length; i++) {
+          mainMenuItems[i].classList.toggle('is-selected', mainMenuItems[i] === selectable[mainMenuSelectedIdx]);
+        }
+      }
+
+      function moveMainMenuSelection(dir) {
+        const selectable = getSelectableMenuItems();
+        if (selectable.length === 0) return;
+        mainMenuSelectedIdx = (mainMenuSelectedIdx + dir + selectable.length) % selectable.length;
+        syncMainMenuSelection();
+        if (SFX && SFX.orb) SFX.orb(1);
+      }
+
+      function activateSelectedMainMenuItem() {
+        const selectable = getSelectableMenuItems();
+        const active = selectable[mainMenuSelectedIdx] || playBtnEl;
+        if (active) active.click();
+      }
+
+      function isMainMenuModalOpen() {
+        return (menuSettingsModalEl && menuSettingsModalEl.classList.contains('visible')) ||
+          (menuHowtoModalEl && menuHowtoModalEl.classList.contains('visible'));
+      }
+
+      function closeAnyMainMenuModal() {
+        let closed = false;
+        if (menuSettingsModalEl && menuSettingsModalEl.classList.contains('visible')) {
+          menuSettingsModalEl.classList.remove('visible');
+          closed = true;
+        }
+        if (menuHowtoModalEl && menuHowtoModalEl.classList.contains('visible')) {
+          menuHowtoModalEl.classList.remove('visible');
+          closed = true;
+        }
+        return closed;
+      }
+
+      function setMainMenuActiveClass(isOnMenu) {
+        document.body.classList.toggle('on-main-menu', !!isOnMenu);
+        if (IS_TOUCH_DEVICE && jumpBtn) {
+          jumpBtn.style.display = isOnMenu ? 'none' : 'flex';
+        }
+      }
+
+      for (let i = 0; i < mainMenuItems.length; i++) {
+        (function (btn) {
+          btn.addEventListener('pointerenter', function () {
+            if (!btn.disabled) syncMainMenuSelection(btn);
+          });
+          btn.addEventListener('focus', function () {
+            if (!btn.disabled) syncMainMenuSelection(btn);
+          });
+        })(mainMenuItems[i]);
+      }
+
       function applyAudioSettings() {
         const mNorm = userOptions.musicVol / 100;
         const sNorm = userOptions.sfxVol / 100;
@@ -8358,6 +8779,12 @@
         if (optSfxValEl) optSfxValEl.textContent = userOptions.sfxVol + '%';
         if (optMuteOffEl) optMuteOffEl.classList.toggle('active', !musicState.muted);
         if (optMuteOnEl) optMuteOnEl.classList.toggle('active', !!musicState.muted);
+        if (mmMusicVolEl) mmMusicVolEl.value = String(userOptions.musicVol);
+        if (mmMusicValEl) mmMusicValEl.textContent = userOptions.musicVol + '%';
+        if (mmSfxVolEl) mmSfxVolEl.value = String(userOptions.sfxVol);
+        if (mmSfxValEl) mmSfxValEl.textContent = userOptions.sfxVol + '%';
+        if (mmMuteOffEl) mmMuteOffEl.classList.toggle('active', !musicState.muted);
+        if (mmMuteOnEl) mmMuteOnEl.classList.toggle('active', !!musicState.muted);
       }
 
       function applyGraphicsSettings() {
@@ -8390,10 +8817,16 @@
           bgAstronauts[i].sprite.visible = userOptions.preset !== 'low';
         }
 
-        // Sync Pause Menu button highlights
+        // Sync Pause & Main Menu button highlights
         document.querySelectorAll('[data-gfx-preset]').forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-gfx-preset') === userOptions.preset);
         });
+        document.querySelectorAll('[data-gfx-res]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-gfx-res') === (userOptions.resolution || 'auto'));
+        });
+        if (typeof gameState !== 'undefined' && gameState.phase === 'start') {
+          rebuildMenuSceneLayout();
+        }
         document.querySelectorAll('[data-gfx-tex]').forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-gfx-tex') === userOptions.textures);
         });
@@ -8464,8 +8897,11 @@
 
         musicState.paused = true;
         syncBgmPlayback();
+        closeAnyMainMenuModal();
         refreshStartScreenButtons();
+        rebuildMenuSceneLayout();
         startScreenEl.classList.add('visible');
+        setMainMenuActiveClass(true);
         lockUiInput();
       }
 
@@ -8610,6 +9046,8 @@
           return;
         }
         startAudioIfNeeded();
+        closeAnyMainMenuModal();
+        setMainMenuActiveClass(false);
         gameState.phase = 'tutorialPrompt';
         startScreenEl.classList.remove('visible');
         tutPromptEl.classList.add('visible');
@@ -8958,17 +9396,38 @@
       }
 
       function refreshStartScreenButtons() {
+        if (menuContinueBtnEl) {
+          if (persistentData.maxSectorReached >= 3) {
+            menuContinueBtnEl.style.display = 'flex';
+            if (menuContinueLabelEl) menuContinueLabelEl.textContent = 'CONTINUE SECTOR 3';
+            if (menuContinueBadgeEl) menuContinueBadgeEl.textContent = 'L11';
+          } else if (persistentData.maxSectorReached >= 2) {
+            menuContinueBtnEl.style.display = 'flex';
+            if (menuContinueLabelEl) menuContinueLabelEl.textContent = 'CONTINUE SECTOR 2';
+            if (menuContinueBadgeEl) menuContinueBadgeEl.textContent = 'L6';
+          } else {
+            menuContinueBtnEl.style.display = 'none';
+          }
+        }
         if (persistentData.endlessUnlocked) {
           endlessBtnEl.disabled = false;
-          endlessBtnEl.classList.remove('btn-locked');
-          endlessBtnEl.textContent = '► ENDLESS (LVL 16+)';
+          endlessBtnEl.classList.remove('is-locked', 'btn-locked');
+          if (endlessBadgeEl) endlessBadgeEl.textContent = 'LVL 16+';
         } else {
           endlessBtnEl.disabled = true;
-          endlessBtnEl.classList.add('btn-locked');
-          endlessBtnEl.textContent = '🔒 ENDLESS (CLEAR L15)';
+          endlessBtnEl.classList.add('is-locked');
+          if (endlessBadgeEl) endlessBadgeEl.textContent = 'CLEAR L15';
         }
+        if (menuMetaEl) {
+          const bestStr = persistentData.endlessUnlocked && persistentData.endlessBest > 0
+            ? 'BEST ' + persistentData.campaignBest + ' · ENDLESS ' + persistentData.endlessBest
+            : 'BEST ' + persistentData.campaignBest;
+          menuMetaEl.textContent = 'ORB DRIFT v1.0 · ' + bestStr;
+        }
+        syncMainMenuSelection();
       }
       refreshStartScreenButtons();
+      setMainMenuActiveClass(true);
 
       const gameState = {
         phase: 'start', phaseBeforePause: 'playing', pausedAtMs: 0,
@@ -9022,8 +9481,13 @@
       function updateUiLockVisual() {
         const locked = isUiLocked();
         playBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'start');
+        if (menuContinueBtnEl) menuContinueBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'start');
         endlessBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'start' && persistentData.endlessUnlocked);
+        if (menuSettingsBtnEl) menuSettingsBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'start');
+        if (menuHowtoBtnEl) menuHowtoBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'start');
         replayBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'gameover');
+        if (gameoverMenuBtnEl) gameoverMenuBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'gameover');
+        if (victoryMenuBtnEl) victoryMenuBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'victory');
         levelToastEl.classList.toggle('ui-locked', locked && gameState.phase === 'levelTransition');
         resumeBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'paused');
         pauseRestartBtnEl.classList.toggle('ui-locked', locked && gameState.phase === 'paused');
@@ -9340,6 +9804,8 @@
         spawnShockwave(0, 0, '#ffd166', 6.2, 0.45, false);
 
         startScreenEl.classList.remove('visible');
+        closeAnyMainMenuModal();
+        setMainMenuActiveClass(false);
         gameoverScreenEl.classList.remove('visible');
         pauseScreenEl.classList.remove('visible');
         upgradeScreenEl.classList.remove('visible');
@@ -9474,6 +9940,107 @@
       }
 
       playBtnEl.addEventListener('click', function () { if (!isUiLocked()) requestCampaignStart(); });
+      if (menuContinueBtnEl) {
+        menuContinueBtnEl.addEventListener('click', function () {
+          if (isUiLocked()) return;
+          const targetLvl = persistentData.maxSectorReached >= 3 ? 11 : 6;
+          startGame('campaign', targetLvl, true);
+        });
+      }
+      if (menuSettingsBtnEl && menuSettingsModalEl) {
+        menuSettingsBtnEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (isUiLocked()) return;
+          applyAudioSettings();
+          applyGraphicsSettings();
+          menuSettingsModalEl.classList.add('visible');
+        });
+      }
+      if (menuSettingsCloseEl) menuSettingsCloseEl.addEventListener('click', function () { closeAnyMainMenuModal(); });
+      if (menuSettingsDoneEl) menuSettingsDoneEl.addEventListener('click', function () { closeAnyMainMenuModal(); });
+      if (menuSettingsModalEl) {
+        menuSettingsModalEl.addEventListener('click', function (e) {
+          if (e.target === menuSettingsModalEl) closeAnyMainMenuModal();
+        });
+      }
+      if (menuHowtoBtnEl && menuHowtoModalEl) {
+        menuHowtoBtnEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (isUiLocked()) return;
+          menuHowtoModalEl.classList.add('visible');
+        });
+      }
+      if (menuHowtoCloseEl) menuHowtoCloseEl.addEventListener('click', function () { closeAnyMainMenuModal(); });
+      if (menuHowtoDoneEl) menuHowtoDoneEl.addEventListener('click', function () { closeAnyMainMenuModal(); });
+      if (menuHowtoModalEl) {
+        menuHowtoModalEl.addEventListener('click', function (e) {
+          if (e.target === menuHowtoModalEl) closeAnyMainMenuModal();
+        });
+      }
+      const menuMuteBtnEl = document.getElementById('menu-mute-btn');
+      if (menuMuteBtnEl) {
+        menuMuteBtnEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          toggleMute();
+        });
+      }
+      if (menuFullscreenBtnEl) {
+        if (!document.documentElement.requestFullscreen) {
+          menuFullscreenBtnEl.style.display = 'none';
+        } else {
+          menuFullscreenBtnEl.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (document.fullscreenElement) {
+              document.exitFullscreen().catch(function () { });
+            } else {
+              document.documentElement.requestFullscreen().catch(function () { });
+            }
+          });
+        }
+      }
+      if (gameoverMenuBtnEl) {
+        gameoverMenuBtnEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          returnToMainMenu();
+        });
+      }
+      if (victoryMenuBtnEl) {
+        victoryMenuBtnEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          returnToMainMenu();
+        });
+      }
+      if (mmMusicVolEl) {
+        mmMusicVolEl.addEventListener('input', function (e) {
+          e.stopPropagation();
+          userOptions.musicVol = parseInt(mmMusicVolEl.value, 10) || 0;
+          applyAudioSettings();
+          saveUserOptions();
+        });
+      }
+      if (mmSfxVolEl) {
+        mmSfxVolEl.addEventListener('input', function (e) {
+          e.stopPropagation();
+          userOptions.sfxVol = parseInt(mmSfxVolEl.value, 10) || 0;
+          applyAudioSettings();
+          saveUserOptions();
+        });
+        mmSfxVolEl.addEventListener('change', function () { SFX.orb(3); });
+      }
+      if (mmMuteOffEl) {
+        mmMuteOffEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (musicState.muted) toggleMute();
+          applyAudioSettings();
+        });
+      }
+      if (mmMuteOnEl) {
+        mmMuteOnEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!musicState.muted) toggleMute();
+          applyAudioSettings();
+        });
+      }
       tutYesBtnEl.addEventListener('click', function (e) { e.stopPropagation(); if (!isUiLocked()) launchCampaignWithTutorial(true); });
       tutNoBtnEl.addEventListener('click', function (e) { e.stopPropagation(); if (!isUiLocked()) launchCampaignWithTutorial(false); });
       tutContinueBtnEl.addEventListener('click', function (e) { e.stopPropagation(); continueFromTutorialModal(); });
@@ -9533,6 +10100,14 @@
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
           applyGraphicsPreset(btn.getAttribute('data-gfx-preset'));
+        });
+      });
+      document.querySelectorAll('[data-gfx-res]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          userOptions.resolution = btn.getAttribute('data-gfx-res') || 'auto';
+          saveUserOptions();
+          applyGraphicsSettings();
         });
       });
       document.querySelectorAll('[data-gfx-tex]').forEach(function (btn) {
@@ -9727,7 +10302,7 @@
           const cInt = player.trailColorIntensity;
           const isPrism = player.rainbowTrailTimer > 0;
 
-          const WHITE_TRAIL  = ['#ffffff', '#e2e8f0', '#dbeafe'];
+          const WHITE_TRAIL = ['#ffffff', '#e2e8f0', '#dbeafe'];
           const ORANGE_TRAIL = ['#ff7b00', '#ff5500', '#ffb703'];
           const PURPLE_TRAIL = ['#60a5fa', '#818cf8', '#a855f7', '#c084fc'];
           const currentGhostTint = isPrism
@@ -9943,6 +10518,13 @@
 
         const dt = rawDt;
         elapsed += dt;
+
+        // Fast lightweight pixel-art main menu loop (skips heavy 3D WebGL scene until Play!)
+        if (gameState.phase === 'start') {
+          renderMainMenuScene(dt, elapsed);
+          return;
+        }
+
         updateMusicTempo(dt);
 
         if (gameState.phase === 'victory') {
@@ -10055,6 +10637,8 @@
       function handleViewportResize() {
         updateCameraProjection();
         applyPixelResolution();
+        updateMenuControlTip();
+        if (gameState.phase === 'start') rebuildMenuSceneLayout();
       }
       window.addEventListener('resize', handleViewportResize);
       window.addEventListener('orientationchange', function () {
